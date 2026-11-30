@@ -358,32 +358,51 @@ function limparFormulario() {
   document.getElementById("tituloFormulario").textContent = "Cadastrar toner";
 }
 
-function exportarCSV() {
+async function exportarGoogleSheets() {
   const colunas = [
     "ITEM", "Nº ARMÁRIO", "ARMÁRIO", "SERIE", "MODELO COMPLETO", "CÓDIGO DE IDENTIFICAÇÃO TONER",
     "COR", "LOCALIDADE", "DEPARTAMENTO", "QUANTIDADE"
   ];
 
   const linhas = estoque.map((t, i) => [
-    i + 1, t.numArmario, MAPA_ARMARIOS[t.numArmario] || t.armario, t.serie, t.modeloCompleto, t.modelo,
-    t.cor, t.localidade, t.departamento, t.quantidade
+    i + 1,
+    t.numArmario,
+    MAPA_ARMARIOS[t.numArmario] || t.armario,
+    t.serie,
+    t.modeloCompleto,
+    t.modelo,
+    t.cor,
+    t.localidade,
+    t.departamento,
+    t.quantidade
   ]);
 
-  const csv = [colunas, ...linhas]
+  const textoTabela = [colunas, ...linhas]
     .map(linha => linha.map(valor =>
-      '"' + String(valor ?? "").replace(/"/g, '""') + '"'
-    ).join(";"))
-    .join("\r\n");
+      String(valor ?? "").replace(/[\t\r\n]+/g, " ")
+    ).join("\t"))
+    .join("\n");
 
-  const arquivo = new Blob(["\uFEFF" + csv], {type: "text/csv;charset=utf-8;"});
-  const url = URL.createObjectURL(arquivo);
-  const link = document.createElement("a");
+  try {
+    await navigator.clipboard.writeText(textoTabela);
+    window.open("https://sheets.new", "_blank");
+    alert("Dados copiados! Na aba do Google Planilhas que acabou de abrir, clique na célula A1 e pressione Ctrl + V.");
+  } catch (erro) {
+    console.error("Erro ao copiar para a área de transferência:", erro);
+    const csv = [colunas, ...linhas]
+      .map(linha => linha.map(valor =>
+        '"' + String(valor ?? "").replace(/"/g, '""') + '"'
+      ).join(";"))
+      .join("\r\n");
 
-  link.href = url;
-  link.download = "estoque_toners_NASP.csv";
-  link.click();
-
-  URL.revokeObjectURL(url);
+    const arquivo = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "estoque_toners_NASP.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 }
 
 document.getElementById("pesquisa").addEventListener("input", renderizar);
