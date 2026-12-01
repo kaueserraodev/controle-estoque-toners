@@ -3,7 +3,7 @@ const SUPABASE_KEY = "sb_publishable_I26XAGQOKH7ojKbcCW7AYA_n4yRYATA";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Cole aqui a URL do App da Web gerada no Google Apps Script
-const URL_GOOGLE_SHEETS = "https://script.google.com/a/macros/natura.net/s/AKfycbymoMbmOQxmdHZCxNzLtr5JdH79TTIRA-riErcVosmQglwhVK67-HAeiAG0d3drxI0/exec";
+const URL_GOOGLE_SHEETS = "https://script.google.com/a/macros/natura.net/s/AKfycbzUHVCHclSsHPrTd_38P9CxQ-2OyWKVg77o33hzwiRnF38OZ5y9MYOWAbURlS8EykS8_g/exec";
 
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
 
