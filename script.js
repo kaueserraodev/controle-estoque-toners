@@ -2,8 +2,8 @@ const SUPABASE_URL = "https://wkyxbpuronxldycuejeb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_I26XAGQOKH7ojKbcCW7AYA_n4yRYATA";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Cole aqui a URL do App da Web gerada no Google Apps Script
 const URL_GOOGLE_SHEETS = "https://script.google.com/a/macros/natura.net/s/AKfycbzUHVCHclSsHPrTd_38P9CxQ-2OyWKVg77o33hzwiRnF38OZ5y9MYOWAbURlS8EykS8_g/exec";
+const URL_MINHA_PLANILHA = "https://docs.google.com/spreadsheets/d/1QSLEIOoYEs0MMvpHE5xqK2kgwaNBSRpmEa4FL9t-fhI/edit";
 
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
 
@@ -132,15 +132,7 @@ function fecharEditorQtd() {
 }
 
 function alterarValorQtd(id, delta) {
-  const input = document.getElementById(`input-qtd-${id}`);
-  if (!input) return;
-  const atual = Number(input.value || 0);
-  const novo = Math.max(0, atual + delta);
-  input.value = novo;
-}
-
-async function salvarQtdInline(id) {
-  const input = document.getElementById(`input-qtd-${id}`);
+  const input = document.getElementById(`input-qtd-${id}`); if (!input) return; const atual = Number(input.value \vert{}\vert{} 0); const novo = Math.max(0, atual + delta); input.value = novo; }  async function salvarQtdInline(id) { const input = document.getElementById(`input-qtd-${id}`);
   if (!input) return;
 
   const novaQtd = Number(input.value);
@@ -382,39 +374,21 @@ async function exportarGoogleSheets() {
 
   const tabelaCompleta = [colunas, ...linhas];
 
-  // Envia direto para a Planilha Google se a URL do Apps Script estiver configurada
-  if (URL_GOOGLE_SHEETS && URL_GOOGLE_SHEETS.startsWith("https://")) {
-    try {
-      await fetch(URL_GOOGLE_SHEETS, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ linhas: tabelaCompleta })
-      });
+  // Abre a planilha em uma nova guia imediatamente no clique
+  const novaGuia = window.open(URL_MINHA_PLANILHA, "_blank");
 
-      alert("Planilha do Google atualizada com sucesso em linhas e colunas!");
-      return;
-    } catch (erro) {
-      console.error("Erro ao enviar para o Google Planilhas:", erro);
-      alert("Erro ao conectar com a planilha. Verifique a URL do Apps Script.");
-      return;
-    }
+  try {
+    await fetch(URL_GOOGLE_SHEETS, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ linhas: tabelaCompleta })
+    });
+  } catch (erro) {
+    console.error("Erro ao enviar para o Google Planilhas:", erro);
+    if (novaGuia) novaGuia.close();
+    alert("Erro ao conectar com a planilha. Verifique a implantação do Apps Script.");
   }
-
-  // Fallback caso a URL ainda não esteja preenchida: baixa CSV pronto para importar
-  const csv = tabelaCompleta
-    .map(linha => linha.map(valor =>
-      '"' + String(valor ?? "").replace(/"/g, '""') + '"'
-    ).join(","))
-    .join("\r\n");
-
-  const arquivo = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(arquivo);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "estoque_toners_NASP.csv";
-  link.click();
-  URL.revokeObjectURL(url);
 }
 
 document.getElementById("pesquisa").addEventListener("input", renderizar);
