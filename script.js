@@ -2,9 +2,6 @@ const SUPABASE_URL = "https://wkyxbpuronxldycuejeb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_I26XAGQOKH7ojKbcCW7AYA_n4yRYATA";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const URL_GOOGLE_SHEETS = "https://script.google.com/a/macros/natura.net/s/AKfycbzUHVCHclSsHPrTd_38P9CxQ-2OyWKVg77o33hzwiRnF38OZ5y9MYOWAbURlS8EykS8_g/exec";
-const URL_MINHA_PLANILHA = "https://docs.google.com/spreadsheets/d/1QSLEIOoYEs0MMvpHE5xqK2kgwaNBSRpmEa4FL9t-fhI/edit";
-
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
 
 // Controle de Tema Claro (Sol) / Escuro (Lua)
@@ -132,7 +129,15 @@ function fecharEditorQtd() {
 }
 
 function alterarValorQtd(id, delta) {
-  const input = document.getElementById(`input-qtd-${id}`); if (!input) return; const atual = Number(input.value \vert{}\vert{} 0); const novo = Math.max(0, atual + delta); input.value = novo; }  async function salvarQtdInline(id) { const input = document.getElementById(`input-qtd-${id}`);
+  const input = document.getElementById(`input-qtd-${id}`);
+  if (!input) return;
+  const atual = Number(input.value || 0);
+  const novo = Math.max(0, atual + delta);
+  input.value = novo;
+}
+
+async function salvarQtdInline(id) {
+  const input = document.getElementById(`input-qtd-${id}`);
   if (!input) return;
 
   const novaQtd = Number(input.value);
@@ -353,42 +358,102 @@ function limparFormulario() {
   document.getElementById("tituloFormulario").textContent = "Cadastrar toner";
 }
 
-async function exportarGoogleSheets() {
+function exportarPDF() {
+  if (!window.jspdf) {
+    alert("Biblioteca de PDF ainda carregando. Tente novamente em alguns segundos.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+  const dataAtual = new Date().toLocaleString("pt-BR");
+  const totalUnidades = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
+
+  // Cabeçalho do documento
+  doc.setFillColor(18, 59, 93);
+  doc.rect(0, 0, 297, 22, "F");
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text("CONTROLE DE ESTOQUE — TONERS HP", 14, 10);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.text(`NASP | CENTRAL DE CÓPIAS   •   Emitido em: ${dataAtual}   •   Total em estoque: ${totalUnidades} unidades`, 14, 17);
+
   const colunas = [
-    "ITEM", "Nº ARMÁRIO", "ARMÁRIO", "SÉRIE", "MODELO COMPLETO",
-    "CÓDIGO DE IDENTIFICAÇÃO TONER", "COR", "LOCALIDADE", "DEPARTAMENTO", "QUANTIDADE"
+    "ITEM",
+    "Nº ARM.",
+    "ARMÁRIO",
+    "SÉRIE",
+    "MODELO COMPLETO",
+    "CÓDIGO TONER",
+    "COR",
+    "LOCALIDADE",
+    "DEPARTAMENTO",
+    "QTD"
   ];
 
   const linhas = estoque.map((t, i) => [
     i + 1,
-    t.numArmario,
-    MAPA_ARMARIOS[t.numArmario] || t.armario,
-    t.serie,
-    t.modeloCompleto,
-    t.modelo,
-    t.cor,
-    t.localidade,
-    t.departamento,
-    Number(t.quantidade)
+    t.numArmario || "-",
+    MAPA_ARMARIOS[t.numArmario] || t.armario || "-",
+    t.serie || "-",
+    t.modeloCompleto || "-",
+    t.modelo || "-",
+    t.cor || "-",
+    t.localidade || "NASP",
+    t.departamento || "CENTRAL DE CÓPIAS",
+    Number(t.quantidade || 0)
   ]);
 
-  const tabelaCompleta = [colunas, ...linhas];
+  doc.autoTable({
+    startY: 27,
+    head: [colunas],
+    body: linhas,
+    theme: "grid",
+    styles: {
+      fontSize: 8,
+      cellPadding: 2.5,
+      textColor: [30, 41, 59],
+      lineColor: [203, 213, 225],
+      lineWidth: 0.2
+    },
+    headStyles: {
+      fillColor: [18, 59, 93],
+      textColor: [255, 255, 255],
+      fontStyle: "bold",
+      halign: "left"
+    },
+    alternateRowStyles: {
+      fillColor: [248, 250, 252]
+    },
+    columnStyles: {
+      0: { halign: "center", cellWidth: 12 },
+      1: { halign: "center", cellWidth: 18 },
+      5: { fontStyle: "bold" },
+      9: { halign: "center", fontStyle: "bold", cellWidth: 14 }
+    },
+    didDrawPage: function (data) {
+      const totalPaginas = doc.internal.getNumberOfPages();
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(
+        `Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias`,
+        14,
+        doc.internal.pageSize.height - 8
+      );
+      doc.text(
+        `Página ${data.pageNumber} de ${totalPaginas}`,
+        doc.internal.pageSize.width - 32,
+        doc.internal.pageSize.height - 8
+      );
+    }
+  });
 
-  // Abre a planilha em uma nova guia imediatamente no clique
-  const novaGuia = window.open(URL_MINHA_PLANILHA, "_blank");
-
-  try {
-    await fetch(URL_GOOGLE_SHEETS, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ linhas: tabelaCompleta })
-    });
-  } catch (erro) {
-    console.error("Erro ao enviar para o Google Planilhas:", erro);
-    if (novaGuia) novaGuia.close();
-    alert("Erro ao conectar com a planilha. Verifique a implantação do Apps Script.");
-  }
+  doc.save("estoque_toners_NASP.pdf");
 }
 
 document.getElementById("pesquisa").addEventListener("input", renderizar);
