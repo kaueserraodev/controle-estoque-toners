@@ -4,7 +4,6 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
 
-// Controle de Tema Claro (Sol) / Escuro (Lua)
 const btnTema = document.getElementById("btnTema");
 const iconeSol = document.getElementById("iconeSol");
 const iconeLua = document.getElementById("iconeLua");
@@ -223,8 +222,8 @@ function renderizar() {
         <td>${renderizarCelulaQuantidade(t)}</td>
         <td>
           <div class="acoes">
-            <button class="editar" onclick="editar(${t.id})">Editar</button>
-            <button class="excluir" onclick="excluir(${t.id})">Excluir</button>
+            <button type="button" class="editar" onclick="editar(${t.id})">Editar</button>
+            <button type="button" class="excluir" onclick="excluir(${t.id})">Excluir</button>
           </div>
         </td>
       </tr>
@@ -370,7 +369,6 @@ function exportarPDF() {
   const dataAtual = new Date().toLocaleString("pt-BR");
   const totalUnidades = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
 
-  // Cabeçalho do documento
   doc.setFillColor(18, 59, 93);
   doc.rect(0, 0, 297, 22, "F");
 
@@ -441,7 +439,7 @@ function exportarPDF() {
       doc.setFontSize(8);
       doc.setTextColor(100, 116, 139);
       doc.text(
-        `Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias`,
+        "Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias",
         14,
         doc.internal.pageSize.height - 8
       );
