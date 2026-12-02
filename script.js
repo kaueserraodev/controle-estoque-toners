@@ -25,30 +25,81 @@ btnTema.addEventListener("click", () => {
 });
 
 // ==========================================
-// CONTROLE DE AUTENTICAÇÃO (LOGIN / LOGOUT)
+// CONTROLE DE AUTENTICAÇÃO (LOGIN / SENHA)
 // ==========================================
 const telaLogin = document.getElementById("telaLogin");
+const telaNovaSenha = document.getElementById("telaNovaSenha");
 const sistemaPrincipal = document.getElementById("sistemaPrincipal");
 const btnSair = document.getElementById("btnSair");
+const btnAbrirNovaSenha = document.getElementById("btnAbrirNovaSenha");
 const loginErro = document.getElementById("loginErro");
+const loginSucesso = document.getElementById("loginSucesso");
 const btnEntrar = document.getElementById("btnEntrar");
+const btnEsqueciSenha = document.getElementById("btnEsqueciSenha");
+const novaSenhaErro = document.getElementById("novaSenhaErro");
+
+let modoRecuperacaoEmail = false;
+
+function alternarVisibilidadeSenha(idInput, botao) {
+  const input = document.getElementById(idInput);
+  if (!input) return;
+
+  const olhoAberto = botao.querySelector(".icone-olho-aberto");
+  const olhoFechado = botao.querySelector(".icone-olho-fechado");
+  const mostrar = input.type === "password";
+
+  input.type = mostrar ? "text" : "password";
+  if (olhoAberto) olhoAberto.style.display = mostrar ? "none" : "block";
+  if (olhoFechado) olhoFechado.style.display = mostrar ? "block" : "none";
+  botao.title = mostrar ? "Ocultar senha" : "Mostrar senha";
+}
 
 function mostrarTelaLogin() {
   telaLogin.style.display = "flex";
+  telaNovaSenha.style.display = "none";
   sistemaPrincipal.style.display = "none";
   btnSair.style.display = "none";
+  btnAbrirNovaSenha.style.display = "none";
+}
+
+function abrirTelaNovaSenha(vindoDoEmail = false) {
+  modoRecuperacaoEmail = vindoDoEmail;
+  novaSenhaErro.style.display = "none";
+  document.getElementById("formNovaSenha").reset();
+
+  telaLogin.style.display = "none";
+  sistemaPrincipal.style.display = "none";
+  telaNovaSenha.style.display = "flex";
+  btnSair.style.display = vindoDoEmail ? "none" : "inline-block";
+  btnAbrirNovaSenha.style.display = "none";
+}
+
+async function cancelarNovaSenha() {
+  document.getElementById("formNovaSenha").reset();
+  novaSenhaErro.style.display = "none";
+
+  const { data: { session } } = await db.auth.getSession();
+  if (session && !modoRecuperacaoEmail) {
+    await mostrarSistema();
+  } else {
+    modoRecuperacaoEmail = false;
+    mostrarTelaLogin();
+  }
 }
 
 async function mostrarSistema() {
   telaLogin.style.display = "none";
+  telaNovaSenha.style.display = "none";
   sistemaPrincipal.style.display = "block";
   btnSair.style.display = "inline-block";
+  btnAbrirNovaSenha.style.display = "inline-block";
   await carregarEstoque();
 }
 
 document.getElementById("formLogin").addEventListener("submit", async e => {
   e.preventDefault();
   loginErro.style.display = "none";
+  loginSucesso.style.display = "none";
   btnEntrar.disabled = true;
   btnEntrar.textContent = "Entrando...";
 
@@ -71,6 +122,81 @@ document.getElementById("formLogin").addEventListener("submit", async e => {
   await mostrarSistema();
 });
 
+async function solicitarAlteracaoSenha() {
+  loginErro.style.display = "none";
+  loginSucesso.style.display = "none";
+
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) {
+    loginErro.textContent = "Digite seu e-mail no campo acima primeiro para receber o link de alteração de senha.";
+    loginErro.style.display = "block";
+    document.getElementById("loginEmail").focus();
+    return;
+  }
+
+  btnEsqueciSenha.disabled = true;
+  btnEsqueciSenha.textContent = "Enviando e-mail...";
+
+  const urlRetorno = window.location.origin + window.location.pathname;
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: urlRetorno
+  });
+
+  btnEsqueciSenha.disabled = false;
+  btnEsqueciSenha.textContent = "Esqueci / Alterar senha";
+
+  if (error) {
+    console.error("Erro ao enviar redefinição:", error);
+    loginErro.textContent = "Não foi possível enviar o e-mail de alteração. Verifique o endereço digitado.";
+    loginErro.style.display = "block";
+    return;
+  }
+
+  loginSucesso.textContent = "Enviamos um link para o seu e-mail. Abra-o para cadastrar a nova senha.";
+  loginSucesso.style.display = "block";
+}
+
+document.getElementById("formNovaSenha").addEventListener("submit", async e => {
+  e.preventDefault();
+  novaSenhaErro.style.display = "none";
+
+  const novaSenha = document.getElementById("novaSenha").value;
+  const confirmarNovaSenha = document.getElementById("confirmarNovaSenha").value;
+
+  if (novaSenha.length < 6) {
+    novaSenhaErro.textContent = "A nova senha deve ter pelo menos 6 caracteres.";
+    novaSenhaErro.style.display = "block";
+    return;
+  }
+
+  if (novaSenha !== confirmarNovaSenha) {
+    novaSenhaErro.textContent = "As duas senhas digitadas não coincidem.";
+    novaSenhaErro.style.display = "block";
+    return;
+  }
+
+  const btnSalvar = document.getElementById("btnSalvarNovaSenha");
+  btnSalvar.disabled = true;
+  btnSalvar.textContent = "Salvando...";
+
+  const { error } = await db.auth.updateUser({ password: novaSenha });
+
+  btnSalvar.disabled = false;
+  btnSalvar.textContent = "Salvar nova senha";
+
+  if (error) {
+    console.error("Erro ao atualizar senha:", error);
+    novaSenhaErro.textContent = "Não foi possível atualizar a senha. Tente solicitar um novo link.";
+    novaSenhaErro.style.display = "block";
+    return;
+  }
+
+  alert("Senha alterada com sucesso!");
+  document.getElementById("formNovaSenha").reset();
+  modoRecuperacaoEmail = false;
+  await mostrarSistema();
+});
+
 async function fazerLogout() {
   await db.auth.signOut();
   estoque = [];
@@ -79,8 +205,19 @@ async function fazerLogout() {
   mostrarTelaLogin();
 }
 
+db.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    abrirTelaNovaSenha(true);
+  }
+});
+
 async function verificarSessao() {
   const { data: { session } } = await db.auth.getSession();
+  if (window.location.hash.includes("type=recovery")) {
+    abrirTelaNovaSenha(true);
+    return;
+  }
+
   if (session) {
     await mostrarSistema();
   } else {
