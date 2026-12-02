@@ -60,6 +60,9 @@ body {
   background-color: var(--fundo);
   color: var(--texto);
   line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -97,6 +100,7 @@ header p {
   margin-left: auto;
   display: flex;
   align-items: center;
+  gap: 10px;
 }
 
 .btn-icone-tema {
@@ -120,6 +124,23 @@ header p {
   transform: scale(1.05);
 }
 
+.btn-sair {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-sair:hover {
+  background-color: #b91c1c;
+  border-color: #ef4444;
+}
+
 #iconeSol {
   color: #fbbf24;
 }
@@ -128,10 +149,72 @@ header p {
   color: #e2e8f0;
 }
 
+/* TELA DE LOGIN */
+.login-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 28px 26px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+}
+
+.login-cabecalho {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.login-cabecalho h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.login-cabecalho p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--texto-mutado);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-erro {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background-color: var(--btn-excluir-hover);
+  color: var(--btn-excluir-texto);
+  border: 1px solid var(--btn-excluir-borda);
+}
+
+.btn-login {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
 .container {
   max-width: 1400px;
+  width: 100%;
   margin: 24px auto;
   padding: 0 20px;
+  flex: 1;
 }
 
 .resumo {
@@ -267,6 +350,11 @@ input:focus, select:focus {
 
 .btn-primario:hover {
   background-color: #123b5d;
+}
+
+.btn-primario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .btn-secundario {
