@@ -31,7 +31,6 @@ const telaLogin = document.getElementById("telaLogin");
 const telaNovaSenha = document.getElementById("telaNovaSenha");
 const sistemaPrincipal = document.getElementById("sistemaPrincipal");
 const btnSair = document.getElementById("btnSair");
-const btnAbrirNovaSenha = document.getElementById("btnAbrirNovaSenha");
 const loginErro = document.getElementById("loginErro");
 const loginSucesso = document.getElementById("loginSucesso");
 const btnEntrar = document.getElementById("btnEntrar");
@@ -59,7 +58,6 @@ function mostrarTelaLogin() {
   telaNovaSenha.style.display = "none";
   sistemaPrincipal.style.display = "none";
   btnSair.style.display = "none";
-  btnAbrirNovaSenha.style.display = "none";
 }
 
 function abrirTelaNovaSenha(vindoDoEmail = false) {
@@ -71,7 +69,6 @@ function abrirTelaNovaSenha(vindoDoEmail = false) {
   sistemaPrincipal.style.display = "none";
   telaNovaSenha.style.display = "flex";
   btnSair.style.display = vindoDoEmail ? "none" : "inline-block";
-  btnAbrirNovaSenha.style.display = "none";
 }
 
 async function cancelarNovaSenha() {
@@ -92,7 +89,6 @@ async function mostrarSistema() {
   telaNovaSenha.style.display = "none";
   sistemaPrincipal.style.display = "block";
   btnSair.style.display = "inline-block";
-  btnAbrirNovaSenha.style.display = "inline-block";
   await carregarEstoque();
 }
 
@@ -128,7 +124,7 @@ async function solicitarAlteracaoSenha() {
 
   const email = document.getElementById("loginEmail").value.trim();
   if (!email) {
-    loginErro.textContent = "Digite seu e-mail no campo acima primeiro para receber o link de alteração de senha.";
+    loginErro.textContent = "Digite seu e-mail no campo acima primeiro para receber o link de redefinição.";
     loginErro.style.display = "block";
     document.getElementById("loginEmail").focus();
     return;
@@ -143,11 +139,11 @@ async function solicitarAlteracaoSenha() {
   });
 
   btnEsqueciSenha.disabled = false;
-  btnEsqueciSenha.textContent = "Esqueci / Alterar senha";
+  btnEsqueciSenha.textContent = "Esqueci minha senha";
 
   if (error) {
     console.error("Erro ao enviar redefinição:", error);
-    loginErro.textContent = "Não foi possível enviar o e-mail de alteração. Verifique o endereço digitado.";
+    loginErro.textContent = "Não foi possível enviar o e-mail de redefinição. Verifique o endereço digitado.";
     loginErro.style.display = "block";
     return;
   }
