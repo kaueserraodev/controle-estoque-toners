@@ -34,11 +34,40 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
       </button>
+
+      <button type="button" id="btnSair" class="btn-sair" onclick="fazerLogout()" style="display: none;">Sair</button>
     </div>
   </div>
 </header>
 
-<main class="container">
+<!-- TELA DE LOGIN -->
+<section id="telaLogin" class="login-wrapper">
+  <div class="login-card">
+    <div class="login-cabecalho">
+      <h2>Acesso Restrito</h2>
+      <p>Entre com seu e-mail e senha cadastrados para gerenciar o estoque.</p>
+    </div>
+
+    <form id="formLogin" class="login-form">
+      <div class="campo">
+        <label for="loginEmail">E-mail</label>
+        <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
+      </div>
+
+      <div class="campo">
+        <label for="loginSenha">Senha</label>
+        <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+
+      <p id="loginErro" class="login-erro" style="display: none;"></p>
+
+      <button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<!-- SISTEMA PRINCIPAL (LIBERADO APÓS LOGIN) -->
+<main id="sistemaPrincipal" class="container" style="display: none;">
 
   <section class="resumo">
     <div class="card">
