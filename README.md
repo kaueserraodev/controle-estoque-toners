@@ -34,6 +34,7 @@ Sistema web responsivo para gerenciamento e controle de inventário de toners HP
 * **Back-end & Autenticação:** [Supabase](https://supabase.com/) (PostgreSQL + Supabase Auth + RLS).
 * **Geração de Relatórios:** [jsPDF](https://github.com/parallax/jsPDF) e [jsPDF-AutoTable](https://github.com/simonbengtsson/jsPDF-AutoTable).
 * **Hospedagem:** GitHub Pages.
+* **Link para acessar: https://kaueserraodev.github.io/controle-estoque-toners/
 
 ---
 
