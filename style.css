@@ -22,6 +22,9 @@
   --btn-excluir-texto: #b91c1c;
   --btn-excluir-borda: #fecaca;
   --btn-excluir-hover: #fef2f2;
+  --sucesso-bg: #f0fdf4;
+  --sucesso-texto: #166534;
+  --sucesso-borda: #bbf7d0;
 }
 
 body.tema-escuro {
@@ -48,6 +51,9 @@ body.tema-escuro {
   --btn-excluir-texto: #f87171;
   --btn-excluir-borda: #7f1d1d;
   --btn-excluir-hover: #450a0a;
+  --sucesso-bg: #052e16;
+  --sucesso-texto: #86efac;
+  --sucesso-borda: #166534;
 }
 
 * {
@@ -100,7 +106,7 @@ header p {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .btn-icone-tema {
@@ -122,6 +128,22 @@ header p {
   background-color: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.45);
   transform: scale(1.05);
+}
+
+.btn-header-sec {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  padding: 8px 13px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-header-sec:hover {
+  background-color: rgba(255, 255, 255, 0.18);
 }
 
 .btn-sair {
@@ -149,7 +171,7 @@ header p {
   color: #e2e8f0;
 }
 
-/* TELA DE LOGIN */
+/* TELA DE LOGIN E ALTERAÇÃO DE SENHA */
 .login-wrapper {
   flex: 1;
   display: flex;
@@ -191,6 +213,38 @@ header p {
   gap: 14px;
 }
 
+.campo-senha-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo-senha-wrapper input {
+  padding-right: 40px;
+}
+
+.btn-olho {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  color: var(--texto-mutado);
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-olho:hover {
+  color: var(--secundaria);
+  background-color: var(--btn-sec-hover);
+}
+
 .login-erro {
   margin: 0;
   padding: 9px 12px;
@@ -202,11 +256,44 @@ header p {
   border: 1px solid var(--btn-excluir-borda);
 }
 
+.login-sucesso {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background-color: var(--sucesso-bg);
+  color: var(--sucesso-texto);
+  border: 1px solid var(--sucesso-borda);
+}
+
 .btn-login {
   width: 100%;
   padding: 11px 16px;
   font-size: 14px;
-  margin-top: 4px;
+  margin-top: 2px;
+}
+
+.btn-link-senha {
+  background: transparent;
+  border: none;
+  color: var(--secundaria);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px;
+  text-align: center;
+  text-decoration: underline;
+  transition: opacity 0.15s ease;
+}
+
+.btn-link-senha:hover {
+  opacity: 0.8;
+}
+
+.btn-link-senha:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .container {
