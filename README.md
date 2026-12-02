@@ -1,4 +1,4 @@
-# Controle de Estoque — Toners HP (NASP / Central de Cópias)
+# Controle de Estoque — Toners HP (NASP - Central de Cópias)
 
 Sistema web responsivo para gerenciamento e controle de inventário de toners HP do departamento **Central de Cópias** (**NASP**), integrado em tempo real com **Supabase** (banco de dados e autenticação) e hospedado via **GitHub Pages**.
 
