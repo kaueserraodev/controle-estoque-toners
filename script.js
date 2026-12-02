@@ -24,6 +24,73 @@ btnTema.addEventListener("click", () => {
   aplicarTema(novoTema);
 });
 
+// ==========================================
+// CONTROLE DE AUTENTICAÇÃO (LOGIN / LOGOUT)
+// ==========================================
+const telaLogin = document.getElementById("telaLogin");
+const sistemaPrincipal = document.getElementById("sistemaPrincipal");
+const btnSair = document.getElementById("btnSair");
+const loginErro = document.getElementById("loginErro");
+const btnEntrar = document.getElementById("btnEntrar");
+
+function mostrarTelaLogin() {
+  telaLogin.style.display = "flex";
+  sistemaPrincipal.style.display = "none";
+  btnSair.style.display = "none";
+}
+
+async function mostrarSistema() {
+  telaLogin.style.display = "none";
+  sistemaPrincipal.style.display = "block";
+  btnSair.style.display = "inline-block";
+  await carregarEstoque();
+}
+
+document.getElementById("formLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  loginErro.style.display = "none";
+  btnEntrar.disabled = true;
+  btnEntrar.textContent = "Entrando...";
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginSenha").value;
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  btnEntrar.disabled = false;
+  btnEntrar.textContent = "Entrar";
+
+  if (error) {
+    console.error("Erro no login:", error);
+    loginErro.textContent = "E-mail ou senha inválidos. Verifique os dados e tente novamente.";
+    loginErro.style.display = "block";
+    return;
+  }
+
+  document.getElementById("formLogin").reset();
+  await mostrarSistema();
+});
+
+async function fazerLogout() {
+  await db.auth.signOut();
+  estoque = [];
+  idEditando = null;
+  idEditandoQtd = null;
+  mostrarTelaLogin();
+}
+
+async function verificarSessao() {
+  const { data: { session } } = await db.auth.getSession();
+  if (session) {
+    await mostrarSistema();
+  } else {
+    mostrarTelaLogin();
+  }
+}
+
+// ==========================================
+// DADOS E FUNÇÕES DO ESTOQUE
+// ==========================================
 const MAPA_ARMARIOS = {
   "1": "TONERS E786 & 4303",
   "2": "TONERS 432",
@@ -53,7 +120,7 @@ async function carregarEstoque() {
 
   if (error) {
     console.error("Erro ao carregar estoque:", error);
-    alert("Erro ao conectar com o banco de dados. Verifique a Key do Supabase e se a tabela foi criada.");
+    alert("Erro ao conectar com o banco de dados. Verifique as permissões no Supabase.");
     return;
   }
 
@@ -465,4 +532,4 @@ document.getElementById("btnPesquisar").addEventListener("click", renderizar);
 document.getElementById("filtroNumArmario").addEventListener("change", renderizar);
 document.getElementById("filtroCor").addEventListener("change", renderizar);
 
-carregarEstoque();
+verificarSessao();
