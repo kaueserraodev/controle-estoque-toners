@@ -357,32 +357,24 @@
     </div>
   </section>
 
-  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (CANTO INFERIOR ESQUERDO, SOMENTE DENTRO DO SISTEMA) -->
+  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. -->
   <div class="atlas-widget">
     <button type="button" id="btnAtlas" class="btn-atlas-robo" onclick="alternarAtlas()" aria-label="Abrir assistente virtual ATLAS" title="Precisa de ajuda? Fale com o ATLAS">
       <span class="atlas-badge-tag">ATLAS</span>
       <svg class="atlas-mascote" viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
-        <!-- Antena -->
         <line x1="32" y1="7" x2="32" y2="15" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
         <circle class="atlas-antena-luz" cx="32" cy="6" r="4" fill="#38bdf8"/>
-        <!-- Orelhinhas / Fones -->
         <rect x="6" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
         <rect x="52" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-        <!-- Cabeça arredondada -->
         <rect x="11" y="15" width="42" height="34" rx="15" fill="#f8fafc" stroke="#bae6fd" stroke-width="2"/>
-        <!-- Visor escuro amigável -->
         <rect x="16" y="21" width="32" height="22" rx="10" fill="#0f172a"/>
-        <!-- Olhos brilhantes e felizes -->
         <circle class="atlas-olho" cx="25" cy="30" r="3.4" fill="#38bdf8"/>
         <circle cx="26.2" cy="28.8" r="1.1" fill="#ffffff"/>
         <circle class="atlas-olho" cx="39" cy="30" r="3.4" fill="#38bdf8"/>
         <circle cx="40.2" cy="28.8" r="1.1" fill="#ffffff"/>
-        <!-- Bochechas rosadas -->
         <ellipse cx="20.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
         <ellipse cx="43.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <!-- Sorriso simpático -->
         <path d="M 28 36 Q 32 39.5 36 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-        <!-- Corpinho / Base -->
         <path d="M 22 51 Q 32 56 42 51" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
       </svg>
     </button>
@@ -437,4 +429,12 @@
   <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
 </footer>
 
-<script src="
+<!-- Bibliotecas primeiro, script.js por último -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="script.js?v=4"></script>
+
+</body>
+</html>
