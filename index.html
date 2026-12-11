@@ -4,257 +4,139 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle de Estoque - Toners HP</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
-
 <body>
+
+<!-- Ícones reutilizáveis -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-olho" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-olho-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+</svg>
 
 <header>
   <div class="header-inner">
-    <div class="header-titulo">
+    <div>
       <h1>CONTROLE DE ESTOQUE</h1>
       <p>NASP | CENTRAL DE CÓPIAS | TONERS HP</p>
     </div>
-
     <div class="controle-tema">
-      <button type="button" id="btnTema" class="btn-icone-tema" aria-label="Alternar tema" title="Alternar tema">
-        <svg id="iconeSol" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-
-        <svg id="iconeLua" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
+      <button type="button" id="btnTema" class="btn-icone-tema" aria-label="Alternar tema">
+        <svg class="ico" width="20" height="20"><use id="iconeTema" href="#i-sol"/></svg>
       </button>
-
-      <button type="button" id="btnSair" class="btn-sair" onclick="fazerLogout()" style="display: none;">Sair</button>
+      <button type="button" id="btnSair" class="btn-sair" hidden>Sair</button>
     </div>
   </div>
 </header>
 
-<!-- TELA DE LOGIN -->
+<!-- LOGIN -->
 <section id="telaLogin" class="login-wrapper">
   <div class="login-card">
     <div class="login-cabecalho">
       <h2>Acesso Restrito</h2>
-      <p>Entre com seu e-mail e senha cadastrados para gerenciar o estoque.</p>
+      <p>Entre com seu e-mail e senha para gerenciar o estoque.</p>
     </div>
-
     <form id="formLogin" class="login-form">
       <div class="campo">
         <label for="loginEmail">E-mail</label>
         <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
       </div>
-
       <div class="campo">
         <label for="loginSenha">Senha</label>
         <div class="campo-senha-wrapper">
           <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
-          <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('loginSenha', this)" aria-label="Mostrar ou ocultar senha" title="Mostrar senha">
-            <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
+          <button type="button" class="btn-olho" data-olho="loginSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
         </div>
       </div>
-
-      <p id="loginErro" class="login-erro" style="display: none;"></p>
-      <p id="loginSucesso" class="login-sucesso" style="display: none;"></p>
-
+      <p id="loginErro" class="login-erro" hidden></p>
+      <p id="loginSucesso" class="login-sucesso" hidden></p>
       <button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar</button>
-
-      <button type="button" id="btnEsqueciSenha" class="btn-link-senha" onclick="solicitarAlteracaoSenha()">
-        Esqueci minha senha
-      </button>
+      <button type="button" id="btnEsqueciSenha" class="btn-link-senha">Esqueci minha senha</button>
     </form>
   </div>
 </section>
 
-<!-- TELA DE DEFINIR NOVA SENHA -->
-<section id="telaNovaSenha" class="login-wrapper" style="display: none;">
+<!-- NOVA SENHA -->
+<section id="telaNovaSenha" class="login-wrapper" hidden>
   <div class="login-card">
     <div class="login-cabecalho">
       <h2>Definir Nova Senha</h2>
-      <p>Digite a nova senha desejada para sua conta (mínimo 6 caracteres).</p>
+      <p>Digite a nova senha (mínimo 6 caracteres).</p>
     </div>
-
     <form id="formNovaSenha" class="login-form">
       <div class="campo">
         <label for="novaSenha">Nova senha</label>
         <div class="campo-senha-wrapper">
           <input id="novaSenha" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
-          <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('novaSenha', this)" aria-label="Mostrar ou ocultar nova senha" title="Mostrar senha">
-            <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
+          <button type="button" class="btn-olho" data-olho="novaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
         </div>
       </div>
-
       <div class="campo">
         <label for="confirmarNovaSenha">Confirmar nova senha</label>
         <div class="campo-senha-wrapper">
           <input id="confirmarNovaSenha" type="password" minlength="6" placeholder="Repita a nova senha" required autocomplete="new-password">
-          <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('confirmarNovaSenha', this)" aria-label="Mostrar ou ocultar confirmação de senha" title="Mostrar senha">
-            <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
+          <button type="button" class="btn-olho" data-olho="confirmarNovaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
         </div>
       </div>
-
-      <p id="novaSenhaErro" class="login-erro" style="display: none;"></p>
-
+      <p id="novaSenhaErro" class="login-erro" hidden></p>
       <button type="submit" id="btnSalvarNovaSenha" class="btn btn-primario btn-login">Salvar nova senha</button>
-      <button type="button" id="btnCancelarNovaSenha" class="btn btn-secundario btn-login" onclick="cancelarNovaSenha()">Cancelar</button>
+      <button type="button" id="btnCancelarNovaSenha" class="btn btn-secundario btn-login">Cancelar</button>
     </form>
   </div>
 </section>
 
-<!-- SISTEMA PRINCIPAL (LIBERADO APÓS LOGIN) -->
-<main id="sistemaPrincipal" class="container" style="display: none;">
+<!-- SISTEMA -->
+<main id="sistemaPrincipal" class="container" hidden>
 
   <section class="resumo">
-    <div class="card">
-      <span class="card-label">Códigos cadastrados</span>
-      <strong id="totalModelos">0</strong>
-    </div>
-
-    <div class="card">
-      <span class="card-label">Total de unidades</span>
-      <strong id="totalUnidades">0</strong>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 1</span>
-        <span class="card-sub">TONERS E786 & 4303</span>
-      </div>
-      <strong id="armario1">0</strong>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 2</span>
-        <span class="card-sub">TONERS 432</span>
-      </div>
-      <strong id="armario2">0</strong>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 3</span>
-        <span class="card-sub">TONER X579</span>
-      </div>
-      <strong id="armario3">0</strong>
-    </div>
-
-    <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 4</span>
-        <span class="card-sub">TONERS E645</span>
-      </div>
-      <strong id="armario4">0</strong>
-    </div>
+    <div class="card"><span class="card-label">Códigos cadastrados</span><strong id="totalModelos">0</strong></div>
+    <div class="card"><span class="card-label">Total de unidades</span><strong id="totalUnidades">0</strong></div>
+    <div class="card"><div class="card-meta"><span class="card-label">Armário 1</span><span class="card-sub">TONERS E786 &amp; 4303</span></div><strong id="armario1">0</strong></div>
+    <div class="card"><div class="card-meta"><span class="card-label">Armário 2</span><span class="card-sub">TONERS 432</span></div><strong id="armario2">0</strong></div>
+    <div class="card"><div class="card-meta"><span class="card-label">Armário 3</span><span class="card-sub">TONER X579</span></div><strong id="armario3">0</strong></div>
+    <div class="card"><div class="card-meta"><span class="card-label">Armário 4</span><span class="card-sub">TONERS E645</span></div><strong id="armario4">0</strong></div>
   </section>
 
-  <!-- DASHBOARD E RELATÓRIOS GERAIS -->
   <section class="painel">
     <div class="painel-topo">
       <div>
         <h2>Dashboard e Relatórios Gerais</h2>
-        <p class="painel-sub">Visão analítica da distribuição por armário, cores e alertas de reposição</p>
+        <p class="painel-sub">Distribuição por armário, cores e alertas de reposição</p>
       </div>
-      <button type="button" id="btnToggleDashboard" class="btn btn-secundario" onclick="alternarDashboard()">Ocultar gráficos</button>
+      <button type="button" id="btnToggleDashboard" class="btn btn-secundario">Ocultar gráficos</button>
     </div>
-
     <div id="conteudoDashboard" class="dashboard-grid">
+      <div class="dash-box"><h3>Unidades por Armário</h3><div class="canvas-wrapper"><canvas id="graficoArmarios"></canvas></div></div>
+      <div class="dash-box"><h3>Distribuição por Cor</h3><div class="canvas-wrapper"><canvas id="graficoCores"></canvas></div></div>
       <div class="dash-box">
-        <h3>Unidades por Armário</h3>
-        <div class="canvas-wrapper">
-          <canvas id="graficoArmarios"></canvas>
-        </div>
-      </div>
-
-      <div class="dash-box">
-        <h3>Distribuição por Cor</h3>
-        <div class="canvas-wrapper">
-          <canvas id="graficoCores"></canvas>
-        </div>
-      </div>
-
-      <div class="dash-box dash-relatorios">
-        <h3>Indicadores e Alertas de Estoque</h3>
-
+        <h3>Indicadores e Alertas</h3>
         <div class="dash-kpis">
-          <div class="kpi-mini">
-            <span>Média por código</span>
-            <strong id="kpiMediaCodigo">0</strong>
-          </div>
-          <div class="kpi-mini">
-            <span>Estoque crítico (&le; 2 un.)</span>
-            <strong id="kpiCriticos" class="texto-alerta">0</strong>
-          </div>
-          <div class="kpi-mini">
-            <span>Armário mais cheio</span>
-            <strong id="kpiMaiorArmario">-</strong>
-          </div>
+          <div class="kpi-mini"><span>Média por registro</span><strong id="kpiMediaCodigo">0</strong></div>
+          <div class="kpi-mini"><span>Crítico (&le; 2 un.)</span><strong id="kpiCriticos" class="texto-alerta">0</strong></div>
+          <div class="kpi-mini"><span>Armário mais cheio</span><strong id="kpiMaiorArmario">-</strong></div>
         </div>
-
-        <div class="dash-lista-bloco">
-          <h4>Reposição Recomendada (Estoque Baixo)</h4>
-          <ul id="listaAlertasEstoque" class="dash-lista"></ul>
-        </div>
+        <h4>Reposição recomendada</h4>
+        <ul id="listaAlertasEstoque" class="dash-lista"></ul>
       </div>
     </div>
   </section>
 
   <section class="painel">
-    <div class="painel-topo">
-      <h2 id="tituloFormulario">Cadastrar toner</h2>
-    </div>
-
+    <div class="painel-topo"><h2 id="tituloFormulario">Cadastrar toner</h2></div>
     <form id="formulario">
       <div class="formulario">
-
         <div class="campo">
           <label for="numArmario">Nº Armário</label>
           <select id="numArmario">
-            <option value="1">Armário 1</option>
-            <option value="2">Armário 2</option>
-            <option value="3">Armário 3</option>
-            <option value="4">Armário 4</option>
+            <option value="1">Armário 1</option><option value="2">Armário 2</option>
+            <option value="3">Armário 3</option><option value="4">Armário 4</option>
           </select>
         </div>
-
-        <div class="campo">
-          <label for="armario">Linha de Toners</label>
-          <input id="armario" value="TONERS E786 & 4303" readonly class="campo-auto">
-        </div>
-
+        <div class="campo"><label for="armario">Linha de Toners</label><input id="armario" readonly class="campo-auto"></div>
         <div class="campo">
           <label for="modelo">Código de Identificação Toner</label>
           <select id="modelo">
@@ -267,42 +149,16 @@
             </optgroup>
           </select>
         </div>
-
-        <div class="campo">
-          <label for="cor">Cor</label>
-          <input id="cor" placeholder="Automático" readonly class="campo-auto">
-        </div>
-
-        <div class="campo">
-          <label for="serie">Série</label>
-          <input id="serie" placeholder="Número de série">
-        </div>
-
-        <div class="campo">
-          <label for="modeloCompleto">Modelo completo</label>
-          <input id="modeloCompleto" value="HP Color LaserJet Pro" placeholder="HP Color LaserJet Pro">
-        </div>
-
-        <div class="campo">
-          <label for="localidade">Localidade</label>
-          <input id="localidade" value="NASP">
-        </div>
-
-        <div class="campo">
-          <label for="departamento">Departamento</label>
-          <input id="departamento" value="CENTRAL DE CÓPIAS">
-        </div>
-
-        <div class="campo">
-          <label for="quantidade">Quantidade</label>
-          <input id="quantidade" type="number" min="1" value="1" required>
-        </div>
-
+        <div class="campo"><label for="cor">Cor</label><input id="cor" placeholder="Automático" readonly class="campo-auto"></div>
+        <div class="campo"><label for="serie">Série</label><input id="serie" placeholder="Número de série"></div>
+        <div class="campo"><label for="modeloCompleto">Modelo completo</label><input id="modeloCompleto"></div>
+        <div class="campo"><label for="localidade">Localidade</label><input id="localidade"></div>
+        <div class="campo"><label for="departamento">Departamento</label><input id="departamento"></div>
+        <div class="campo"><label for="quantidade">Quantidade</label><input id="quantidade" type="number" min="0" value="1" required></div>
       </div>
-
       <div class="botoes">
-        <button class="btn btn-primario" type="submit">Salvar toner</button>
-        <button class="btn btn-secundario" type="button" onclick="limparFormulario()">Limpar</button>
+        <button class="btn btn-primario" type="submit" id="btnSalvar">Salvar toner</button>
+        <button class="btn btn-secundario" type="button" id="btnLimpar">Limpar</button>
       </div>
     </form>
   </section>
@@ -310,46 +166,28 @@
   <section class="painel">
     <div class="painel-topo">
       <h2>Estoque de toners</h2>
-      <button type="button" class="btn btn-exportar" onclick="exportarPDF()">Exportar PDF</button>
+      <button type="button" class="btn btn-exportar" id="btnPdf">Exportar PDF</button>
     </div>
-
     <div class="filtros">
       <input id="pesquisa" placeholder="Pesquisar código, série ou modelo...">
-
       <select id="filtroNumArmario">
         <option value="">Todos os armários</option>
-        <option value="1">Armário 1 — TONERS E786 & 4303</option>
+        <option value="1">Armário 1 — TONERS E786 &amp; 4303</option>
         <option value="2">Armário 2 — TONERS 432</option>
         <option value="3">Armário 3 — TONER X579</option>
         <option value="4">Armário 4 — TONERS E645</option>
       </select>
-
       <select id="filtroCor">
         <option value="">Todas as cores</option>
-        <option>Preto</option>
-        <option>Ciano</option>
-        <option>Magenta</option>
-        <option>Amarelo</option>
+        <option>Preto</option><option>Ciano</option><option>Magenta</option><option>Amarelo</option>
       </select>
-
-      <button type="button" id="btnPesquisar" class="btn btn-primario">Pesquisar</button>
     </div>
-
     <div class="tabela">
       <table>
         <thead>
           <tr>
-            <th>ITEM</th>
-            <th>Nº ARMÁRIO</th>
-            <th>ARMÁRIO</th>
-            <th>SÉRIE</th>
-            <th>MODELO COMPLETO</th>
-            <th>CÓDIGO DE IDENTIFICAÇÃO TONER</th>
-            <th>COR</th>
-            <th>LOCALIDADE</th>
-            <th>DEPARTAMENTO</th>
-            <th>QUANTIDADE</th>
-            <th>AÇÕES</th>
+            <th>ITEM</th><th>Nº ARMÁRIO</th><th>ARMÁRIO</th><th>SÉRIE</th><th>MODELO COMPLETO</th>
+            <th>CÓDIGO TONER</th><th>COR</th><th>LOCALIDADE</th><th>DEPARTAMENTO</th><th>QUANTIDADE</th><th>AÇÕES</th>
           </tr>
         </thead>
         <tbody id="listaEstoque"></tbody>
@@ -357,11 +195,11 @@
     </div>
   </section>
 
-  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. -->
+  <!-- ATLAS -->
   <div class="atlas-widget">
-    <button type="button" id="btnAtlas" class="btn-atlas-robo" onclick="alternarAtlas()" aria-label="Abrir assistente virtual ATLAS" title="Precisa de ajuda? Fale com o ATLAS">
+    <button type="button" id="btnAtlas" class="btn-atlas-robo" aria-label="Abrir assistente ATLAS" title="Fale com o ATLAS">
       <span class="atlas-badge-tag">ATLAS</span>
-      <svg class="atlas-mascote" viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
         <line x1="32" y1="7" x2="32" y2="15" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
         <circle class="atlas-antena-luz" cx="32" cy="6" r="4" fill="#38bdf8"/>
         <rect x="6" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
@@ -369,59 +207,31 @@
         <rect x="11" y="15" width="42" height="34" rx="15" fill="#f8fafc" stroke="#bae6fd" stroke-width="2"/>
         <rect x="16" y="21" width="32" height="22" rx="10" fill="#0f172a"/>
         <circle class="atlas-olho" cx="25" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="26.2" cy="28.8" r="1.1" fill="#ffffff"/>
         <circle class="atlas-olho" cx="39" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="40.2" cy="28.8" r="1.1" fill="#ffffff"/>
         <ellipse cx="20.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
         <ellipse cx="43.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <path d="M 28 36 Q 32 39.5 36 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M 22 51 Q 32 56 42 51" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M28 36Q32 39.5 36 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
     </button>
 
-    <div id="janelaAtlas" class="atlas-janela" style="display: none;">
+    <div id="janelaAtlas" class="atlas-janela" hidden>
       <div class="atlas-header">
-        <div class="atlas-identidade">
-          <div class="atlas-avatar-mini">
-            <svg viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="32" cy="7" r="4" fill="#38bdf8"/>
-              <line x1="32" y1="8" x2="32" y2="16" stroke="#bae6fd" stroke-width="3"/>
-              <rect x="11" y="16" width="42" height="34" rx="15" fill="#f8fafc"/>
-              <rect x="16" y="22" width="32" height="22" rx="10" fill="#0f172a"/>
-              <circle cx="25" cy="31" r="3.2" fill="#38bdf8"/>
-              <circle cx="39" cy="31" r="3.2" fill="#38bdf8"/>
-              <path d="M 28 37 Q 32 40 36 37" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div>
-            <strong>ATLAS</strong>
-            <span>Assistente Virtual • NASP</span>
-          </div>
-        </div>
-        <button type="button" class="atlas-fechar" onclick="alternarAtlas()" aria-label="Fechar assistente">✕</button>
+        <div><strong>ATLAS</strong><span>Assistente Virtual • NASP</span></div>
+        <button type="button" id="btnFecharAtlas" class="atlas-fechar" aria-label="Fechar">✕</button>
       </div>
-
       <div id="atlasMensagens" class="atlas-mensagens"></div>
-
       <div class="atlas-sugestoes">
-        <button type="button" onclick="perguntarRapido('Como cadastrar um toner?')">Cadastrar toner</button>
-        <button type="button" onclick="perguntarRapido('Como alterar a quantidade?')">Alterar qtd</button>
-        <button type="button" onclick="perguntarRapido('Quais toners estão acabando?')">Estoque crítico</button>
-        <button type="button" onclick="perguntarRapido('Resumo geral do estoque')">Resumo atual</button>
+        <button type="button" data-pergunta="Como cadastrar um toner?">Cadastrar toner</button>
+        <button type="button" data-pergunta="Como alterar a quantidade?">Alterar qtd</button>
+        <button type="button" data-pergunta="Quais toners estão acabando?">Estoque crítico</button>
+        <button type="button" data-pergunta="Resumo geral do estoque">Resumo atual</button>
       </div>
-
       <form id="formAtlas" class="atlas-input-area">
         <input id="inputAtlas" type="text" placeholder="Pergunte algo ao ATLAS..." autocomplete="off">
-        <button type="submit" aria-label="Enviar mensagem" title="Enviar">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-          </svg>
-        </button>
+        <button type="submit" aria-label="Enviar"><svg class="ico" width="16" height="16"><use href="#i-enviar"/></svg></button>
       </form>
     </div>
   </div>
-
 </main>
 
 <footer>
@@ -429,12 +239,10 @@
   <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
 </footer>
 
-<!-- Bibliotecas primeiro, script.js por último -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js?v=4"></script>
-
+<script src="script.js?v=5"></script>
 </body>
 </html>
