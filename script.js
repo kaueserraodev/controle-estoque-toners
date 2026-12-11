@@ -73,9 +73,11 @@ const iconeLua = document.getElementById("iconeLua");
 function aplicarTema(tema) {
   const escuro = tema === "escuro";
   document.body.classList.toggle("tema-escuro", escuro);
-  iconeSol.style.display = escuro ? "none" : "block";
-  iconeLua.style.display = escuro ? "block" : "none";
-  btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
+  if (iconeSol) iconeSol.style.display = escuro ? "none" : "block";
+  if (iconeLua) iconeLua.style.display = escuro ? "block" : "none";
+  if (btnTema) {
+    btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
+  }
 
   if (estoque.length > 0) {
     atualizarDashboard();
@@ -84,11 +86,13 @@ function aplicarTema(tema) {
 
 aplicarTema(localStorage.getItem(CHAVE_TEMA) || "claro");
 
-btnTema.addEventListener("click", () => {
-  const novoTema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
-  localStorage.setItem(CHAVE_TEMA, novoTema);
-  aplicarTema(novoTema);
-});
+if (btnTema) {
+  btnTema.addEventListener("click", () => {
+    const novoTema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
+    localStorage.setItem(CHAVE_TEMA, novoTema);
+    aplicarTema(novoTema);
+  });
+}
 
 // ==========================================
 // CONTROLE DE AUTENTICAÇÃO (LOGIN / SENHA)
@@ -168,10 +172,24 @@ document.getElementById("formLogin").addEventListener("submit", async e => {
   btnEntrar.disabled = true;
   btnEntrar.textContent = "Entrando...";
 
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginSenha").value;
+  try {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginSenha").value;
 
-  const { error } = await db.auth.signInWithPassword({ email, password });
+    const { error } = await db.auth.signInWithPassword({ email, password });
 
-  btnEntrar.disabled = false;
-  btnEntrar.textContent
+    btnEntrar.disabled = false;
+    btnEntrar.textContent = "Entrar no Sistema";
+
+    if (error) {
+      console.error("Erro no login:", error);
+      loginErro.textContent = "E-mail ou senha inválidos. Verifique os dados e tente novamente.";
+      loginErro.style.display = "block";
+      return;
+    }
+
+    document.getElementById("formLogin").reset();
+    await mostrarSistema();
+  } catch (err) {
+    console.error("Falha inesperada no login:", err);
+    btnEntrar.disabled
