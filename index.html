@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle de Estoque - Toners HP</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 
 <body>
@@ -386,80 +386,4 @@
   <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (CANTO INFERIOR ESQUERDO) -->
   <div class="atlas-widget">
     <button type="button" id="btnAtlas" class="btn-atlas-robo" onclick="alternarAtlas()" aria-label="Abrir assistente virtual ATLAS" title="Precisa de ajuda? Fale com o ATLAS">
-      <span class="atlas-badge-tag">ATLAS</span>
-      <svg class="atlas-mascote" viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
-        <line x1="32" y1="7" x2="32" y2="15" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
-        <circle class="atlas-antena-luz" cx="32" cy="6" r="4" fill="#38bdf8"/>
-        <rect x="6" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-        <rect x="52" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-        <rect x="11" y="15" width="42" height="34" rx="15" fill="#f8fafc" stroke="#bae6fd" stroke-width="2"/>
-        <rect x="16" y="21" width="32" height="22" rx="10" fill="#0f172a"/>
-        <circle class="atlas-olho" cx="25" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="26.2" cy="28.8" r="1.1" fill="#ffffff"/>
-        <circle class="atlas-olho" cx="39" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="40.2" cy="28.8" r="1.1" fill="#ffffff"/>
-        <ellipse cx="20.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <ellipse cx="43.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <path d="M 28 36 Q 32 39.5 36 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M 22 51 Q 32 56 42 51" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>
-    </button>
-
-    <div id="janelaAtlas" class="atlas-janela" style="display: none;">
-      <div class="atlas-header">
-        <div class="atlas-identidade">
-          <div class="atlas-avatar-mini">
-            <svg viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="32" cy="7" r="4" fill="#38bdf8"/>
-              <line x1="32" y1="8" x2="32" y2="16" stroke="#bae6fd" stroke-width="3"/>
-              <rect x="11" y="16" width="42" height="34" rx="15" fill="#f8fafc"/>
-              <rect x="16" y="22" width="32" height="22" rx="10" fill="#0f172a"/>
-              <circle cx="25" cy="31" r="3.2" fill="#38bdf8"/>
-              <circle cx="39" cy="31" r="3.2" fill="#38bdf8"/>
-              <path d="M 28 37 Q 32 40 36 37" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div>
-            <strong>ATLAS</strong>
-            <span>Assistente Virtual • NASP</span>
-          </div>
-        </div>
-        <button type="button" class="atlas-fechar" onclick="alternarAtlas()" aria-label="Fechar assistente">✕</button>
-      </div>
-
-      <div id="atlasMensagens" class="atlas-mensagens"></div>
-
-      <div class="atlas-sugestoes">
-        <button type="button" onclick="perguntarRapido('Como cadastrar um toner?')">Cadastrar toner</button>
-        <button type="button" onclick="perguntarRapido('Como alterar a quantidade?')">Alterar qtd</button>
-        <button type="button" onclick="perguntarRapido('Quais toners estão acabando?')">Estoque crítico</button>
-        <button type="button" onclick="perguntarRapido('Resumo geral do estoque')">Resumo atual</button>
-      </div>
-
-      <form id="formAtlas" class="atlas-input-area">
-        <input id="inputAtlas" type="text" placeholder="Pergunte algo ao ATLAS..." autocomplete="off">
-        <button type="submit" aria-label="Enviar mensagem" title="Enviar">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-          </svg>
-        </button>
-      </form>
-    </div>
-  </div>
-
-</main>
-
-<footer>
-  <p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
-  <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js?v=6"></script>
-
-</body>
-</html>
+      <span class="atlas-badge-
