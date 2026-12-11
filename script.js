@@ -275,22 +275,31 @@ function atualizarDashboard() {
       .reduce((s, t) => s + Number(t.quantidade || 0), 0)
   );
 
-  // 2. Totais por Cor
-  const mapaCores = {};
+  // 2. Totais por Cor (somente Preto, Ciano, Magenta e Amarelo)
+  const CORES_PERMITIDAS = ["Preto", "Ciano", "Magenta", "Amarelo"];
+  const mapaCores = {
+    "Preto": 0,
+    "Ciano": 0,
+    "Magenta": 0,
+    "Amarelo": 0
+  };
+
   estoque.forEach(t => {
-    const c = t.cor || "Outros";
-    mapaCores[c] = (mapaCores[c] || 0) + Number(t.quantidade || 0);
+    const corMatch = CORES_PERMITIDAS.find(
+      c => c.toLowerCase() === (t.cor || "").trim().toLowerCase()
+    );
+    if (corMatch) {
+      mapaCores[corMatch] += Number(t.quantidade || 0);
+    }
   });
 
-  const labelsCores = Object.keys(mapaCores);
-  const valoresCores = Object.values(mapaCores);
+  const labelsCores = CORES_PERMITIDAS;
+  const valoresCores = labelsCores.map(c => mapaCores[c]);
   const paletaCores = {
     "Preto": "#1e293b",
     "Ciano": "#06b6d4",
     "Magenta": "#db2777",
-    "Amarelo": "#eab308",
-    "Colorido": "#8b5cf6",
-    "Outros": "#94a3b8"
+    "Amarelo": "#eab308"
   };
 
   // 3. KPIs e Alertas de Estoque Baixo (<= 2 unidades)
@@ -370,7 +379,7 @@ function atualizarDashboard() {
         labels: labelsCores,
         datasets: [{
           data: valoresCores,
-          backgroundColor: labelsCores.map(c => paletaCores[c] || "#64748b"),
+          backgroundColor: labelsCores.map(c => paletaCores[c]),
           borderColor: escuro ? "#1e293b" : "#ffffff",
           borderWidth: 2
         }]
@@ -563,7 +572,7 @@ function renderizar() {
         <td>
           <span class="indicador-cor">
             <span class="ponto-cor ${classePontoCor(t.cor)}"></span>
-            ${escapar(t.cor || "A identificar")}
+            ${escapar(t.cor || "-")}
           </span>
         </td>
         <td>${escapar(t.localidade)}</td>
