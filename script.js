@@ -7,6 +7,7 @@ const CHAVE_TEMA = "tema_estoque_toners_nasp";
 let estoque = [];
 let idEditando = null;
 let idEditandoQtd = null;
+let idDestacado = null;
 let chartArmarios = null;
 let chartCores = null;
 let timerToast = null;
@@ -45,7 +46,7 @@ function animarContador(idElemento, valorFinal) {
     return;
   }
 
-  const duracao = 420;
+  const duracao = 550;
   const inicio = performance.now();
 
   function atualizarFrame(agora) {
@@ -323,14 +324,12 @@ function atualizarDashboard() {
   const corTexto = escuro ? "#cbd5e1" : "#334155";
   const corGrade = escuro ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
 
-  // 1. Totais por Armário
   const totaisArmarios = ["1", "2", "3", "4"].map(num =>
     estoque
       .filter(t => t.numArmario === num)
       .reduce((s, t) => s + Number(t.quantidade || 0), 0)
   );
 
-  // 2. Totais por Cor (somente Preto, Ciano, Magenta e Amarelo)
   const CORES_PERMITIDAS = ["Preto", "Ciano", "Magenta", "Amarelo"];
   const mapaCores = {
     "Preto": 0,
@@ -357,7 +356,6 @@ function atualizarDashboard() {
     "Amarelo": "#eab308"
   };
 
-  // 3. KPIs e Alertas de Estoque Baixo (<= 2 unidades)
   const totalUnidades = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
   const totalRegistros = estoque.length;
   const media = totalRegistros > 0 ? (totalUnidades / totalRegistros).toFixed(1) : "0";
@@ -386,7 +384,6 @@ function atualizarDashboard() {
     `).join("");
   }
 
-  // 4. Renderizar Gráficos Chart.js
   if (!window.Chart) return;
 
   const ctxArmarios = document.getElementById("graficoArmarios");
@@ -407,7 +404,7 @@ function atualizarDashboard() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 500 },
+        animation: { duration: 600 },
         plugins: {
           legend: { display: false }
         },
@@ -443,7 +440,7 @@ function atualizarDashboard() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 550 },
+        animation: { duration: 650 },
         cutout: "62%",
         plugins: {
           legend: {
@@ -572,8 +569,10 @@ async function salvarQtdInline(id) {
   }
 
   idEditandoQtd = null;
+  idDestacado = id;
   mostrarToast(`Quantidade atualizada para ${novaQtd} un.`);
   await carregarEstoque();
+  setTimeout(() => { idDestacado = null; }, 1500);
 }
 
 function renderizarCelulaQuantidade(t) {
@@ -620,7 +619,7 @@ function renderizar() {
 
   document.getElementById("listaEstoque").innerHTML =
     filtrados.map((t, i) => `
-      <tr>
+      <tr style="animation-delay: ${Math.min(i * 0.035, 0.45)}s" class="${idDestacado === t.id ? "linha-destaque" : ""}">
         <td>${i + 1}</td>
         <td>${escapar(t.numArmario)}</td>
         <td>${escapar(MAPA_ARMARIOS[t.numArmario] || t.armario || "-")}</td>
@@ -688,12 +687,13 @@ document.getElementById("formulario").addEventListener("submit", async e => {
 
   let erro;
   const editando = idEditando !== null;
+  const idAlvo = idEditando;
 
   if (editando) {
     const res = await db
       .from("estoque_toners")
       .update(registroBanco)
-      .eq("id", idEditando);
+      .eq("id", idAlvo);
     erro = res.error;
   } else {
     const res = await db
@@ -706,6 +706,11 @@ document.getElementById("formulario").addEventListener("submit", async e => {
     console.error("Erro ao salvar:", erro);
     mostrarToast("Não foi possível salvar no banco de dados.", "erro");
     return;
+  }
+
+  if (editando) {
+    idDestacado = idAlvo;
+    setTimeout(() => { idDestacado = null; }, 1500);
   }
 
   limparFormulario();
@@ -872,6 +877,145 @@ function exportarPDF() {
   doc.save("estoque_toners_NASP.pdf");
   mostrarToast("Relatório PDF gerado com sucesso!");
 }
+
+// ==========================================
+// ASSISTENTE VIRTUAL N.A.S.P. (ESTILO JARVIS)
+// ==========================================
+let jarvisIniciado = false;
+
+function alternarJarvis() {
+  const janela = document.getElementById("janelaJarvis");
+  const abrindo = janela.style.display === "none";
+  janela.style.display = abrindo ? "flex" : "none";
+
+  if (abrindo) {
+    if (!jarvisIniciado) {
+      jarvisIniciado = true;
+      adicionarMsgJarvis(
+        "Olá! Sou o <strong>N.A.S.P.</strong>, seu assistente virtual da Central de Cópias.<br><br>Posso te ajudar a usar o sistema ou consultar o estoque em tempo real. O que você precisa?"
+      );
+    }
+    setTimeout(() => document.getElementById("inputJarvis").focus(), 100);
+  }
+}
+
+function adicionarMsgJarvis(htmlTexto) {
+  const box = document.getElementById("jarvisMensagens");
+  const div = document.createElement("div");
+  div.className = "msg-jarvis";
+  div.innerHTML = htmlTexto;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function adicionarMsgUsuario(texto) {
+  const box = document.getElementById("jarvisMensagens");
+  const div = document.createElement("div");
+  div.className = "msg-usuario";
+  div.textContent = texto;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function perguntarRapido(pergunta) {
+  adicionarMsgUsuario(pergunta);
+  setTimeout(() => {
+    adicionarMsgJarvis(gerarRespostaJarvis(pergunta));
+  }, 240);
+}
+
+function gerarRespostaJarvis(perguntaOriginal) {
+  const p = perguntaOriginal
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  // 1. Consultas ao estoque em tempo real
+  if (p.includes("acabando") || p.includes("critico") || p.includes("baixo") || p.includes("falta") || p.includes("repor")) {
+    if (estoque.length === 0) {
+      return "Faça login no sistema primeiro para que eu possa analisar os níveis do estoque em tempo real.";
+    }
+    const criticos = estoque.filter(t => Number(t.quantidade || 0) <= 2);
+    if (criticos.length === 0) {
+      return "Tudo sob controle! Nenhum toner está em nível crítico (2 unidades ou menos) no momento.";
+    }
+    const lista = criticos
+      .map(t => `• <strong>${escapar(t.modelo || "Sem código")}</strong> (${escapar(t.cor)}) — Arm. ${escapar(t.numArmario)}: <strong>${t.quantidade} un.</strong>`)
+      .join("<br>");
+    return `Atenção! Encontrei <strong>${criticos.length}</strong> item(ns) com estoque baixo:<br><br>${lista}`;
+  }
+
+  if (p.includes("resumo") || p.includes("quanto tem") || p.includes("total") || p.includes("relatorio") || p.includes("status")) {
+    if (estoque.length === 0) {
+      return "Entre com seu e-mail e senha para que eu carregue os indicadores atualizados do banco de dados.";
+    }
+    const totalUn = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
+    const modelos = new Set(estoque.map(t => t.modelo).filter(Boolean)).size;
+    return `Aqui está o panorama atual do NASP:<br>• <strong>${modelos}</strong> códigos cadastrados<br>• <strong>${totalUn}</strong> unidades totais em estoque<br>• Você pode visualizar os gráficos detalhados no painel <strong>Dashboard e Relatórios Gerais</strong>.`;
+  }
+
+  // Consulta por cor específica
+  const cores = ["preto", "ciano", "magenta", "amarelo"];
+  const corBuscada = cores.find(c => p.includes(c));
+  if (corBuscada && (p.includes("quant") || p.includes("tem") || p.includes("estoque") || p.includes("toner"))) {
+    if (estoque.length === 0) {
+      return "Faça login primeiro para que eu possa contar os toners por cor.";
+    }
+    const totalCor = estoque
+      .filter(t => (t.cor || "").toLowerCase() === corBuscada)
+      .reduce((s, t) => s + Number(t.quantidade || 0), 0);
+    return `Temos atualmente <strong>${totalCor} unidade(s)</strong> de toner na cor <strong>${corBuscada.toUpperCase()}</strong> distribuídas nos armários.`;
+  }
+
+  // 2. Dúvidas operacionais de uso do sistema
+  if (p.includes("cadastr") || p.includes("adicionar") || p.includes("novo")) {
+    return "Para <strong>cadastrar um toner</strong>:<br>1. Escolha o <strong>Nº Armário</strong> (a linha preenche sozinha).<br>2. Selecione o <strong>Código de Identificação</strong> (a cor preenche automaticamente).<br>3. Informe a quantidade e clique em <strong>Salvar toner</strong>.";
+  }
+
+  if (p.includes("quantidade") || p.includes("qtd") || p.includes("lapis") || p.includes("dar baixa") || p.includes("retirar")) {
+    return "Para <strong>alterar a quantidade rapidamente</strong> sem abrir o formulário:<br>Clique no <strong>ícone de lápis</strong> ao lado do número na coluna <em>QUANTIDADE</em>, use os botões <strong>+</strong> ou <strong>−</strong> e clique no botão verde <strong>✓</strong> (ou aperte <em>Enter</em>).";
+  }
+
+  if (p.includes("editar") || p.includes("alterar") || p.includes("corrigir")) {
+    return "Para <strong>editar dados completos</strong> de um toner (como série ou armário), clique no botão <strong>Editar</strong> na linha correspondente. Os dados subirão para o formulário no topo da tela.";
+  }
+
+  if (p.includes("excluir") || p.includes("apagar") || p.includes("remover")) {
+    return "Para <strong>remover um registro</strong>, clique no botão vermelho <strong>Excluir</strong> na coluna <em>AÇÕES</em> da tabela e confirme a operação.";
+  }
+
+  if (p.includes("pdf") || p.includes("exportar") || p.includes("imprimir")) {
+    return "Para gerar o relatório pronto para impressão, clique no botão verde <strong>Exportar PDF</strong> no canto superior direito da tabela de estoque.";
+  }
+
+  if (p.includes("senha") || p.includes("login") || p.includes("acesso") || p.includes("entrar")) {
+    return "Na tela de login, clique no <strong>ícone de olho</strong> para conferir a senha digitada. Se esqueceu a senha, digite seu e-mail e clique em <strong>Esqueci minha senha</strong> para receber o link de redefinição.";
+  }
+
+  if (p.includes("armario")) {
+    return "A organização dos armários do NASP funciona assim:<br>• <strong>Armário 1:</strong> TONERS E786 & 4303<br>• <strong>Armário 2:</strong> TONERS 432<br>• <strong>Armário 3:</strong> TONER X579<br>• <strong>Armário 4:</strong> TONERS E645";
+  }
+
+  if (p.includes("tema") || p.includes("escuro") || p.includes("claro")) {
+    return "Você pode alternar entre <strong>Modo Claro</strong> e <strong>Modo Escuro</strong> clicando no ícone de Sol/Lua no canto superior direito do cabeçalho.";
+  }
+
+  if (p.includes("oi") || p.includes("ola") || p.includes("bom dia") || p.includes("boa tarde") || p.includes("boa noite") || p.includes("jarvis")) {
+    return "Às suas ordens! Pergunte sobre <em>como cadastrar</em>, <em>alterar quantidade</em>, <em>exportar PDF</em>, <em>armários</em> ou peça um <em>resumo do estoque</em>.";
+  }
+
+  return "Posso te ajudar com: <strong>cadastro de toners</strong>, <strong>alteração rápida de quantidade</strong>, <strong>filtros e busca</strong>, <strong>exportação em PDF</strong>, <strong>recuperação de senha</strong> ou <strong>consulta de estoque crítico</strong>. Sobre qual desses pontos você quer saber?";
+}
+
+document.getElementById("formJarvis").addEventListener("submit", e => {
+  e.preventDefault();
+  const input = document.getElementById("inputJarvis");
+  const texto = input.value.trim();
+  if (!texto) return;
+
+  input.value = "";
+  perguntarRapido(texto);
+});
 
 document.getElementById("pesquisa").addEventListener("input", renderizar);
 document.getElementById("pesquisa").addEventListener("keydown", e => {
