@@ -72,8 +72,8 @@ function animarContador(id, alvo) {
 function aplicarTema(tema) {
   const escuro = tema === "escuro";
   document.body.classList.toggle("tema-escuro", escuro);
-  $("iconeTema").setAttribute("href", escuro ? "#i-lua" : "#i-sol");
-  $("btnTema").title = escuro ? "Tema escuro (clique para claro)" : "Tema claro (clique para escuro)";
+  document.querySelectorAll(".js-icone-tema").forEach(u => u.setAttribute("href", escuro ? "#i-lua" : "#i-sol"));
+  document.querySelectorAll(".js-tema").forEach(b => { b.title = escuro ? "Tema escuro (clique para claro)" : "Tema claro (clique para escuro)"; });
   if (estoque.length) atualizarDashboard();
 }
 
@@ -82,14 +82,15 @@ function temaInicial() {
     const salvo = localStorage.getItem(CHAVE_TEMA);
     if (salvo === "claro" || salvo === "escuro") return salvo;
   } catch (e) { /* storage indisponível */ }
-  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+  return "escuro";
 }
 
-$("btnTema").addEventListener("click", () => {
+document.querySelectorAll(".js-tema").forEach(btn => btn.addEventListener("click", () => {
   const novo = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
   try { localStorage.setItem(CHAVE_TEMA, novo); } catch (e) { /* ignora */ }
   aplicarTema(novo);
-});
+}));
+$("dataHoje").textContent = new Date().toLocaleDateString("pt-BR");
 aplicarTema(temaInicial());
 
 // ==========================================
@@ -99,7 +100,7 @@ function mostrarTela(tela) {
   $("telaLogin").hidden = tela !== "login";
   $("telaNovaSenha").hidden = tela !== "novaSenha";
   $("sistemaPrincipal").hidden = tela !== "sistema";
-  $("btnSair").hidden = tela === "login" || (tela === "novaSenha" && modoRecuperacao);
+  $("temaLogin").hidden = tela === "sistema";
   if (tela !== "sistema") $("janelaAtlas").hidden = true;
 }
 
@@ -293,17 +294,55 @@ function atualizarDashboard() {
         </li>`).join("")
     : `<li><span class="badge-ok">Nenhum toner em nível crítico.</span></li>`;
 
+  const PALETA = ["#1e4fa8", "#22c3f5", "#a855d6", "#e5b93c"];
+  const totalCor = totaisCor.reduce((a, b) => a + b, 0);
+  $("legendaCores").innerHTML = CORES.map((c, i) => `
+    <li><i style="background:${PALETA[i]}"></i><span>${c}</span><b>${totalCor ? (totaisCor[i] / totalCor * 100).toFixed(1) : "0.0"}%</b></li>`).join("");
+
   if (!window.Chart || $("conteudoDashboard").hidden) return;
+  const corTitulo = escuro ? "#ffffff" : "#0f1b33";
+
+  const rotulos = {
+    id: "rotulos",
+    afterDatasetsDraw(c) {
+      const { ctx } = c;
+      ctx.save();
+      ctx.fillStyle = corTitulo;
+      ctx.font = "600 13px Inter, sans-serif";
+      ctx.textAlign = "center";
+      c.getDatasetMeta(0).data.forEach((barra, i) => ctx.fillText(totaisArm[i], barra.x, barra.y - 8));
+      ctx.restore();
+    }
+  };
+  const centro = {
+    id: "centro",
+    afterDraw(c) {
+      const { ctx, chartArea: { left, right, top, bottom } } = c;
+      const x = (left + right) / 2, y = (top + bottom) / 2;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = corTitulo;
+      ctx.font = "700 26px Sora, sans-serif";
+      ctx.fillText(totalCor, x, y - 8);
+      ctx.fillStyle = corTexto;
+      ctx.font = "12px Inter, sans-serif";
+      ctx.fillText("Total", x, y + 14);
+      ctx.restore();
+    }
+  };
 
   if (chartArmarios) chartArmarios.destroy();
   chartArmarios = new Chart($("graficoArmarios"), {
     type: "bar",
     data: {
       labels: ["Armário 1", "Armário 2", "Armário 3", "Armário 4"],
-      datasets: [{ label: "Unidades", data: totaisArm, backgroundColor: ["#176b9b", "#0284c7", "#0ea5e9", "#38bdf8"], borderRadius: 5, maxBarThickness: 42 }]
+      datasets: [{ label: "Unidades", data: totaisArm, backgroundColor: "#1d8cff", borderRadius: 4, maxBarThickness: 54 }]
     },
+    plugins: [rotulos],
     options: {
       responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+      layout: { padding: { top: 22 } },
       plugins: { legend: { display: false } },
       scales: {
         x: { ticks: { color: corTexto }, grid: { display: false } },
@@ -315,13 +354,11 @@ function atualizarDashboard() {
   if (chartCores) chartCores.destroy();
   chartCores = new Chart($("graficoCores"), {
     type: "doughnut",
-    data: {
-      labels: CORES,
-      datasets: [{ data: totaisCor, backgroundColor: ["#1e293b", "#06b6d4", "#db2777", "#eab308"], borderColor: escuro ? "#1e293b" : "#fff", borderWidth: 2 }]
-    },
+    data: { labels: CORES, datasets: [{ data: totaisCor, backgroundColor: PALETA, borderColor: escuro ? "#0c1a33" : "#ffffff", borderWidth: 3 }] },
+    plugins: [centro],
     options: {
-      responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, cutout: "62%",
-      plugins: { legend: { position: "right", labels: { color: corTexto, boxWidth: 12 } } }
+      responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, cutout: "66%",
+      plugins: { legend: { display: false } }
     }
   });
 }
@@ -390,8 +427,15 @@ function renderizarTabela() {
 function renderizar() {
   renderizarTabela();
   animarContador("totalModelos", new Set(estoque.map(t => t.modelo).filter(Boolean)).size);
-  animarContador("totalUnidades", somar(estoque));
-  ["1", "2", "3", "4"].forEach(n => animarContador(`armario${n}`, somar(estoque.filter(t => t.numArmario === n))));
+  const totalGeral = somar(estoque);
+  animarContador("totalUnidades", totalGeral);
+  ["1", "2", "3", "4"].forEach(n => {
+    const v = somar(estoque.filter(t => t.numArmario === n));
+    const pct = totalGeral ? (v / totalGeral) * 100 : 0;
+    animarContador(`armario${n}`, v);
+    $(`pct${n}`).textContent = `${pct.toFixed(1)}% do total`;
+    $(`barra${n}`).style.width = `${pct}%`;
+  });
   atualizarDashboard();
 }
 
@@ -691,6 +735,21 @@ $("formAtlas").addEventListener("submit", e => {
   if (!texto) return;
   $("inputAtlas").value = "";
   perguntar(texto);
+});
+
+// ==========================================
+// MENU LATERAL
+// ==========================================
+document.querySelector(".menu").addEventListener("click", e => {
+  const b = e.target.closest("[data-nav]");
+  if (!b) return;
+  const alvo = b.dataset.nav;
+  document.querySelectorAll(".menu-item[data-nav]").forEach(i => i.classList.toggle("ativo", i === b));
+
+  if (alvo === "topo") window.scrollTo({ top: 0, behavior: "smooth" });
+  else if (alvo === "estoque" || alvo === "relatorios") $(alvo).scrollIntoView({ behavior: "smooth" });
+  else if (alvo === "config") document.querySelector(".conteudo .js-tema").click();
+  else if (alvo === "sobre") mostrarToast("Controle de Estoque NASP — desenvolvido por Kauê Serrão");
 });
 
 // ==========================================
