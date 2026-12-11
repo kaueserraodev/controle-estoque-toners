@@ -8,12 +8,19 @@ const btnTema = document.getElementById("btnTema");
 const iconeSol = document.getElementById("iconeSol");
 const iconeLua = document.getElementById("iconeLua");
 
+let chartArmarios = null;
+let chartCores = null;
+
 function aplicarTema(tema) {
   const escuro = tema === "escuro";
   document.body.classList.toggle("tema-escuro", escuro);
   iconeSol.style.display = escuro ? "none" : "block";
   iconeLua.style.display = escuro ? "block" : "none";
   btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
+
+  if (typeof estoque !== "undefined" && estoque.length > 0) {
+    atualizarDashboard();
+  }
 }
 
 aplicarTema(localStorage.getItem(CHAVE_TEMA) || "claro");
@@ -222,7 +229,7 @@ async function verificarSessao() {
 }
 
 // ==========================================
-// DADOS E FUNÇÕES DO ESTOQUE
+// DADOS, DASHBOARD E FUNÇÕES DO ESTOQUE
 // ==========================================
 const MAPA_ARMARIOS = {
   "1": "TONERS E786 & 4303",
@@ -244,6 +251,149 @@ const MAPA_CODIGOS = {
 let estoque = [];
 let idEditando = null;
 let idEditandoQtd = null;
+
+function alternarDashboard() {
+  const conteudo = document.getElementById("conteudoDashboard");
+  const btn = document.getElementById("btnToggleDashboard");
+  const oculto = conteudo.style.display === "none";
+
+  conteudo.style.display = oculto ? "grid" : "none";
+  btn.textContent = oculto ? "Ocultar gráficos" : "Mostrar gráficos";
+  if (oculto) {
+    atualizarDashboard();
+  }
+}
+
+function atualizarDashboard() {
+  const escuro = document.body.classList.contains("tema-escuro");
+  const corTexto = escuro ? "#cbd5e1" : "#334155";
+  const corGrade = escuro ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
+
+  // 1. Totais por Armário
+  const totaisArmarios = ["1", "2", "3", "4"].map(num =>
+    estoque
+      .filter(t => t.numArmario === num)
+      .reduce((s, t) => s + Number(t.quantidade || 0), 0)
+  );
+
+  // 2. Totais por Cor
+  const mapaCores = {};
+  estoque.forEach(t => {
+    const c = t.cor || "Outros";
+    mapaCores[c] = (mapaCores[c] || 0) + Number(t.quantidade || 0);
+  });
+
+  const labelsCores = Object.keys(mapaCores);
+  const valoresCores = Object.values(mapaCores);
+  const paletaCores = {
+    "Preto": "#1e293b",
+    "Ciano": "#06b6d4",
+    "Magenta": "#db2777",
+    "Amarelo": "#eab308",
+    "Colorido": "#8b5cf6",
+    "Outros": "#94a3b8"
+  };
+
+  // 3. KPIs e Alertas de Estoque Baixo (<= 2 unidades)
+  const totalUnidades = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
+  const totalRegistros = estoque.length;
+  const media = totalRegistros > 0 ? (totalUnidades / totalRegistros).toFixed(1) : "0";
+
+  const itensCriticos = estoque
+    .filter(t => Number(t.quantidade || 0) <= 2)
+    .sort((a, b) => Number(a.quantidade) - Number(b.quantidade));
+
+  const maxArmarioValor = Math.max(...totaisArmarios);
+  const idxMaior = totaisArmarios.indexOf(maxArmarioValor);
+  const maiorArmarioLabel = maxArmarioValor > 0 ? `Armário ${idxMaior + 1} (${maxArmarioValor})` : "-";
+
+  document.getElementById("kpiMediaCodigo").textContent = media;
+  document.getElementById("kpiCriticos").textContent = itensCriticos.length;
+  document.getElementById("kpiMaiorArmario").textContent = maiorArmarioLabel;
+
+  const listaAlertas = document.getElementById("listaAlertasEstoque");
+  if (itensCriticos.length === 0) {
+    listaAlertas.innerHTML = `<span class="badge-ok">Nenhum toner em nível crítico no momento.</span>`;
+  } else {
+    listaAlertas.innerHTML = itensCriticos.map(t => `
+      <li>
+        <span><strong>${escapar(t.modelo || "Sem código")}</strong> (${escapar(t.cor || "-")}) — Arm. ${escapar(t.numArmario)}</span>
+        <span class="badge-alerta">${Number(t.quantidade)} un.</span>
+      </li>
+    `).join("");
+  }
+
+  // 4. Renderizar Gráficos Chart.js
+  if (!window.Chart) return;
+
+  const ctxArmarios = document.getElementById("graficoArmarios");
+  if (ctxArmarios) {
+    if (chartArmarios) chartArmarios.destroy();
+    chartArmarios = new Chart(ctxArmarios, {
+      type: "bar",
+      data: {
+        labels: ["Armário 1", "Armário 2", "Armário 3", "Armário 4"],
+        datasets: [{
+          label: "Unidades",
+          data: totaisArmarios,
+          backgroundColor: ["#176b9b", "#0284c7", "#0ea5e9", "#38bdf8"],
+          borderRadius: 5,
+          maxBarThickness: 42
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: {
+            ticks: { color: corTexto, font: { size: 11, weight: "600" } },
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            ticks: { color: corTexto, precision: 0 },
+            grid: { color: corGrade }
+          }
+        }
+      }
+    });
+  }
+
+  const ctxCores = document.getElementById("graficoCores");
+  if (ctxCores) {
+    if (chartCores) chartCores.destroy();
+    chartCores = new Chart(ctxCores, {
+      type: "doughnut",
+      data: {
+        labels: labelsCores,
+        datasets: [{
+          data: valoresCores,
+          backgroundColor: labelsCores.map(c => paletaCores[c] || "#64748b"),
+          borderColor: escuro ? "#1e293b" : "#ffffff",
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "62%",
+        plugins: {
+          legend: {
+            position: "right",
+            labels: {
+              color: corTexto,
+              boxWidth: 12,
+              font: { size: 11.5, weight: "600" }
+            }
+          }
+        }
+      }
+    });
+  }
+}
 
 async function carregarEstoque() {
   const { data, error } = await db
@@ -446,6 +596,8 @@ function renderizar() {
   document.getElementById("armario2").textContent = contarPorNumArmario("2");
   document.getElementById("armario3").textContent = contarPorNumArmario("3");
   document.getElementById("armario4").textContent = contarPorNumArmario("4");
+
+  atualizarDashboard();
 }
 
 document.getElementById("formulario").addEventListener("submit", async e => {
