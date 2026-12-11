@@ -11,7 +11,7 @@
   --borda-input: #cbd5e1;
   --input-bg: #ffffff;
   --auto-bg: #f8fafc;
-  --linha-hover: #f8fafc;
+  --linha-hover: #f1f5f9;
   --linha-borda: #e2e8f0;
   --btn-sec-bg: #ffffff;
   --btn-sec-texto: #475569;
@@ -25,6 +25,7 @@
   --sucesso-bg: #f0fdf4;
   --sucesso-texto: #166534;
   --sucesso-borda: #bbf7d0;
+  --sombra-hover: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 
 body.tema-escuro {
@@ -54,10 +55,31 @@ body.tema-escuro {
   --sucesso-bg: #052e16;
   --sucesso-texto: #86efac;
   --sucesso-borda: #166534;
+  --sombra-hover: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 * {
   box-sizing: border-box;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSuave {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
 }
 
 body {
@@ -69,7 +91,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 header {
@@ -77,6 +99,7 @@ header {
   color: #ffffff;
   padding: 20px;
   border-bottom: 3px solid var(--secundaria);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .header-inner {
@@ -121,13 +144,17 @@ header p {
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
 }
 
 .btn-icone-tema:hover {
   background-color: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.45);
-  transform: scale(1.05);
+  transform: rotate(15deg) scale(1.06);
+}
+
+.btn-icone-tema:active {
+  transform: scale(0.94);
 }
 
 .btn-sair {
@@ -139,12 +166,17 @@ header p {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-sair:hover {
   background-color: #b91c1c;
   border-color: #ef4444;
+  transform: translateY(-1px);
+}
+
+.btn-sair:active {
+  transform: scale(0.96);
 }
 
 #iconeSol {
@@ -172,6 +204,7 @@ header p {
   border-radius: 8px;
   padding: 28px 26px;
   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .login-cabecalho {
@@ -221,12 +254,13 @@ header p {
   cursor: pointer;
   padding: 0;
   border-radius: 4px;
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
 .btn-olho:hover {
   color: var(--secundaria);
   background-color: var(--btn-sec-hover);
+  transform: scale(1.08);
 }
 
 .login-erro {
@@ -238,6 +272,7 @@ header p {
   background-color: var(--btn-excluir-hover);
   color: var(--btn-excluir-texto);
   border: 1px solid var(--btn-excluir-borda);
+  animation: fadeSlideUp 0.25s ease both;
 }
 
 .login-sucesso {
@@ -249,6 +284,7 @@ header p {
   background-color: var(--sucesso-bg);
   color: var(--sucesso-texto);
   border: 1px solid var(--sucesso-borda);
+  animation: fadeSlideUp 0.25s ease both;
 }
 
 .btn-login {
@@ -303,6 +339,21 @@ header p {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card:nth-child(1) { animation-delay: 0.03s; }
+.card:nth-child(2) { animation-delay: 0.06s; }
+.card:nth-child(3) { animation-delay: 0.09s; }
+.card:nth-child(4) { animation-delay: 0.12s; }
+.card:nth-child(5) { animation-delay: 0.15s; }
+.card:nth-child(6) { animation-delay: 0.18s; }
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sombra-hover);
+  border-color: var(--secundaria);
 }
 
 .card-meta {
@@ -331,6 +382,7 @@ header p {
   font-size: 26px;
   font-weight: 700;
   color: var(--primaria);
+  transition: color 0.2s ease;
 }
 
 .painel {
@@ -339,6 +391,8 @@ header p {
   border-radius: 6px;
   border: 1px solid var(--borda);
   margin-bottom: 20px;
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .painel-topo {
@@ -370,6 +424,7 @@ h2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
   gap: 16px;
+  animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .dash-box {
@@ -379,6 +434,13 @@ h2 {
   padding: 16px;
   display: flex;
   flex-direction: column;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.dash-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-hover);
+  border-color: var(--secundaria);
 }
 
 .dash-box h3 {
@@ -411,6 +473,12 @@ h2 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.kpi-mini:hover {
+  border-color: var(--secundaria);
+  transform: translateY(-1px);
 }
 
 .kpi-mini span {
@@ -457,6 +525,12 @@ h2 {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.dash-lista li:hover {
+  transform: translateX(3px);
+  border-color: var(--btn-excluir-borda);
 }
 
 .badge-alerta {
@@ -468,6 +542,7 @@ h2 {
   padding: 2px 7px;
   border-radius: 999px;
   white-space: nowrap;
+  animation: pulseSuave 2.4s infinite ease-in-out;
 }
 
 .badge-ok {
@@ -503,12 +578,13 @@ input, select {
   font-size: 13.5px;
   color: var(--texto);
   background-color: var(--input-bg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 input:focus, select:focus {
   outline: none;
   border-color: var(--secundaria);
-  box-shadow: 0 0 0 2px rgba(23, 107, 155, 0.2);
+  box-shadow: 0 0 0 3px rgba(23, 107, 155, 0.18);
 }
 
 .campo-auto {
@@ -533,7 +609,17 @@ input:focus, select:focus {
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color 0.18s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: none;
 }
 
 .btn-primario {
@@ -609,6 +695,10 @@ td {
   font-size: 13px;
 }
 
+tbody tr {
+  transition: background-color 0.16s ease;
+}
+
 tbody tr:hover {
   background-color: var(--linha-hover);
 }
@@ -626,6 +716,11 @@ tbody tr:hover {
   border-radius: 50%;
   display: inline-block;
   border: 1px solid rgba(128, 128, 128, 0.4);
+  transition: transform 0.2s ease;
+}
+
+tbody tr:hover .ponto-cor {
+  transform: scale(1.25);
 }
 
 .ponto-preto { background-color: #0f172a; }
@@ -653,18 +748,24 @@ tbody tr:hover {
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.18s ease, border-color 0.15s ease;
 }
 
 .btn-lapis-qtd:hover {
   background-color: var(--btn-editar-hover);
-  transform: scale(1.06);
+  border-color: var(--secundaria);
+  transform: scale(1.08);
+}
+
+.btn-lapis-qtd:active {
+  transform: scale(0.94);
 }
 
 .qtd-editor-inline {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  animation: fadeSlideUp 0.18s ease both;
 }
 
 .qtd-editor-inline input {
@@ -689,6 +790,13 @@ tbody tr:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-qtd-step:active,
+.btn-qtd-ok:active,
+.btn-qtd-cancel:active {
+  transform: scale(0.92);
 }
 
 .btn-qtd-step {
@@ -731,6 +839,11 @@ tbody tr:hover {
   border-radius: 4px;
   cursor: pointer;
   border: 1px solid transparent;
+  transition: background-color 0.15s ease, transform 0.14s ease;
+}
+
+.acoes button:active {
+  transform: scale(0.95);
 }
 
 .editar {
@@ -751,6 +864,36 @@ tbody tr:hover {
 
 .excluir:hover {
   background-color: var(--btn-excluir-hover);
+}
+
+/* NOTIFICAÇÃO FLUTUANTE (TOAST) */
+.toast-notificacao {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  background-color: #123b5d;
+  color: #ffffff;
+  border-left: 4px solid #38bdf8;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast-notificacao.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast-notificacao.erro {
+  background-color: #991b1b;
+  border-left-color: #fca5a5;
 }
 
 footer {
@@ -776,5 +919,10 @@ footer p {
   }
   .dash-kpis {
     grid-template-columns: 1fr;
+  }
+  .toast-notificacao {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
   }
 }
