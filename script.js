@@ -9,6 +9,61 @@ let idEditando = null;
 let idEditandoQtd = null;
 let chartArmarios = null;
 let chartCores = null;
+let timerToast = null;
+
+function mostrarToast(mensagem, tipo = "sucesso") {
+  let toast = document.getElementById("toastSistema");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toastSistema";
+    toast.className = "toast-notificacao";
+    document.body.appendChild(toast);
+  }
+
+  toast.textContent = mensagem;
+  toast.classList.toggle("erro", tipo === "erro");
+
+  clearTimeout(timerToast);
+  requestAnimationFrame(() => {
+    toast.classList.add("visivel");
+  });
+
+  timerToast = setTimeout(() => {
+    toast.classList.remove("visivel");
+  }, 3000);
+}
+
+function animarContador(idElemento, valorFinal) {
+  const el = document.getElementById(idElemento);
+  if (!el) return;
+
+  const alvo = Number(valorFinal) || 0;
+  const atual = Number(el.dataset.valorAtual ?? 0);
+
+  if (atual === alvo) {
+    el.textContent = alvo;
+    return;
+  }
+
+  const duracao = 420;
+  const inicio = performance.now();
+
+  function atualizarFrame(agora) {
+    const progresso = Math.min((agora - inicio) / duracao, 1);
+    const suavizado = 1 - Math.pow(1 - progresso, 3);
+    const valorIntermediario = Math.round(atual + (alvo - atual) * suavizado);
+    el.textContent = valorIntermediario;
+
+    if (progresso < 1) {
+      requestAnimationFrame(atualizarFrame);
+    } else {
+      el.textContent = alvo;
+      el.dataset.valorAtual = alvo;
+    }
+  }
+
+  requestAnimationFrame(atualizarFrame);
+}
 
 const btnTema = document.getElementById("btnTema");
 const iconeSol = document.getElementById("iconeSol");
@@ -197,7 +252,7 @@ document.getElementById("formNovaSenha").addEventListener("submit", async e => {
     return;
   }
 
-  alert("Senha alterada com sucesso!");
+  mostrarToast("Senha alterada com sucesso!");
   document.getElementById("formNovaSenha").reset();
   modoRecuperacaoEmail = false;
   await mostrarSistema();
@@ -352,6 +407,7 @@ function atualizarDashboard() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 500 },
         plugins: {
           legend: { display: false }
         },
@@ -387,6 +443,7 @@ function atualizarDashboard() {
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 550 },
         cutout: "62%",
         plugins: {
           legend: {
@@ -411,7 +468,7 @@ async function carregarEstoque() {
 
   if (error) {
     console.error("Erro ao carregar estoque:", error);
-    alert("Erro ao conectar com o banco de dados. Verifique as permissões no Supabase.");
+    mostrarToast("Erro ao conectar com o banco de dados.", "erro");
     return;
   }
 
@@ -499,7 +556,7 @@ async function salvarQtdInline(id) {
 
   const novaQtd = Number(input.value);
   if (!Number.isInteger(novaQtd) || novaQtd < 0) {
-    alert("Informe uma quantidade válida (0 ou maior).");
+    mostrarToast("Informe uma quantidade válida (0 ou maior).", "erro");
     return;
   }
 
@@ -510,11 +567,12 @@ async function salvarQtdInline(id) {
 
   if (error) {
     console.error("Erro ao atualizar quantidade:", error);
-    alert("Não foi possível atualizar a quantidade.");
+    mostrarToast("Não foi possível atualizar a quantidade.", "erro");
     return;
   }
 
   idEditandoQtd = null;
+  mostrarToast(`Quantidade atualizada para ${novaQtd} un.`);
   await carregarEstoque();
 }
 
@@ -591,19 +649,16 @@ function renderizar() {
     estoque.map(t => t.modelo).filter(Boolean)
   );
 
-  document.getElementById("totalModelos").textContent = modelos.size;
-
-  document.getElementById("totalUnidades").textContent =
-    estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
-
   const contarPorNumArmario = (num) =>
     estoque.filter(t => t.numArmario === num)
       .reduce((s, t) => s + Number(t.quantidade || 0), 0);
 
-  document.getElementById("armario1").textContent = contarPorNumArmario("1");
-  document.getElementById("armario2").textContent = contarPorNumArmario("2");
-  document.getElementById("armario3").textContent = contarPorNumArmario("3");
-  document.getElementById("armario4").textContent = contarPorNumArmario("4");
+  animarContador("totalModelos", modelos.size);
+  animarContador("totalUnidades", estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0));
+  animarContador("armario1", contarPorNumArmario("1"));
+  animarContador("armario2", contarPorNumArmario("2"));
+  animarContador("armario3", contarPorNumArmario("3"));
+  animarContador("armario4", contarPorNumArmario("4"));
 
   atualizarDashboard();
 }
@@ -615,7 +670,7 @@ document.getElementById("formulario").addEventListener("submit", async e => {
   const quantidade = Number(document.getElementById("quantidade").value);
 
   if (!Number.isInteger(quantidade) || quantidade < 0) {
-    alert("Informe uma quantidade válida.");
+    mostrarToast("Informe uma quantidade válida.", "erro");
     return;
   }
 
@@ -632,8 +687,9 @@ document.getElementById("formulario").addEventListener("submit", async e => {
   };
 
   let erro;
+  const editando = idEditando !== null;
 
-  if (idEditando !== null) {
+  if (editando) {
     const res = await db
       .from("estoque_toners")
       .update(registroBanco)
@@ -648,11 +704,12 @@ document.getElementById("formulario").addEventListener("submit", async e => {
 
   if (erro) {
     console.error("Erro ao salvar:", erro);
-    alert("Não foi possível salvar no banco de dados.");
+    mostrarToast("Não foi possível salvar no banco de dados.", "erro");
     return;
   }
 
   limparFormulario();
+  mostrarToast(editando ? "Toner atualizado com sucesso!" : "Toner cadastrado com sucesso!");
   await carregarEstoque();
 });
 
@@ -695,10 +752,11 @@ async function excluir(id) {
 
   if (error) {
     console.error("Erro ao excluir:", error);
-    alert("Não foi possível excluir do banco de dados.");
+    mostrarToast("Não foi possível excluir do banco de dados.", "erro");
     return;
   }
 
+  mostrarToast("Toner removido do estoque.");
   await carregarEstoque();
 }
 
@@ -719,7 +777,7 @@ function limparFormulario() {
 
 function exportarPDF() {
   if (!window.jspdf) {
-    alert("Biblioteca de PDF ainda carregando. Tente novamente em alguns segundos.");
+    mostrarToast("Biblioteca de PDF ainda carregando. Tente novamente.", "erro");
     return;
   }
 
@@ -812,6 +870,7 @@ function exportarPDF() {
   });
 
   doc.save("estoque_toners_NASP.pdf");
+  mostrarToast("Relatório PDF gerado com sucesso!");
 }
 
 document.getElementById("pesquisa").addEventListener("input", renderizar);
