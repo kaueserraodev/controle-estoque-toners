@@ -1126,4 +1126,108 @@ tbody tr:hover .ponto-cor {
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 11px;
-  font-weight:
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.atlas-sugestoes button:hover {
+  background-color: var(--btn-sec-hover);
+  transform: translateY(-1px);
+}
+
+.atlas-input-area {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background-color: var(--superficie);
+  border-top: 1px solid var(--borda);
+}
+
+.atlas-input-area input {
+  flex: 1;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.atlas-input-area button {
+  background-color: #176b9b;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.atlas-input-area button:hover {
+  background-color: #123b5d;
+  transform: scale(1.06);
+}
+
+/* NOTIFICAÇÃO FLUTUANTE (TOAST) NO CANTO DIREITO */
+.toast-notificacao {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  background-color: #123b5d;
+  color: #ffffff;
+  border-left: 4px solid #38bdf8;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toast-notificacao.visivel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.toast-notificacao.erro {
+  background-color: #991b1b;
+  border-left-color: #fca5a5;
+}
+
+footer {
+  text-align: center;
+  padding: 24px 16px;
+  color: var(--texto-mutado);
+  font-size: 12px;
+}
+
+footer p {
+  margin: 0;
+}
+
+.footer-copy {
+  margin-top: 4px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 19px;
+  }
+  .dash-kpis {
+    grid-template-columns: 1fr;
+  }
+  .toast-notificacao {
+    left: 16px;
+    right: 16px;
+    bottom: 96px;
+  }
+}
