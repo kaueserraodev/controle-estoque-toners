@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle de Estoque - Toners HP</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -54,100 +54,125 @@
   </div>
 </header>
 
-<!-- TELA DE LOGIN -->
+<!-- TELA DE LOGIN MODERNA (SPLIT-SCREEN) -->
 <section id="telaLogin" class="login-wrapper">
-  <div class="login-card">
-    <div class="login-ilustracao">
-      <svg viewBox="0 0 320 96" width="100%" height="88" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bgHeroLogin" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0f172a"/>
-            <stop offset="100%" stop-color="#176b9b"/>
-          </linearGradient>
-        </defs>
-        <rect width="320" height="96" rx="6" fill="url(#bgHeroLogin)"/>
-        <circle cx="285" cy="18" r="38" fill="rgba(56,189,248,0.12)"/>
-        <circle cx="40" cy="85" r="30" fill="rgba(56,189,248,0.1)"/>
-        <!-- 4 Cartuchos CMYK estilizados -->
-        <g transform="translate(24, 22)">
-          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
-          <rect x="4" y="2" width="16" height="6" rx="2" fill="#475569"/>
-          <rect x="5" y="16" width="14" height="24" rx="2" fill="#0f172a"/>
-          <text x="12" y="32" fill="#f8fafc" font-size="9" font-weight="bold" text-anchor="middle">K</text>
-        </g>
-        <g transform="translate(56, 22)">
-          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-          <rect x="4" y="2" width="16" height="6" rx="2" fill="#0284c7"/>
-          <rect x="5" y="16" width="14" height="24" rx="2" fill="#06b6d4"/>
-          <text x="12" y="32" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle">C</text>
-        </g>
-        <g transform="translate(88, 22)">
-          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#f472b6" stroke-width="1.5"/>
-          <rect x="4" y="2" width="16" height="6" rx="2" fill="#be185d"/>
-          <rect x="5" y="16" width="14" height="24" rx="2" fill="#db2777"/>
-          <text x="12" y="32" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">M</text>
-        </g>
-        <g transform="translate(120, 22)">
-          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#fde047" stroke-width="1.5"/>
-          <rect x="4" y="2" width="16" height="6" rx="2" fill="#ca8a04"/>
-          <rect x="5" y="16" width="14" height="24" rx="2" fill="#eab308"/>
-          <text x="12" y="32" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle">Y</text>
-        </g>
-        <text x="164" y="42" fill="#ffffff" font-size="13" font-weight="700">GESTÃO DE INSUMOS</text>
-        <text x="164" y="59" fill="#bae6fd" font-size="10.5">Controle em tempo real</text>
-        <rect x="164" y="67" width="84" height="4" rx="2" fill="#38bdf8"/>
-      </svg>
-    </div>
+  <div class="login-container-duplo">
+    <!-- LADO ESQUERDO: PAINEL VISUAL -->
+    <div class="login-vitrine">
+      <div class="vitrine-badge">NASP • CENTRAL DE CÓPIAS</div>
+      <h2>Gestão Inteligente de Suprimentos HP</h2>
+      <p>Controle o inventário dos 4 armários, monitore níveis críticos e gere relatórios em segundos.</p>
 
-    <div class="login-cabecalho">
-      <h2>Acesso Restrito</h2>
-      <p>Entre com seu e-mail e senha cadastrados para gerenciar o estoque.</p>
-    </div>
-
-    <form id="formLogin" class="login-form">
-      <div class="campo">
-        <label for="loginEmail">E-mail</label>
-        <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
+      <div class="vitrine-ilustracao">
+        <svg viewBox="0 0 340 135" width="100%" height="130" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="324" height="119" rx="10" fill="rgba(15, 23, 42, 0.55)" stroke="rgba(125, 211, 252, 0.3)"/>
+          <!-- 4 Cartuchos CMYK em destaque -->
+          <g transform="translate(26, 26)">
+            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+            <rect x="6" y="2" width="20" height="8" rx="3" fill="#475569"/>
+            <rect x="6" y="20" width="20" height="38" rx="3" fill="#0f172a"/>
+            <text x="16" y="43" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">K</text>
+          </g>
+          <g transform="translate(68, 26)">
+            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+            <rect x="6" y="2" width="20" height="8" rx="3" fill="#0284c7"/>
+            <rect x="6" y="20" width="20" height="38" rx="3" fill="#06b6d4"/>
+            <text x="16" y="43" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">C</text>
+          </g>
+          <g transform="translate(110, 26)">
+            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#f472b6" stroke-width="1.8"/>
+            <rect x="6" y="2" width="20" height="8" rx="3" fill="#be185d"/>
+            <rect x="6" y="20" width="20" height="38" rx="3" fill="#db2777"/>
+            <text x="16" y="43" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">M</text>
+          </g>
+          <g transform="translate(152, 26)">
+            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#fde047" stroke-width="1.8"/>
+            <rect x="6" y="2" width="20" height="8" rx="3" fill="#ca8a04"/>
+            <rect x="6" y="20" width="20" height="38" rx="3" fill="#eab308"/>
+            <text x="16" y="43" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">Y</text>
+          </g>
+          <!-- Mini gráfico decorativo -->
+          <g transform="translate(205, 28)">
+            <text x="0" y="12" fill="#bae6fd" font-size="10" font-weight="700">STATUS DO SISTEMA</text>
+            <rect x="0" y="22" width="108" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+            <rect x="0" y="22" width="88" height="8" rx="4" fill="#38bdf8"/>
+            <rect x="0" y="38" width="108" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+            <rect x="0" y="38" width="72" height="8" rx="4" fill="#06b6d4"/>
+            <rect x="0" y="54" width="108" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
+            <rect x="0" y="54" width="96" height="8" rx="4" fill="#eab308"/>
+          </g>
+        </svg>
       </div>
 
-      <div class="campo">
-        <label for="loginSenha">Senha</label>
-        <div class="campo-senha-wrapper">
-          <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
-          <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('loginSenha', this)" aria-label="Mostrar ou ocultar senha" title="Mostrar senha">
-            <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
+      <ul class="vitrine-lista">
+        <li>✓ Sincronização em nuvem em tempo real</li>
+        <li>✓ Dashboard analítico e alertas de reposição</li>
+        <li>✓ Assistente virtual ATLAS AI integrado</li>
+      </ul>
+    </div>
+
+    <!-- LADO DIREITO: FORMULÁRIO DE LOGIN -->
+    <div class="login-card">
+      <div class="login-cabecalho">
+        <h2>Acesso Restrito</h2>
+        <p>Entre com seu e-mail e senha cadastrados para gerenciar o estoque.</p>
+      </div>
+
+      <form id="formLogin" class="login-form" onsubmit="return false;">
+        <div class="campo">
+          <label for="loginEmail">E-mail</label>
+          <div class="campo-icone-wrapper">
+            <svg class="icone-campo-esq" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
             </svg>
-            <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
+            <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
+          </div>
         </div>
-      </div>
 
-      <p id="loginErro" class="login-erro" style="display: none;"></p>
-      <p id="loginSucesso" class="login-sucesso" style="display: none;"></p>
+        <div class="campo">
+          <label for="loginSenha">Senha</label>
+          <div class="campo-icone-wrapper">
+            <svg class="icone-campo-esq" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('loginSenha', this)" aria-label="Mostrar ou ocultar senha" title="Mostrar senha">
+              <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
 
-      <button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar</button>
+        <p id="loginErro" class="login-erro" style="display: none;"></p>
+        <p id="loginSucesso" class="login-sucesso" style="display: none;"></p>
 
-      <button type="button" id="btnEsqueciSenha" class="btn-link-senha" onclick="solicitarAlteracaoSenha()">
-        Esqueci minha senha
-      </button>
-    </form>
+        <button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar no Sistema</button>
+
+        <button type="button" id="btnEsqueciSenha" class="btn-link-senha" onclick="solicitarAlteracaoSenha()">
+          Esqueci minha senha
+        </button>
+      </form>
+    </div>
   </div>
 </section>
 
 <!-- TELA DE DEFINIR NOVA SENHA -->
 <section id="telaNovaSenha" class="login-wrapper" style="display: none;">
-  <div class="login-card">
+  <div class="login-card login-card-unico">
     <div class="login-cabecalho">
       <h2>Definir Nova Senha</h2>
       <p>Digite a nova senha desejada para sua conta (mínimo 6 caracteres).</p>
     </div>
 
-    <form id="formNovaSenha" class="login-form">
+    <form id="formNovaSenha" class="login-form" onsubmit="return false;">
       <div class="campo">
         <label for="novaSenha">Nova senha</label>
         <div class="campo-senha-wrapper">
@@ -471,4 +496,83 @@
     </div>
   </section>
 
-  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (CANTO INFER
+  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (CANTO INFERIOR ESQUERDO) -->
+  <div class="atlas-widget">
+    <button type="button" id="btnAtlas" class="btn-atlas-robo" onclick="alternarAtlas()" aria-label="Abrir assistente virtual ATLAS" title="Falar com o ATLAS AI">
+      <span class="atlas-badge-tag">ATLAS AI</span>
+      <svg class="atlas-mascote" viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+        <line x1="32" y1="7" x2="32" y2="15" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
+        <circle class="atlas-antena-luz" cx="32" cy="6" r="4" fill="#38bdf8"/>
+        <rect x="6" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+        <rect x="52" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+        <rect x="11" y="15" width="42" height="34" rx="15" fill="#f8fafc" stroke="#bae6fd" stroke-width="2"/>
+        <rect x="16" y="21" width="32" height="22" rx="10" fill="#0f172a"/>
+        <circle class="atlas-olho" cx="25" cy="30" r="3.4" fill="#38bdf8"/>
+        <circle cx="26.2" cy="28.8" r="1.1" fill="#ffffff"/>
+        <circle class="atlas-olho" cx="39" cy="30" r="3.4" fill="#38bdf8"/>
+        <circle cx="40.2" cy="28.8" r="1.1" fill="#ffffff"/>
+        <ellipse cx="20.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
+        <ellipse cx="43.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
+        <path d="M 28 36 Q 32 39.5 36 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M 22 51 Q 32 56 42 51" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <div id="janelaAtlas" class="atlas-janela" style="display: none;">
+      <div class="atlas-header">
+        <div class="atlas-identidade">
+          <div class="atlas-avatar-mini">
+            <svg viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="32" cy="7" r="4" fill="#38bdf8"/>
+              <line x1="32" y1="8" x2="32" y2="16" stroke="#bae6fd" stroke-width="3"/>
+              <rect x="11" y="16" width="42" height="34" rx="15" fill="#f8fafc"/>
+              <rect x="16" y="22" width="32" height="22" rx="10" fill="#0f172a"/>
+              <circle cx="25" cy="31" r="3.2" fill="#38bdf8"/>
+              <circle cx="39" cy="31" r="3.2" fill="#38bdf8"/>
+              <path d="M 28 37 Q 32 40 36 37" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <strong>ATLAS AI</strong>
+            <span>Inteligência Operacional • NASP</span>
+          </div>
+        </div>
+        <button type="button" class="atlas-fechar" onclick="alternarAtlas()" aria-label="Fechar assistente">✕</button>
+      </div>
+
+      <div id="atlasMensagens" class="atlas-mensagens"></div>
+
+      <div class="atlas-sugestoes">
+        <button type="button" onclick="perguntarRapido('Diagnóstico completo do estoque')">Diagnóstico IA</button>
+        <button type="button" onclick="perguntarRapido('Quais toners estão acabando?')">Estoque crítico</button>
+        <button type="button" onclick="perguntarRapido('Qual armário está mais cheio?')">Análise armários</button>
+        <button type="button" onclick="perguntarRapido('Como funciona o sistema?')">Guia rápido</button>
+      </div>
+
+      <form id="formAtlas" class="atlas-input-area" onsubmit="return false;">
+        <input id="inputAtlas" type="text" placeholder="Pergunte qualquer coisa ao ATLAS..." autocomplete="off">
+        <button type="submit" aria-label="Enviar mensagem" title="Enviar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
+  <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="script.js?v=5"></script>
+
+</body>
+</html>
