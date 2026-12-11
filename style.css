@@ -1,574 +1,1233 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Controle de Estoque - Toners HP</title>
-  <link rel="stylesheet" href="style.css?v=7">
-</head>
+:root {
+  --header-bg: #123b5d;
+  --primaria: #123b5d;
+  --secundaria: #176b9b;
+  --fundo: #f4f6f9;
+  --superficie: #ffffff;
+  --texto: #1e293b;
+  --texto-label: #334155;
+  --texto-mutado: #64748b;
+  --borda: #dce1e7;
+  --borda-input: #cbd5e1;
+  --input-bg: #ffffff;
+  --auto-bg: #f8fafc;
+  --linha-hover: #e0f2fe;
+  --linha-borda: #e2e8f0;
+  --btn-sec-bg: #ffffff;
+  --btn-sec-texto: #475569;
+  --btn-sec-hover: #f1f5f9;
+  --btn-editar-bg: #f8fafc;
+  --btn-editar-hover: #e2e8f0;
+  --btn-excluir-bg: #ffffff;
+  --btn-excluir-texto: #b91c1c;
+  --btn-excluir-borda: #fecaca;
+  --btn-excluir-hover: #fef2f2;
+  --sucesso-bg: #f0fdf4;
+  --sucesso-texto: #166534;
+  --sucesso-borda: #bbf7d0;
+  --sombra-hover: 0 14px 28px rgba(15, 23, 42, 0.14);
+}
 
-<body>
+body.tema-escuro {
+  --header-bg: #0f172a;
+  --primaria: #e2e8f0;
+  --secundaria: #38bdf8;
+  --fundo: #0b1120;
+  --superficie: #1e293b;
+  --texto: #f1f9ff;
+  --texto-label: #cbd5e1;
+  --texto-mutado: #94a3b8;
+  --borda: #334155;
+  --borda-input: #475569;
+  --input-bg: #0f172a;
+  --auto-bg: #162032;
+  --linha-hover: #263854;
+  --linha-borda: #334155;
+  --btn-sec-bg: #0f172a;
+  --btn-sec-texto: #cbd5e1;
+  --btn-sec-hover: #334155;
+  --btn-editar-bg: #0f172a;
+  --btn-editar-hover: #334155;
+  --btn-excluir-bg: #0f172a;
+  --btn-excluir-texto: #f87171;
+  --btn-excluir-borda: #7f1d1d;
+  --btn-excluir-hover: #450a0a;
+  --sucesso-bg: #052e16;
+  --sucesso-texto: #86efac;
+  --sucesso-borda: #166534;
+  --sombra-hover: 0 16px 32px rgba(0, 0, 0, 0.45);
+}
 
-<header>
-  <div class="header-inner">
-    <div class="header-marca">
-      <div class="header-logo-box" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="10" y="6" width="28" height="10" rx="2" stroke="#7dd3fc" stroke-width="2.2" fill="rgba(56,189,248,0.16)"/>
-          <rect x="6" y="16" width="36" height="18" rx="4" stroke="#ffffff" stroke-width="2.2" fill="rgba(15,23,42,0.5)"/>
-          <rect x="12" y="28" width="24" height="14" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-          <circle cx="14" cy="21" r="2" fill="#22d3ee"/>
-          <circle cx="20" cy="21" r="2" fill="#f472b6"/>
-          <circle cx="26" cy="21" r="2" fill="#facc15"/>
-          <line x1="16" y1="33" x2="32" y2="33" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
-          <line x1="16" y1="37" x2="26" y2="37" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="header-titulo">
-        <h1>CONTROLE DE ESTOQUE</h1>
-        <p>NASP | CENTRAL DE CÓPIAS | TONERS HP</p>
-      </div>
-    </div>
+* {
+  box-sizing: border-box;
+}
 
-    <div class="controle-tema">
-      <button type="button" id="btnTema" class="btn-icone-tema" aria-label="Alternar tema" title="Alternar tema">
-        <svg id="iconeSol" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
-        <svg id="iconeLua" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
+@keyframes linhaEntrada {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 
-      <button type="button" id="btnSair" class="btn-sair" onclick="fazerLogout()" style="display: none;">Sair</button>
-    </div>
-  </div>
-</header>
+@keyframes brilhoHeader {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
 
-<!-- TELA DE LOGIN SPLIT-SCREEN -->
-<section id="telaLogin" class="login-wrapper">
-  <div class="login-container-duplo">
-    <div class="login-vitrine">
-      <div class="vitrine-badge">NASP • CENTRAL DE CÓPIAS</div>
-      <h2>Gestão Inteligente de Suprimentos HP</h2>
-      <p>Controle o inventário dos 4 armários, monitore níveis críticos e gere relatórios em segundos.</p>
+@keyframes flashAtualizado {
+  0% { background-color: rgba(34, 197, 94, 0.35); }
+  100% { background-color: transparent; }
+}
 
-      <div class="vitrine-ilustracao">
-        <svg viewBox="0 0 340 135" width="100%" height="130" xmlns="http://www.w3.org/2000/svg">
-          <rect x="8" y="8" width="324" height="119" rx="10" fill="rgba(15, 23, 42, 0.55)" stroke="rgba(125, 211, 252, 0.35)"/>
-          <g transform="translate(26, 26)">
-            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
-            <rect x="6" y="2" width="20" height="8" rx="3" fill="#475569"/>
-            <rect x="6" y="20" width="20" height="38" rx="3" fill="#0f172a"/>
-            <text x="16" y="43" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">K</text>
-          </g>
-          <g transform="translate(68, 26)">
-            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
-            <rect x="6" y="2" width="20" height="8" rx="3" fill="#0284c7"/>
-            <rect x="6" y="20" width="20" height="38" rx="3" fill="#06b6d4"/>
-            <text x="16" y="43" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">C</text>
-          </g>
-          <g transform="translate(110, 26)">
-            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#f472b6" stroke-width="1.8"/>
-            <rect x="6" y="2" width="20" height="8" rx="3" fill="#be185d"/>
-            <rect x="6" y="20" width="20" height="38" rx="3" fill="#db2777"/>
-            <text x="16" y="43" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">M</text>
-          </g>
-          <g transform="translate(152, 26)">
-            <rect x="0" y="10" width="32" height="62" rx="6" fill="#1e293b" stroke="#fde047" stroke-width="1.8"/>
-            <rect x="6" y="2" width="20" height="8" rx="3" fill="#ca8a04"/>
-            <rect x="6" y="20" width="20" height="38" rx="3" fill="#eab308"/>
-            <text x="16" y="43" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">Y</text>
-          </g>
-          <g transform="translate(205, 28)">
-            <text x="0" y="12" fill="#bae6fd" font-size="10" font-weight="700">STATUS DO SISTEMA</text>
-            <rect x="0" y="22" width="108" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
-            <rect x="0" y="22" width="88" height="8" rx="4" fill="#38bdf8"/>
-            <rect x="0" y="38" width="108" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
-            <rect x="0" y="38" width="72" height="8" rx="4" fill="#06b6d4"/>
-            <rect x="0" y="54" width="108" height="8" rx="4" fill="rgba(255,255,255,0.1)"/>
-            <rect x="0" y="54" width="96" height="8" rx="4" fill="#eab308"/>
-          </g>
-        </svg>
-      </div>
+@keyframes pulseSuave {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
 
-      <ul class="vitrine-lista">
-        <li>✓ Sincronização em nuvem em tempo real</li>
-        <li>✓ Dashboard analítico e alertas de reposição</li>
-        <li>✓ Assistente virtual ATLAS AI integrado</li>
-      </ul>
-    </div>
+@keyframes flutuarRobo {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
 
-    <div class="login-card">
-      <div class="login-cabecalho">
-        <h2>Acesso Restrito</h2>
-        <p>Entre com seu e-mail e senha cadastrados para gerenciar o estoque.</p>
-      </div>
+@keyframes acenarRobo {
+  0%, 100% { transform: rotate(0deg) scale(1.1); }
+  25% { transform: rotate(-10deg) scale(1.12); }
+  75% { transform: rotate(10deg) scale(1.12); }
+}
 
-      <form id="formLogin" class="login-form">
-        <div class="campo">
-          <label for="loginEmail">E-mail</label>
-          <div class="campo-icone-wrapper">
-            <svg class="icone-campo-esq" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-            </svg>
-            <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email">
-          </div>
-        </div>
+@keyframes piscarOlhoRobo {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
 
-        <div class="campo">
-          <label for="loginSenha">Senha</label>
-          <div class="campo-icone-wrapper">
-            <svg class="icone-campo-esq" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
-            <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('loginSenha', this)" aria-label="Mostrar ou ocultar senha" title="Mostrar senha">
-              <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
-            </button>
-          </div>
-        </div>
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--fundo);
+  color: var(--texto);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
 
-        <p id="loginErro" class="login-erro" style="display: none;"></p>
-        <p id="loginSucesso" class="login-sucesso" style="display: none;"></p>
+header {
+  position: relative;
+  background-color: var(--header-bg);
+  color: #ffffff;
+  padding: 20px;
+  transition: background-color 0.3s ease;
+}
 
-        <button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar no Sistema</button>
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #176b9b, #38bdf8, #7dd3fc, #176b9b);
+  background-size: 200% 100%;
+  animation: brilhoHeader 5s linear infinite;
+}
 
-        <button type="button" id="btnEsqueciSenha" class="btn-link-senha" onclick="solicitarAlteracaoSenha()">
-          Esqueci minha senha
-        </button>
-      </form>
-    </div>
-  </div>
-</section>
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
 
-<!-- TELA DE DEFINIR NOVA SENHA -->
-<section id="telaNovaSenha" class="login-wrapper" style="display: none;">
-  <div class="login-card login-card-unico">
-    <div class="login-cabecalho">
-      <h2>Definir Nova Senha</h2>
-      <p>Digite a nova senha desejada para sua conta (mínimo 6 caracteres).</p>
-    </div>
+header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
 
-    <form id="formNovaSenha" class="login-form">
-      <div class="campo">
-        <label for="novaSenha">Nova senha</label>
-        <div class="campo-senha-wrapper">
-          <input id="novaSenha" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
-          <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('novaSenha', this)" aria-label="Mostrar ou ocultar nova senha" title="Mostrar senha">
-            <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
+header p {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+  letter-spacing: 0.3px;
+}
 
-      <div class="campo">
-        <label for="confirmarNovaSenha">Confirmar nova senha</label>
-        <div class="campo-senha-wrapper">
-          <input id="confirmarNovaSenha" type="password" minlength="6" placeholder="Repita a nova senha" required autocomplete="new-password">
-          <button type="button" class="btn-olho" onclick="alternarVisibilidadeSenha('confirmarNovaSenha', this)" aria-label="Mostrar ou ocultar confirmação de senha" title="Mostrar senha">
-            <svg class="icone-olho-aberto" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg class="icone-olho-fechado" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
-        </div>
-      </div>
+.controle-tema {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-      <p id="novaSenhaErro" class="login-erro" style="display: none;"></p>
+.btn-icone-tema {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.25s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease;
+}
 
-      <button type="submit" id="btnSalvarNovaSenha" class="btn btn-primario btn-login">Salvar nova senha</button>
-      <button type="button" id="btnCancelarNovaSenha" class="btn btn-secundario btn-login" onclick="cancelarNovaSenha()">Cancelar</button>
-    </form>
-  </div>
-</section>
+.btn-icone-tema:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: rotate(35deg) scale(1.12);
+}
 
-<!-- SISTEMA PRINCIPAL (LIBERADO APÓS LOGIN) -->
-<main id="sistemaPrincipal" class="container" style="display: none;">
+.btn-icone-tema:active {
+  transform: scale(0.92);
+}
 
-  <section class="resumo">
-    <div class="card card-borda-azul">
-      <div class="card-topo-flex">
-        <span class="card-label">Códigos cadastrados</span>
-        <span class="card-icone-badge" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="14" x2="13" y2="14"/>
-          </svg>
-        </span>
-      </div>
-      <strong id="totalModelos">0</strong>
-    </div>
+.btn-sair {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 
-    <div class="card card-borda-ciano">
-      <div class="card-topo-flex">
-        <span class="card-label">Total de unidades</span>
-        <span class="mini-cmyk" aria-hidden="true">
-          <i style="background:#0f172a"></i>
-          <i style="background:#06b6d4"></i>
-          <i style="background:#db2777"></i>
-          <i style="background:#eab308"></i>
-        </span>
-      </div>
-      <strong id="totalUnidades">0</strong>
-    </div>
+.btn-sair:hover {
+  background-color: #b91c1c;
+  border-color: #ef4444;
+  transform: translateY(-2px);
+}
 
-    <div class="card card-borda-azul">
-      <div class="card-topo-flex">
-        <div class="card-meta">
-          <span class="card-label">Armário 1</span>
-          <span class="card-sub">TONERS E786 & 4303</span>
-        </div>
-        <span class="card-icone-badge" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
-          </svg>
-        </span>
-      </div>
-      <strong id="armario1">0</strong>
-    </div>
+.btn-sair:active {
+  transform: scale(0.95);
+}
 
-    <div class="card card-borda-azul">
-      <div class="card-topo-flex">
-        <div class="card-meta">
-          <span class="card-label">Armário 2</span>
-          <span class="card-sub">TONERS 432</span>
-        </div>
-        <span class="card-icone-badge" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
-          </svg>
-        </span>
-      </div>
-      <strong id="armario2">0</strong>
-    </div>
+#iconeSol { color: #fbbf24; }
+#iconeLua { color: #e2e8f0; }
 
-    <div class="card card-borda-azul">
-      <div class="card-topo-flex">
-        <div class="card-meta">
-          <span class="card-label">Armário 3</span>
-          <span class="card-sub">TONER X579</span>
-        </div>
-        <span class="card-icone-badge" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
-          </svg>
-        </span>
-      </div>
-      <strong id="armario3">0</strong>
-    </div>
+/* TELA DE LOGIN E ALTERAÇÃO DE SENHA */
+.login-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
 
-    <div class="card card-borda-azul">
-      <div class="card-topo-flex">
-        <div class="card-meta">
-          <span class="card-label">Armário 4</span>
-          <span class="card-sub">TONERS E645</span>
-        </div>
-        <span class="card-icone-badge" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
-          </svg>
-        </span>
-      </div>
-      <strong id="armario4">0</strong>
-    </div>
-  </section>
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 28px 26px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
 
-  <!-- DASHBOARD E RELATÓRIOS GERAIS -->
-  <section class="painel">
-    <div class="painel-topo">
-      <div>
-        <h2>Dashboard e Relatórios Gerais</h2>
-        <p class="painel-sub">Visão analítica da distribuição por armário, cores e alertas de reposição</p>
-      </div>
-      <button type="button" id="btnToggleDashboard" class="btn btn-secundario" onclick="alternarDashboard()">Ocultar gráficos</button>
-    </div>
+.login-card:hover {
+  border-color: var(--secundaria);
+  box-shadow: var(--sombra-hover);
+}
 
-    <div id="conteudoDashboard" class="dashboard-grid">
-      <div class="dash-box">
-        <h3>Unidades por Armário</h3>
-        <div class="canvas-wrapper">
-          <canvas id="graficoArmarios"></canvas>
-        </div>
-      </div>
+.login-cabecalho {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--borda);
+}
 
-      <div class="dash-box">
-        <h3>Distribuição por Cor</h3>
-        <div class="canvas-wrapper">
-          <canvas id="graficoCores"></canvas>
-        </div>
-      </div>
+.login-cabecalho h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
 
-      <div class="dash-box dash-relatorios">
-        <h3>Indicadores e Alertas de Estoque</h3>
+.login-cabecalho p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--texto-mutado);
+}
 
-        <div class="dash-kpis">
-          <div class="kpi-mini">
-            <span>Média por código</span>
-            <strong id="kpiMediaCodigo">0</strong>
-          </div>
-          <div class="kpi-mini">
-            <span>Estoque crítico (&le; 2 un.)</span>
-            <strong id="kpiCriticos" class="texto-alerta">0</strong>
-          </div>
-          <div class="kpi-mini">
-            <span>Armário mais cheio</span>
-            <strong id="kpiMaiorArmario">-</strong>
-          </div>
-        </div>
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
 
-        <div class="dash-lista-bloco">
-          <h4>Reposição Recomendada (Estoque Baixo)</h4>
-          <ul id="listaAlertasEstoque" class="dash-lista"></ul>
-        </div>
-      </div>
-    </div>
-  </section>
+.campo-senha-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
 
-  <section class="painel">
-    <div class="painel-topo">
-      <div class="painel-titulo-ilustrado">
-        <div class="ilustracao-cartucho-mini" aria-hidden="true">
-          <svg viewBox="0 0 40 40" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
-            <rect x="6" y="10" width="28" height="20" rx="4" fill="#176b9b"/>
-            <rect x="10" y="6" width="20" height="5" rx="2" fill="#38bdf8"/>
-            <rect x="11" y="15" width="18" height="10" rx="2" fill="#0f172a"/>
-            <circle cx="16" cy="20" r="2" fill="#06b6d4"/>
-            <circle cx="20" cy="20" r="2" fill="#db2777"/>
-            <circle cx="24" cy="20" r="2" fill="#eab308"/>
-          </svg>
-        </div>
-        <div>
-          <h2 id="tituloFormulario">Cadastrar toner</h2>
-          <p class="painel-sub">Selecione o armário e o código para preenchimento automático</p>
-        </div>
-      </div>
-    </div>
+.campo-senha-wrapper input {
+  padding-right: 40px;
+}
 
-    <form id="formulario">
-      <div class="formulario">
+.btn-olho {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  color: var(--texto-mutado);
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 
-        <div class="campo">
-          <label for="numArmario">Nº Armário</label>
-          <select id="numArmario">
-            <option value="1">Armário 1</option>
-            <option value="2">Armário 2</option>
-            <option value="3">Armário 3</option>
-            <option value="4">Armário 4</option>
-          </select>
-        </div>
+.btn-olho:hover {
+  color: var(--secundaria);
+  background-color: var(--btn-sec-hover);
+  transform: scale(1.15);
+}
 
-        <div class="campo">
-          <label for="armario">Linha de Toners</label>
-          <input id="armario" value="TONERS E786 & 4303" readonly class="campo-auto">
-        </div>
+.login-erro {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background-color: var(--btn-excluir-hover);
+  color: var(--btn-excluir-texto);
+  border: 1px solid var(--btn-excluir-borda);
+  animation: fadeSlideUp 0.25s ease both;
+}
 
-        <div class="campo">
-          <label for="modelo">Código de Identificação Toner</label>
-          <select id="modelo">
-            <option value="">Selecione o código</option>
-            <optgroup label="HP Color LaserJet Pro">
-              <option value="W2150XC">W2150XC — Preto</option>
-              <option value="W2151XC">W2151XC — Ciano</option>
-              <option value="W2152XC">W2152XC — Amarelo</option>
-              <option value="W2153XC">W2153XC — Magenta</option>
-            </optgroup>
-          </select>
-        </div>
+.login-sucesso {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background-color: var(--sucesso-bg);
+  color: var(--sucesso-texto);
+  border: 1px solid var(--sucesso-borda);
+  animation: fadeSlideUp 0.25s ease both;
+}
 
-        <div class="campo">
-          <label for="cor">Cor</label>
-          <input id="cor" placeholder="Automático" readonly class="campo-auto">
-        </div>
+.btn-login {
+  width: 100%;
+  padding: 11px 16px;
+  font-size: 14px;
+  margin-top: 2px;
+}
 
-        <div class="campo">
-          <label for="serie">Série</label>
-          <input id="serie" placeholder="Número de série">
-        </div>
+.btn-link-senha {
+  background: transparent;
+  border: none;
+  color: var(--secundaria);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px;
+  text-align: center;
+  text-decoration: underline;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
 
-        <div class="campo">
-          <label for="modeloCompleto">Modelo completo</label>
-          <input id="modeloCompleto" value="HP Color LaserJet Pro" placeholder="HP Color LaserJet Pro">
-        </div>
+.btn-link-senha:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
 
-        <div class="campo">
-          <label for="localidade">Localidade</label>
-          <input id="localidade" value="NASP">
-        </div>
+.btn-link-senha:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-        <div class="campo">
-          <label for="departamento">Departamento</label>
-          <input id="departamento" value="CENTRAL DE CÓPIAS">
-        </div>
+.container {
+  max-width: 1400px;
+  width: 100%;
+  margin: 24px auto;
+  padding: 0 20px;
+  flex: 1;
+}
 
-        <div class="campo">
-          <label for="quantidade">Quantidade</label>
-          <input id="quantidade" type="number" min="1" value="1" required>
-        </div>
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
 
-      </div>
+.card {
+  background: var(--superficie);
+  padding: 18px 20px;
+  border-radius: 6px;
+  border: 1px solid var(--borda);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: default;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
-      <div class="botoes">
-        <button class="btn btn-primario" type="submit">Salvar toner</button>
-        <button class="btn btn-secundario" type="button" onclick="limparFormulario()">Limpar</button>
-      </div>
-    </form>
-  </section>
+.card:nth-child(1) { animation-delay: 0.04s; }
+.card:nth-child(2) { animation-delay: 0.09s; }
+.card:nth-child(3) { animation-delay: 0.14s; }
+.card:nth-child(4) { animation-delay: 0.19s; }
+.card:nth-child(5) { animation-delay: 0.24s; }
+.card:nth-child(6) { animation-delay: 0.29s; }
 
-  <section class="painel">
-    <div class="painel-topo">
-      <h2>Estoque de toners</h2>
-      <button type="button" class="btn btn-exportar" onclick="exportarPDF()">Exportar PDF</button>
-    </div>
+.card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: var(--sombra-hover);
+  border-color: var(--secundaria);
+}
 
-    <div class="filtros">
-      <input id="pesquisa" placeholder="Pesquisar código, série ou modelo...">
+.card-meta {
+  display: flex;
+  flex-direction: column;
+}
 
-      <select id="filtroNumArmario">
-        <option value="">Todos os armários</option>
-        <option value="1">Armário 1 — TONERS E786 & 4303</option>
-        <option value="2">Armário 2 — TONERS 432</option>
-        <option value="3">Armário 3 — TONER X579</option>
-        <option value="4">Armário 4 — TONERS E645</option>
-      </select>
+.card-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-mutado);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
 
-      <select id="filtroCor">
-        <option value="">Todas as cores</option>
-        <option>Preto</option>
-        <option>Ciano</option>
-        <option>Magenta</option>
-        <option>Amarelo</option>
-      </select>
+.card-sub {
+  font-size: 11px;
+  color: var(--secundaria);
+  font-weight: 600;
+  margin-top: 2px;
+}
 
-      <button type="button" id="btnPesquisar" class="btn btn-primario">Pesquisar</button>
-    </div>
+.card strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--primaria);
+  transition: color 0.2s ease, transform 0.25s ease;
+}
 
-    <div class="tabela">
-      <table>
-        <thead>
-          <tr>
-            <th>ITEM</th>
-            <th>Nº ARMÁRIO</th>
-            <th>ARMÁRIO</th>
-            <th>SÉRIE</th>
-            <th>MODELO COMPLETO</th>
-            <th>CÓDIGO DE IDENTIFICAÇÃO TONER</th>
-            <th>COR</th>
-            <th>LOCALIDADE</th>
-            <th>DEPARTAMENTO</th>
-            <th>QUANTIDADE</th>
-            <th>AÇÕES</th>
-          </tr>
-        </thead>
-        <tbody id="listaEstoque"></tbody>
-      </table>
-    </div>
-  </section>
+.card:hover strong {
+  color: var(--secundaria);
+  transform: translateX(3px);
+}
 
-  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (CANTO INFERIOR ESQUERDO) -->
-  <div class="atlas-widget">
-    <button type="button" id="btnAtlas" class="btn-atlas-robo" onclick="alternarAtlas()" aria-label="Abrir assistente virtual ATLAS" title="Falar com o ATLAS AI">
-      <span class="atlas-badge-tag">ATLAS AI</span>
-      <svg class="atlas-mascote" viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
-        <line x1="32" y1="7" x2="32" y2="15" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
-        <circle class="atlas-antena-luz" cx="32" cy="6" r="4" fill="#38bdf8"/>
-        <rect x="6" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-        <rect x="52" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-        <rect x="11" y="15" width="42" height="34" rx="15" fill="#f8fafc" stroke="#bae6fd" stroke-width="2"/>
-        <rect x="16" y="21" width="32" height="22" rx="10" fill="#0f172a"/>
-        <circle class="atlas-olho" cx="25" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="26.2" cy="28.8" r="1.1" fill="#ffffff"/>
-        <circle class="atlas-olho" cx="39" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="40.2" cy="28.8" r="1.1" fill="#ffffff"/>
-        <ellipse cx="20.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <ellipse cx="43.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <path d="M 28 36 Q 32 39.5 36 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M 22 51 Q 32 56 42 51" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>
-    </button>
+.painel {
+  background: var(--superficie);
+  padding: 22px 24px;
+  border-radius: 6px;
+  border: 1px solid var(--borda);
+  margin-bottom: 20px;
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
 
-    <div id="janelaAtlas" class="atlas-janela" style="display: none;">
-      <div class="atlas-header">
-        <div class="atlas-identidade">
-          <div class="atlas-avatar-mini">
-            <svg viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="32" cy="7" r="4" fill="#38bdf8"/>
-              <line x1="32" y1="8" x2="32" y2="16" stroke="#bae6fd" stroke-width="3"/>
-              <rect x="11" y="16" width="42" height="34" rx="15" fill="#f8fafc"/>
-              <rect x="16" y="22" width="32" height="22" rx="10" fill="#0f172a"/>
-              <circle cx="25" cy="31" r="3.2" fill="#38bdf8"/>
-              <circle cx="39" cy="31" r="3.2" fill="#38bdf8"/>
-              <path d="M 28 37 Q 32 40 36 37" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div>
-            <strong>ATLAS AI</strong>
-            <span>Inteligência Operacional • NASP</span>
-          </div>
-        </div>
-        <button type="button" class="atlas-fechar" onclick="alternarAtlas()" aria-label="Fechar assistente">✕</button>
-      </div>
+.painel-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--borda);
+}
 
-      <div id="atlasMensagens" class="atlas-mensagens"></div>
+.painel-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--texto-mutado);
+}
 
-      <div class="atlas-sugestoes">
-        <button type="button" onclick="perguntarRapido('Diagnóstico completo do estoque')">Diagnóstico IA</button>
-        <button type="button" onclick="perguntarRapido('Quais toners estão acabando?')">Estoque crítico</button>
-        <button type="button" onclick="perguntarRapido('Qual armário está mais cheio?')">Análise armários</button>
-        <button type="button" onclick="perguntarRapido('Como funciona o sistema?')">Guia rápido</button>
-      </div>
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--primaria);
+}
 
-      <form id="formAtlas" class="atlas-input-area">
-        <input id="inputAtlas" type="text" placeholder="Pergunte qualquer coisa ao ATLAS..." autocomplete="off">
-        <button type="submit" aria-label="Enviar mensagem" title="Enviar">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-          </svg>
-        </button>
-      </form>
-    </div>
-  </div>
+/* DASHBOARD ANALÍTICO */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 16px;
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
-</main>
+.dash-box {
+  background-color: var(--auto-bg);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
 
-<footer>
-  <p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
-  <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
-</footer>
+.dash-box:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-hover);
+  border-color: var(--secundaria);
+}
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js?v=7"></script>
+.dash-box h3 {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primaria);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
 
-</body>
-</html>
+.canvas-wrapper {
+  position: relative;
+  height: 220px;
+  width: 100%;
+}
+
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.kpi-mini {
+  background-color: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.kpi-mini:hover {
+  border-color: var(--secundaria);
+  transform: translateY(-3px);
+}
+
+.kpi-mini span {
+  font-size: 11px;
+  color: var(--texto-mutado);
+  font-weight: 600;
+}
+
+.kpi-mini strong {
+  font-size: 17px;
+  color: var(--primaria);
+  margin-top: 4px;
+}
+
+.texto-alerta {
+  color: var(--btn-excluir-texto) !important;
+}
+
+.dash-lista-bloco h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texto-label);
+}
+
+.dash-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 125px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dash-lista li {
+  background-color: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
+}
+
+.dash-lista li:hover {
+  transform: translateX(5px);
+  border-color: var(--btn-excluir-borda);
+}
+
+.badge-alerta {
+  background-color: var(--btn-excluir-hover);
+  color: var(--btn-excluir-texto);
+  border: 1px solid var(--btn-excluir-borda);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  animation: pulseSuave 2s infinite ease-in-out;
+}
+
+.badge-ok {
+  background-color: var(--sucesso-bg);
+  color: var(--sucesso-texto);
+  border: 1px solid var(--sucesso-borda);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  display: block;
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.campo label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-label);
+  margin-bottom: 5px;
+}
+
+input, select {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--borda-input);
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--texto);
+  background-color: var(--input-bg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--secundaria);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+  transform: translateY(-1px);
+}
+
+.campo-auto {
+  background-color: var(--auto-bg);
+  color: var(--primaria);
+  font-weight: 600;
+  border-color: var(--borda);
+  cursor: default;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.btn {
+  border: 1px solid transparent;
+  padding: 9px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.95);
+  box-shadow: none;
+}
+
+.btn-primario {
+  background-color: #176b9b;
+  color: #ffffff;
+}
+
+.btn-primario:hover {
+  background-color: #123b5d;
+}
+
+.btn-primario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secundario {
+  background-color: var(--btn-sec-bg);
+  color: var(--btn-sec-texto);
+  border-color: var(--borda-input);
+}
+
+.btn-secundario:hover {
+  background-color: var(--btn-sec-hover);
+}
+
+.btn-exportar {
+  background-color: #166534;
+  color: #ffffff;
+}
+
+.btn-exportar:hover {
+  background-color: #14532d;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.filtros input, .filtros select {
+  max-width: 280px;
+}
+
+.tabela {
+  overflow-x: auto;
+  border: 1px solid var(--borda);
+  border-radius: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1180px;
+}
+
+th {
+  background-color: var(--header-bg);
+  color: #ffffff;
+  padding: 11px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  letter-spacing: 0.4px;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linha-borda);
+  font-size: 13px;
+}
+
+tbody tr {
+  animation: linhaEntrada 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background-color 0.2s ease, transform 0.18s ease;
+}
+
+tbody tr:hover {
+  background-color: var(--linha-hover);
+}
+
+tbody tr.linha-destaque {
+  animation: flashAtualizado 1.4s ease-out;
+}
+
+.indicador-cor {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+
+.ponto-cor {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+tbody tr:hover .ponto-cor {
+  transform: scale(1.4);
+}
+
+.ponto-preto { background-color: #0f172a; }
+.ponto-ciano { background-color: #06b6d4; }
+.ponto-magenta { background-color: #db2777; }
+.ponto-amarelo { background-color: #eab308; }
+.ponto-padrao { background-color: #94a3b8; }
+
+.qtd-celula {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.btn-lapis-qtd {
+  background-color: var(--btn-editar-bg);
+  color: var(--secundaria);
+  border: 1px solid var(--borda-input);
+  border-radius: 4px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.18s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease;
+}
+
+.btn-lapis-qtd:hover {
+  background-color: var(--btn-editar-hover);
+  border-color: var(--secundaria);
+  transform: rotate(-12deg) scale(1.15);
+}
+
+.btn-lapis-qtd:active {
+  transform: scale(0.92);
+}
+
+.qtd-editor-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.qtd-editor-inline input {
+  width: 52px;
+  padding: 4px 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.btn-qtd-step,
+.btn-qtd-ok,
+.btn-qtd-cancel {
+  border: 1px solid var(--borda-input);
+  border-radius: 4px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-qtd-step:hover,
+.btn-qtd-ok:hover,
+.btn-qtd-cancel:hover {
+  transform: scale(1.1);
+}
+
+.btn-qtd-step:active,
+.btn-qtd-ok:active,
+.btn-qtd-cancel:active {
+  transform: scale(0.9);
+}
+
+.btn-qtd-step {
+  background-color: var(--btn-editar-bg);
+  color: var(--primaria);
+}
+
+.btn-qtd-step:hover {
+  background-color: var(--btn-editar-hover);
+}
+
+.btn-qtd-ok {
+  background-color: #166534;
+  border-color: #166534;
+  color: #ffffff;
+}
+
+.btn-qtd-ok:hover {
+  background-color: #14532d;
+}
+
+.btn-qtd-cancel {
+  background-color: var(--btn-sec-bg);
+  color: var(--texto-mutado);
+}
+
+.btn-qtd-cancel:hover {
+  background-color: var(--btn-sec-hover);
+}
+
+.acoes {
+  display: flex;
+  gap: 6px;
+}
+
+.acoes button {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.acoes button:hover {
+  transform: translateY(-2px);
+}
+
+.acoes button:active {
+  transform: scale(0.94);
+}
+
+.editar {
+  background-color: var(--btn-editar-bg);
+  color: var(--primaria);
+  border-color: var(--borda-input);
+}
+
+.editar:hover {
+  background-color: var(--btn-editar-hover);
+}
+
+.excluir {
+  background-color: var(--btn-excluir-bg);
+  color: var(--btn-excluir-texto);
+  border-color: var(--btn-excluir-borda);
+}
+
+.excluir:hover {
+  background-color: var(--btn-excluir-hover);
+}
+
+/* ASSISTENTE VIRTUAL A.T.L.A.S. (ROBOZINHO AMIGÁVEL) */
+.atlas-widget {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9998;
+}
+
+.btn-atlas-robo {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #1d4ed8, #123b5d 65%, #0f172a 100%);
+  border: 2.5px solid #7dd3fc;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-shadow: 0 12px 28px rgba(14, 165, 233, 0.45);
+  animation: flutuarRobo 3.2s ease-in-out infinite;
+  transition: box-shadow 0.25s ease;
+}
+
+.btn-atlas-robo:hover {
+  animation: acenarRobo 0.9s ease-in-out infinite;
+  box-shadow: 0 14px 34px rgba(56, 189, 248, 0.7);
+}
+
+.btn-atlas-robo:active {
+  transform: scale(0.94);
+}
+
+.atlas-badge-tag {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #ffffff;
+  border: 1.5px solid #e0f2fe;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+}
+
+.atlas-mascote {
+  margin-top: 3px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+}
+
+.atlas-olho {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: piscarOlhoRobo 4.2s infinite;
+}
+
+.atlas-antena-luz {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulseSuave 1.5s infinite ease-in-out;
+}
+
+.atlas-janela {
+  position: absolute;
+  right: 0;
+  bottom: 82px;
+  width: 355px;
+  max-width: calc(100vw - 36px);
+  background-color: var(--superficie);
+  border: 1.5px solid var(--secundaria);
+  border-radius: 14px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.32);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.atlas-header {
+  background: linear-gradient(135deg, #0f172a, #123b5d);
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #38bdf8;
+}
+
+.atlas-identidade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.atlas-avatar-mini {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(56, 189, 248, 0.16);
+  border: 1.5px solid #7dd3fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.atlas-identidade strong {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 0.7px;
+}
+
+.atlas-identidade span {
+  display: block;
+  font-size: 11px;
+  color: #93c5fd;
+}
+
+.atlas-fechar {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 4px 7px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.atlas-fechar:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.atlas-mensagens {
+  height: 245px;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background-color: var(--auto-bg);
+}
+
+.msg-atlas,
+.msg-usuario {
+  max-width: 86%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  animation: fadeSlideUp 0.22s ease both;
+}
+
+.msg-atlas {
+  align-self: flex-start;
+  background-color: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-left: 3px solid #38bdf8;
+  border-bottom-left-radius: 4px;
+}
+
+.msg-usuario {
+  align-self: flex-end;
+  background-color: #176b9b;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.atlas-sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 10px;
+  background-color: var(--superficie);
+  border-top: 1px solid var(--borda);
+}
+
+.atlas-sugestoes button {
+  background-color: var(--auto-bg);
+  color: var(--secundaria);
+  border: 1px solid var(--borda-input);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.atlas-sugestoes button:hover {
+  background-color: var(--btn-sec-hover);
+  transform: translateY(-1px);
+}
+
+.atlas-input-area {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background-color: var(--superficie);
+  border-top: 1px solid var(--borda);
+}
+
+.atlas-input-area input {
+  flex: 1;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.atlas-input-area button {
+  background-color: #176b9b;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.atlas-input-area button:hover {
+  background-color: #123b5d;
+  transform: scale(1.06);
+}
+
+/* NOTIFICAÇÃO FLUTUANTE (TOAST) NO CANTO ESQUERDO */
+.toast-notificacao {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  background-color: #123b5d;
+  color: #ffffff;
+  border-left: 4px solid #38bdf8;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(20px) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toast-notificacao.visivel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.toast-notificacao.erro {
+  background-color: #991b1b;
+  border-left-color: #fca5a5;
+}
+
+footer {
+  text-align: center;
+  padding: 24px 16px;
+  color: var(--texto-mutado);
+  font-size: 12px;
+}
+
+footer p {
+  margin: 0;
+}
+
+.footer-copy {
+  margin-top: 4px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 19px;
+  }
+  .dash-kpis {
+    grid-template-columns: 1fr;
+  }
+  .toast-notificacao {
+    left: 16px;
+    right: 16px;
+    bottom: 96px;
+  }
+}
