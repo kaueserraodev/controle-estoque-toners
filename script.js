@@ -879,37 +879,37 @@ function exportarPDF() {
 }
 
 // ==========================================
-// ASSISTENTE VIRTUAL N.A.S.P. (ESTILO JARVIS)
+// ASSISTENTE VIRTUAL A.T.L.A.S. (ROBOZINHO)
 // ==========================================
-let jarvisIniciado = false;
+let atlasIniciado = false;
 
-function alternarJarvis() {
-  const janela = document.getElementById("janelaJarvis");
+function alternarAtlas() {
+  const janela = document.getElementById("janelaAtlas");
   const abrindo = janela.style.display === "none";
   janela.style.display = abrindo ? "flex" : "none";
 
   if (abrindo) {
-    if (!jarvisIniciado) {
-      jarvisIniciado = true;
-      adicionarMsgJarvis(
-        "Olá! Sou o <strong>N.A.S.P.</strong>, seu assistente virtual da Central de Cópias.<br><br>Posso te ajudar a usar o sistema ou consultar o estoque em tempo real. O que você precisa?"
+    if (!atlasIniciado) {
+      atlasIniciado = true;
+      adicionarMsgAtlas(
+        "Olá! Eu sou o <strong>ATLAS</strong>, seu assistente virtual da Central de Cópias.<br><br>Posso tirar dúvidas sobre como usar o sistema ou consultar o estoque em tempo real. Como posso ajudar?"
       );
     }
-    setTimeout(() => document.getElementById("inputJarvis").focus(), 100);
+    setTimeout(() => document.getElementById("inputAtlas").focus(), 100);
   }
 }
 
-function adicionarMsgJarvis(htmlTexto) {
-  const box = document.getElementById("jarvisMensagens");
+function adicionarMsgAtlas(htmlTexto) {
+  const box = document.getElementById("atlasMensagens");
   const div = document.createElement("div");
-  div.className = "msg-jarvis";
+  div.className = "msg-atlas";
   div.innerHTML = htmlTexto;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
 
 function adicionarMsgUsuario(texto) {
-  const box = document.getElementById("jarvisMensagens");
+  const box = document.getElementById("atlasMensagens");
   const div = document.createElement("div");
   div.className = "msg-usuario";
   div.textContent = texto;
@@ -920,24 +920,23 @@ function adicionarMsgUsuario(texto) {
 function perguntarRapido(pergunta) {
   adicionarMsgUsuario(pergunta);
   setTimeout(() => {
-    adicionarMsgJarvis(gerarRespostaJarvis(pergunta));
+    adicionarMsgAtlas(gerarRespostaAtlas(pergunta));
   }, 240);
 }
 
-function gerarRespostaJarvis(perguntaOriginal) {
+function gerarRespostaAtlas(perguntaOriginal) {
   const p = perguntaOriginal
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-  // 1. Consultas ao estoque em tempo real
   if (p.includes("acabando") || p.includes("critico") || p.includes("baixo") || p.includes("falta") || p.includes("repor")) {
     if (estoque.length === 0) {
-      return "Faça login no sistema primeiro para que eu possa analisar os níveis do estoque em tempo real.";
+      return "Faça login no sistema primeiro para que eu possa verificar os níveis de estoque em tempo real.";
     }
     const criticos = estoque.filter(t => Number(t.quantidade || 0) <= 2);
     if (criticos.length === 0) {
-      return "Tudo sob controle! Nenhum toner está em nível crítico (2 unidades ou menos) no momento.";
+      return "Tudo certo! Nenhum toner está em nível crítico (2 unidades ou menos) no momento.";
     }
     const lista = criticos
       .map(t => `• <strong>${escapar(t.modelo || "Sem código")}</strong> (${escapar(t.cor)}) — Arm. ${escapar(t.numArmario)}: <strong>${t.quantidade} un.</strong>`)
@@ -951,10 +950,9 @@ function gerarRespostaJarvis(perguntaOriginal) {
     }
     const totalUn = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
     const modelos = new Set(estoque.map(t => t.modelo).filter(Boolean)).size;
-    return `Aqui está o panorama atual do NASP:<br>• <strong>${modelos}</strong> códigos cadastrados<br>• <strong>${totalUn}</strong> unidades totais em estoque<br>• Você pode visualizar os gráficos detalhados no painel <strong>Dashboard e Relatórios Gerais</strong>.`;
+    return `Aqui está o panorama atual do NASP:<br>• <strong>${modelos}</strong> códigos cadastrados<br>• <strong>${totalUn}</strong> unidades totais em estoque<br>• Veja os gráficos detalhados no painel <strong>Dashboard e Relatórios Gerais</strong>.`;
   }
 
-  // Consulta por cor específica
   const cores = ["preto", "ciano", "magenta", "amarelo"];
   const corBuscada = cores.find(c => p.includes(c));
   if (corBuscada && (p.includes("quant") || p.includes("tem") || p.includes("estoque") || p.includes("toner"))) {
@@ -967,7 +965,6 @@ function gerarRespostaJarvis(perguntaOriginal) {
     return `Temos atualmente <strong>${totalCor} unidade(s)</strong> de toner na cor <strong>${corBuscada.toUpperCase()}</strong> distribuídas nos armários.`;
   }
 
-  // 2. Dúvidas operacionais de uso do sistema
   if (p.includes("cadastr") || p.includes("adicionar") || p.includes("novo")) {
     return "Para <strong>cadastrar um toner</strong>:<br>1. Escolha o <strong>Nº Armário</strong> (a linha preenche sozinha).<br>2. Selecione o <strong>Código de Identificação</strong> (a cor preenche automaticamente).<br>3. Informe a quantidade e clique em <strong>Salvar toner</strong>.";
   }
@@ -1000,16 +997,16 @@ function gerarRespostaJarvis(perguntaOriginal) {
     return "Você pode alternar entre <strong>Modo Claro</strong> e <strong>Modo Escuro</strong> clicando no ícone de Sol/Lua no canto superior direito do cabeçalho.";
   }
 
-  if (p.includes("oi") || p.includes("ola") || p.includes("bom dia") || p.includes("boa tarde") || p.includes("boa noite") || p.includes("jarvis")) {
-    return "Às suas ordens! Pergunte sobre <em>como cadastrar</em>, <em>alterar quantidade</em>, <em>exportar PDF</em>, <em>armários</em> ou peça um <em>resumo do estoque</em>.";
+  if (p.includes("oi") || p.includes("ola") || p.includes("bom dia") || p.includes("boa tarde") || p.includes("boa noite") || p.includes("atlas")) {
+    return "Às suas ordens! Pergunte ao <strong>ATLAS</strong> sobre <em>como cadastrar</em>, <em>alterar quantidade</em>, <em>exportar PDF</em>, <em>armários</em> ou peça um <em>resumo do estoque</em>.";
   }
 
   return "Posso te ajudar com: <strong>cadastro de toners</strong>, <strong>alteração rápida de quantidade</strong>, <strong>filtros e busca</strong>, <strong>exportação em PDF</strong>, <strong>recuperação de senha</strong> ou <strong>consulta de estoque crítico</strong>. Sobre qual desses pontos você quer saber?";
 }
 
-document.getElementById("formJarvis").addEventListener("submit", e => {
+document.getElementById("formAtlas").addEventListener("submit", e => {
   e.preventDefault();
-  const input = document.getElementById("inputJarvis");
+  const input = document.getElementById("inputAtlas");
   const texto = input.value.trim();
   if (!texto) return;
 
