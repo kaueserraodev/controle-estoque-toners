@@ -4,16 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle de Estoque - Toners HP</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 
 <body>
 
 <header>
   <div class="header-inner">
-    <div class="header-titulo">
-      <h1>CONTROLE DE ESTOQUE</h1>
-      <p>NASP | CENTRAL DE CÓPIAS | TONERS HP</p>
+    <div class="header-marca">
+      <div class="header-logo-box" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="6" width="28" height="10" rx="2" stroke="#7dd3fc" stroke-width="2.2" fill="rgba(56,189,248,0.12)"/>
+          <rect x="6" y="16" width="36" height="18" rx="4" stroke="#ffffff" stroke-width="2.2" fill="rgba(15,23,42,0.45)"/>
+          <rect x="12" y="28" width="24" height="14" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="14" cy="21" r="2" fill="#22d3ee"/>
+          <circle cx="20" cy="21" r="2" fill="#f472b6"/>
+          <circle cx="26" cy="21" r="2" fill="#facc15"/>
+          <line x1="16" y1="33" x2="32" y2="33" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+          <line x1="16" y1="37" x2="26" y2="37" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="header-titulo">
+        <h1>CONTROLE DE ESTOQUE</h1>
+        <p>NASP | CENTRAL DE CÓPIAS | TONERS HP</p>
+      </div>
     </div>
 
     <div class="controle-tema">
@@ -43,6 +57,48 @@
 <!-- TELA DE LOGIN -->
 <section id="telaLogin" class="login-wrapper">
   <div class="login-card">
+    <div class="login-ilustracao">
+      <svg viewBox="0 0 320 96" width="100%" height="88" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgHeroLogin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="#176b9b"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="96" rx="6" fill="url(#bgHeroLogin)"/>
+        <circle cx="285" cy="18" r="38" fill="rgba(56,189,248,0.12)"/>
+        <circle cx="40" cy="85" r="30" fill="rgba(56,189,248,0.1)"/>
+        <!-- 4 Cartuchos CMYK estilizados -->
+        <g transform="translate(24, 22)">
+          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="4" y="2" width="16" height="6" rx="2" fill="#475569"/>
+          <rect x="5" y="16" width="14" height="24" rx="2" fill="#0f172a"/>
+          <text x="12" y="32" fill="#f8fafc" font-size="9" font-weight="bold" text-anchor="middle">K</text>
+        </g>
+        <g transform="translate(56, 22)">
+          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="4" y="2" width="16" height="6" rx="2" fill="#0284c7"/>
+          <rect x="5" y="16" width="14" height="24" rx="2" fill="#06b6d4"/>
+          <text x="12" y="32" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle">C</text>
+        </g>
+        <g transform="translate(88, 22)">
+          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#f472b6" stroke-width="1.5"/>
+          <rect x="4" y="2" width="16" height="6" rx="2" fill="#be185d"/>
+          <rect x="5" y="16" width="14" height="24" rx="2" fill="#db2777"/>
+          <text x="12" y="32" fill="#ffffff" font-size="9" font-weight="bold" text-anchor="middle">M</text>
+        </g>
+        <g transform="translate(120, 22)">
+          <rect x="0" y="8" width="24" height="42" rx="4" fill="#1e293b" stroke="#fde047" stroke-width="1.5"/>
+          <rect x="4" y="2" width="16" height="6" rx="2" fill="#ca8a04"/>
+          <rect x="5" y="16" width="14" height="24" rx="2" fill="#eab308"/>
+          <text x="12" y="32" fill="#0f172a" font-size="9" font-weight="bold" text-anchor="middle">Y</text>
+        </g>
+        <text x="164" y="42" fill="#ffffff" font-size="13" font-weight="700">GESTÃO DE INSUMOS</text>
+        <text x="164" y="59" fill="#bae6fd" font-size="10.5">Controle em tempo real</text>
+        <rect x="164" y="67" width="84" height="4" rx="2" fill="#38bdf8"/>
+      </svg>
+    </div>
+
     <div class="login-cabecalho">
       <h2>Acesso Restrito</h2>
       <p>Entre com seu e-mail e senha cadastrados para gerenciar o estoque.</p>
@@ -139,43 +195,86 @@
 
   <section class="resumo">
     <div class="card">
-      <span class="card-label">Códigos cadastrados</span>
+      <div class="card-topo-flex">
+        <span class="card-label">Códigos cadastrados</span>
+        <span class="card-icone-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="14" x2="13" y2="14"/>
+          </svg>
+        </span>
+      </div>
       <strong id="totalModelos">0</strong>
     </div>
 
-    <div class="card">
-      <span class="card-label">Total de unidades</span>
+    <div class="card card-destaque-cmyk">
+      <div class="card-topo-flex">
+        <span class="card-label">Total de unidades</span>
+        <span class="mini-cmyk" aria-hidden="true">
+          <i style="background:#0f172a"></i>
+          <i style="background:#06b6d4"></i>
+          <i style="background:#db2777"></i>
+          <i style="background:#eab308"></i>
+        </span>
+      </div>
       <strong id="totalUnidades">0</strong>
     </div>
 
     <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 1</span>
-        <span class="card-sub">TONERS E786 & 4303</span>
+      <div class="card-topo-flex">
+        <div class="card-meta">
+          <span class="card-label">Armário 1</span>
+          <span class="card-sub">TONERS E786 & 4303</span>
+        </div>
+        <span class="card-icone-badge" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
+          </svg>
+        </span>
       </div>
       <strong id="armario1">0</strong>
     </div>
 
     <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 2</span>
-        <span class="card-sub">TONERS 432</span>
+      <div class="card-topo-flex">
+        <div class="card-meta">
+          <span class="card-label">Armário 2</span>
+          <span class="card-sub">TONERS 432</span>
+        </div>
+        <span class="card-icone-badge" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
+          </svg>
+        </span>
       </div>
       <strong id="armario2">0</strong>
     </div>
 
     <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 3</span>
-        <span class="card-sub">TONER X579</span>
+      <div class="card-topo-flex">
+        <div class="card-meta">
+          <span class="card-label">Armário 3</span>
+          <span class="card-sub">TONER X579</span>
+        </div>
+        <span class="card-icone-badge" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
+          </svg>
+        </span>
       </div>
       <strong id="armario3">0</strong>
     </div>
 
     <div class="card">
-      <div class="card-meta">
-        <span class="card-label">Armário 4</span>
-        <span class="card-sub">TONERS E645</span>
+      <div class="card-topo-flex">
+        <div class="card-meta">
+          <span class="card-label">Armário 4</span>
+          <span class="card-sub">TONERS E645</span>
+        </div>
+        <span class="card-icone-badge" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/>
+          </svg>
+        </span>
       </div>
       <strong id="armario4">0</strong>
     </div>
@@ -234,7 +333,22 @@
 
   <section class="painel">
     <div class="painel-topo">
-      <h2 id="tituloFormulario">Cadastrar toner</h2>
+      <div class="painel-titulo-ilustrado">
+        <div class="ilustracao-cartucho-mini" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="10" width="28" height="20" rx="4" fill="#176b9b"/>
+            <rect x="10" y="6" width="20" height="5" rx="2" fill="#38bdf8"/>
+            <rect x="11" y="15" width="18" height="10" rx="2" fill="#0f172a"/>
+            <circle cx="16" cy="20" r="2" fill="#06b6d4"/>
+            <circle cx="20" cy="20" r="2" fill="#db2777"/>
+            <circle cx="24" cy="20" r="2" fill="#eab308"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="tituloFormulario">Cadastrar toner</h2>
+          <p class="painel-sub">Selecione o armário e o código para preenchimento automático</p>
+        </div>
+      </div>
     </div>
 
     <form id="formulario">
@@ -357,91 +471,4 @@
     </div>
   </section>
 
-  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (SOMENTE DENTRO DO SISTEMA) -->
-  <div class="atlas-widget">
-    <button type="button" id="btnAtlas" class="btn-atlas-robo" onclick="alternarAtlas()" aria-label="Abrir assistente virtual ATLAS" title="Precisa de ajuda? Fale com o ATLAS">
-      <span class="atlas-badge-tag">ATLAS</span>
-      <svg class="atlas-mascote" viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
-        <!-- Antena -->
-        <line x1="32" y1="7" x2="32" y2="15" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
-        <circle class="atlas-antena-luz" cx="32" cy="6" r="4" fill="#38bdf8"/>
-        <!-- Orelhinhas / Fones -->
-        <rect x="6" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-        <rect x="52" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
-        <!-- Cabeça arredondada -->
-        <rect x="11" y="15" width="42" height="34" rx="15" fill="#f8fafc" stroke="#bae6fd" stroke-width="2"/>
-        <!-- Visor escuro amigável -->
-        <rect x="16" y="21" width="32" height="22" rx="10" fill="#0f172a"/>
-        <!-- Olhos brilhantes e felizes -->
-        <circle class="atlas-olho" cx="25" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="26.2" cy="28.8" r="1.1" fill="#ffffff"/>
-        <circle class="atlas-olho" cx="39" cy="30" r="3.4" fill="#38bdf8"/>
-        <circle cx="40.2" cy="28.8" r="1.1" fill="#ffffff"/>
-        <!-- Bochechas rosadas -->
-        <ellipse cx="20.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <ellipse cx="43.5" cy="34.5" rx="2.4" ry="1.4" fill="#f472b6" opacity="0.8"/>
-        <!-- Sorriso simpático -->
-        <path d="M 28 36 Q 32 39.5 36 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-        <!-- Corpinho / Base -->
-        <path d="M 22 51 Q 32 56 42 51" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>
-    </button>
-
-    <div id="janelaAtlas" class="atlas-janela" style="display: none;">
-      <div class="atlas-header">
-        <div class="atlas-identidade">
-          <div class="atlas-avatar-mini">
-            <svg viewBox="0 0 64 64" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="32" cy="7" r="4" fill="#38bdf8"/>
-              <line x1="32" y1="8" x2="32" y2="16" stroke="#bae6fd" stroke-width="3"/>
-              <rect x="11" y="16" width="42" height="34" rx="15" fill="#f8fafc"/>
-              <rect x="16" y="22" width="32" height="22" rx="10" fill="#0f172a"/>
-              <circle cx="25" cy="31" r="3.2" fill="#38bdf8"/>
-              <circle cx="39" cy="31" r="3.2" fill="#38bdf8"/>
-              <path d="M 28 37 Q 32 40 36 37" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div>
-            <strong>ATLAS</strong>
-            <span>Assistente Virtual • NASP</span>
-          </div>
-        </div>
-        <button type="button" class="atlas-fechar" onclick="alternarAtlas()" aria-label="Fechar assistente">✕</button>
-      </div>
-
-      <div id="atlasMensagens" class="atlas-mensagens"></div>
-
-      <div class="atlas-sugestoes">
-        <button type="button" onclick="perguntarRapido('Como cadastrar um toner?')">Cadastrar toner</button>
-        <button type="button" onclick="perguntarRapido('Como alterar a quantidade?')">Alterar qtd</button>
-        <button type="button" onclick="perguntarRapido('Quais toners estão acabando?')">Estoque crítico</button>
-        <button type="button" onclick="perguntarRapido('Resumo geral do estoque')">Resumo atual</button>
-      </div>
-
-      <form id="formAtlas" class="atlas-input-area">
-        <input id="inputAtlas" type="text" placeholder="Pergunte algo ao ATLAS..." autocomplete="off">
-        <button type="submit" aria-label="Enviar mensagem" title="Enviar">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="22" y1="2" x2="11" y2="13"></line>
-            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-          </svg>
-        </button>
-      </form>
-    </div>
-  </div>
-
-</main>
-
-<footer>
-  <p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
-  <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js?v=2"></script>
-
-</body>
-</html>
+  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (CANTO INFER
