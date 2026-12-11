@@ -4,12 +4,15 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
 
+let estoque = [];
+let idEditando = null;
+let idEditandoQtd = null;
+let chartArmarios = null;
+let chartCores = null;
+
 const btnTema = document.getElementById("btnTema");
 const iconeSol = document.getElementById("iconeSol");
 const iconeLua = document.getElementById("iconeLua");
-
-let chartArmarios = null;
-let chartCores = null;
 
 function aplicarTema(tema) {
   const escuro = tema === "escuro";
@@ -18,7 +21,7 @@ function aplicarTema(tema) {
   iconeLua.style.display = escuro ? "block" : "none";
   btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
 
-  if (typeof estoque !== "undefined" && estoque.length > 0) {
+  if (estoque.length > 0) {
     atualizarDashboard();
   }
 }
@@ -247,10 +250,6 @@ const MAPA_CODIGOS = {
   "W2152XC": { cor: "Amarelo", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
   "W2153XC": { cor: "Magenta", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA }
 };
-
-let estoque = [];
-let idEditando = null;
-let idEditandoQtd = null;
 
 function alternarDashboard() {
   const conteudo = document.getElementById("conteudoDashboard");
