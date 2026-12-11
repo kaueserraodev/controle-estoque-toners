@@ -1,8 +1,44 @@
+// ==========================================
+// 1. CONTROLE DE TEMA (INICIA PRIMEIRO E NUNCA TRAVA)
+// ==========================================
+const CHAVE_TEMA = "tema_estoque_toners_nasp";
+
+function aplicarTema(tema) {
+  const escuro = tema === "escuro";
+  document.body.classList.toggle("tema-escuro", escuro);
+
+  const iconeSol = document.getElementById("iconeSol");
+  const iconeLua = document.getElementById("iconeLua");
+  const btnTema = document.getElementById("btnTema");
+
+  if (iconeSol) iconeSol.style.display = escuro ? "none" : "block";
+  if (iconeLua) iconeLua.style.display = escuro ? "block" : "none";
+  if (btnTema) {
+    btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
+  }
+
+  if (typeof estoque !== "undefined" && estoque.length > 0 && typeof atualizarDashboard === "function") {
+    atualizarDashboard();
+  }
+}
+
+aplicarTema(localStorage.getItem(CHAVE_TEMA) || "escuro");
+
+document.addEventListener("click", (e) => {
+  const botaoTema = e.target.closest("#btnTema");
+  if (botaoTema) {
+    const novoTema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
+    localStorage.setItem(CHAVE_TEMA, novoTema);
+    aplicarTema(novoTema);
+  }
+});
+
+// ==========================================
+// 2. CONEXÃO SUPABASE E VARIÁVEIS GLOBAIS
+// ==========================================
 const SUPABASE_URL = "https://wkyxbpuronxldycuejeb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_I26XAGQOKH7ojKbcCW7AYA_n4yRYATA";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const CHAVE_TEMA = "tema_estoque_toners_nasp";
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let estoque = [];
 let idEditando = null;
@@ -66,36 +102,8 @@ function animarContador(idElemento, valorFinal) {
   requestAnimationFrame(atualizarFrame);
 }
 
-const btnTema = document.getElementById("btnTema");
-const iconeSol = document.getElementById("iconeSol");
-const iconeLua = document.getElementById("iconeLua");
-
-function aplicarTema(tema) {
-  const escuro = tema === "escuro";
-  document.body.classList.toggle("tema-escuro", escuro);
-  if (iconeSol) iconeSol.style.display = escuro ? "none" : "block";
-  if (iconeLua) iconeLua.style.display = escuro ? "block" : "none";
-  if (btnTema) {
-    btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
-  }
-
-  if (estoque.length > 0) {
-    atualizarDashboard();
-  }
-}
-
-aplicarTema(localStorage.getItem(CHAVE_TEMA) || "escuro");
-
-if (btnTema) {
-  btnTema.addEventListener("click", () => {
-    const novoTema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
-    localStorage.setItem(CHAVE_TEMA, novoTema);
-    aplicarTema(novoTema);
-  });
-}
-
 // ==========================================
-// CONTROLE DE AUTENTICAÇÃO (LOGIN / SENHA)
+// 3. CONTROLE DE AUTENTICAÇÃO (LOGIN / SENHA)
 // ==========================================
 const telaLogin = document.getElementById("telaLogin");
 const telaNovaSenha = document.getElementById("telaNovaSenha");
@@ -150,6 +158,11 @@ async function cancelarNovaSenha() {
   document.getElementById("formNovaSenha").reset();
   novaSenhaErro.style.display = "none";
 
+  if (!db) {
+    mostrarTelaLogin();
+    return;
+  }
+
   const { data: { session } } = await db.auth.getSession();
   if (session && !modoRecuperacaoEmail) {
     await mostrarSistema();
@@ -172,6 +185,13 @@ document.getElementById("formLogin").addEventListener("submit", async e => {
   e.preventDefault();
   loginErro.style.display = "none";
   loginSucesso.style.display = "none";
+
+  if (!db) {
+    loginErro.textContent = "Biblioteca do Supabase não carregou. Verifique sua conexão.";
+    loginErro.style.display = "block";
+    return;
+  }
+
   btnEntrar.disabled = true;
   btnEntrar.textContent = "Entrando...";
 
@@ -194,4 +214,50 @@ document.getElementById("formLogin").addEventListener("submit", async e => {
     document.getElementById("formLogin").reset();
     await mostrarSistema();
   } catch (err) {
-    console.error("Fal
+    console.error("Falha inesperada no login:", err);
+    btnEntrar.disabled = false;
+    btnEntrar.textContent = "Entrar";
+    loginErro.textContent = "Erro de conexão com o servidor. Tente novamente.";
+    loginErro.style.display = "block";
+  }
+});
+
+async function solicitarAlteracaoSenha() {
+  loginErro.style.display = "none";
+  loginSucesso.style.display = "none";
+
+  const email = document.getElementById("loginEmail").value.trim();
+  if (!email) {
+    loginErro.textContent = "Digite seu e-mail no campo acima primeiro para receber o link de redefinição.";
+    loginErro.style.display = "block";
+    document.getElementById("loginEmail").focus();
+    return;
+  }
+
+  btnEsqueciSenha.disabled = true;
+  btnEsqueciSenha.textContent = "Enviando e-mail...";
+
+  const urlRetorno = window.location.origin + window.location.pathname;
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: urlRetorno
+  });
+
+  btnEsqueciSenha.disabled = false;
+  btnEsqueciSenha.textContent = "Esqueci minha senha";
+
+  if (error) {
+    console.error("Erro ao enviar redefinição:", error);
+    loginErro.textContent = "Não foi possível enviar o e-mail de redefinição. Verifique o endereço digitado.";
+    loginErro.style.display = "block";
+    return;
+  }
+
+  loginSucesso.textContent = "Enviamos um link para o seu e-mail. Abra-o para cadastrar a nova senha.";
+  loginSucesso.style.display = "block";
+}
+
+document.getElementById("formNovaSenha").addEventListener("submit", async e => {
+  e.preventDefault();
+  novaSenhaErro.style.display = "none";
+
+  const novaSenha = document.getElementById
