@@ -83,7 +83,7 @@
   </div>
 </section>
 
-<!-- TELA DE DEFINIR NOVA SENHA (APÓS CLICAR NO LINK DO E-MAIL) -->
+<!-- TELA DE DEFINIR NOVA SENHA -->
 <section id="telaNovaSenha" class="login-wrapper" style="display: none;">
   <div class="login-card">
     <div class="login-cabecalho">
@@ -178,6 +178,57 @@
         <span class="card-sub">TONERS E645</span>
       </div>
       <strong id="armario4">0</strong>
+    </div>
+  </section>
+
+  <!-- DASHBOARD E RELATÓRIOS GERAIS -->
+  <section class="painel">
+    <div class="painel-topo">
+      <div>
+        <h2>Dashboard e Relatórios Gerais</h2>
+        <p class="painel-sub">Visão analítica da distribuição por armário, cores e alertas de reposição</p>
+      </div>
+      <button type="button" id="btnToggleDashboard" class="btn btn-secundario" onclick="alternarDashboard()">Ocultar gráficos</button>
+    </div>
+
+    <div id="conteudoDashboard" class="dashboard-grid">
+      <div class="dash-box">
+        <h3>Unidades por Armário</h3>
+        <div class="canvas-wrapper">
+          <canvas id="graficoArmarios"></canvas>
+        </div>
+      </div>
+
+      <div class="dash-box">
+        <h3>Distribuição por Cor</h3>
+        <div class="canvas-wrapper">
+          <canvas id="graficoCores"></canvas>
+        </div>
+      </div>
+
+      <div class="dash-box dash-relatorios">
+        <h3>Indicadores e Alertas de Estoque</h3>
+
+        <div class="dash-kpis">
+          <div class="kpi-mini">
+            <span>Média por código</span>
+            <strong id="kpiMediaCodigo">0</strong>
+          </div>
+          <div class="kpi-mini">
+            <span>Estoque crítico (&le; 2 un.)</span>
+            <strong id="kpiCriticos" class="texto-alerta">0</strong>
+          </div>
+          <div class="kpi-mini">
+            <span>Armário mais cheio</span>
+            <strong id="kpiMaiorArmario">-</strong>
+          </div>
+        </div>
+
+        <div class="dash-lista-bloco">
+          <h4>Reposição Recomendada (Estoque Baixo)</h4>
+          <ul id="listaAlertasEstoque" class="dash-lista"></ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -315,6 +366,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="script.js"></script>
