@@ -194,13 +194,4 @@ document.getElementById("formLogin").addEventListener("submit", async e => {
     document.getElementById("formLogin").reset();
     await mostrarSistema();
   } catch (err) {
-    console.error("Falha inesperada no login:", err);
-    btnEntrar.disabled = false;
-    btnEntrar.textContent = "Entrar";
-    loginErro.textContent = "Erro de conexão com o servidor. Tente novamente.";
-    loginErro.style.display = "block";
-  }
-});
-
-async function solicitarAlteracaoSenha() {
-  login
+    console.error("Fal
