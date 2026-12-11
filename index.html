@@ -359,6 +359,46 @@
 
 </main>
 
+<!-- ASSISTENTE VIRTUAL JARVIS / NASP AI -->
+<div class="jarvis-widget">
+  <button type="button" id="btnJarvis" class="btn-jarvis-core" onclick="alternarJarvis()" aria-label="Abrir assistente virtual NASP" title="Assistente Virtual NASP">
+    <span class="jarvis-anel"></span>
+    <span class="jarvis-nucleo"></span>
+  </button>
+
+  <div id="janelaJarvis" class="jarvis-janela" style="display: none;">
+    <div class="jarvis-header">
+      <div class="jarvis-identidade">
+        <span class="jarvis-status-dot"></span>
+        <div>
+          <strong>N.A.S.P. — Assistente Virtual</strong>
+          <span>Online • Central de Cópias</span>
+        </div>
+      </div>
+      <button type="button" class="jarvis-fechar" onclick="alternarJarvis()" aria-label="Fechar assistente">✕</button>
+    </div>
+
+    <div id="jarvisMensagens" class="jarvis-mensagens"></div>
+
+    <div class="jarvis-sugestoes">
+      <button type="button" onclick="perguntarRapido('Como cadastrar um toner?')">Cadastrar toner</button>
+      <button type="button" onclick="perguntarRapido('Como alterar a quantidade?')">Alterar qtd</button>
+      <button type="button" onclick="perguntarRapido('Quais toners estão acabando?')">Estoque crítico</button>
+      <button type="button" onclick="perguntarRapido('Resumo geral do estoque')">Resumo atual</button>
+    </div>
+
+    <form id="formJarvis" class="jarvis-input-area">
+      <input id="inputJarvis" type="text" placeholder="Pergunte sobre o sistema ou estoque..." autocomplete="off">
+      <button type="submit" aria-label="Enviar mensagem" title="Enviar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </div>
+</div>
+
 <footer>
   <p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
   <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
