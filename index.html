@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle de Estoque - Toners HP</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 
 <body>
@@ -338,3 +338,166 @@
             <span>Estoque crítico (&le; 2 un.)</span>
             <strong id="kpiCriticos" class="texto-alerta">0</strong>
           </div>
+          <div class="kpi-mini">
+            <span>Armário mais cheio</span>
+            <strong id="kpiMaiorArmario">-</strong>
+          </div>
+        </div>
+
+        <div class="dash-lista-bloco">
+          <h4>Reposição Recomendada (Estoque Baixo)</h4>
+          <ul id="listaAlertasEstoque" class="dash-lista"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="painel">
+    <div class="painel-topo">
+      <div class="painel-titulo-ilustrado">
+        <div class="ilustracao-cartucho-mini" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="10" width="28" height="20" rx="4" fill="#176b9b"/>
+            <rect x="10" y="6" width="20" height="5" rx="2" fill="#38bdf8"/>
+            <rect x="11" y="15" width="18" height="10" rx="2" fill="#0f172a"/>
+            <circle cx="16" cy="20" r="2" fill="#06b6d4"/>
+            <circle cx="20" cy="20" r="2" fill="#db2777"/>
+            <circle cx="24" cy="20" r="2" fill="#eab308"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="tituloFormulario">Cadastrar toner</h2>
+          <p class="painel-sub">Selecione o armário e o código para preenchimento automático</p>
+        </div>
+      </div>
+    </div>
+
+    <form id="formulario">
+      <div class="formulario">
+
+        <div class="campo">
+          <label for="numArmario">Nº Armário</label>
+          <select id="numArmario">
+            <option value="1">Armário 1</option>
+            <option value="2">Armário 2</option>
+            <option value="3">Armário 3</option>
+            <option value="4">Armário 4</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="armario">Linha de Toners</label>
+          <input id="armario" value="TONERS E786 & 4303" readonly class="campo-auto">
+        </div>
+
+        <div class="campo">
+          <label for="modelo">Código de Identificação Toner</label>
+          <select id="modelo">
+            <option value="">Selecione o código</option>
+            <optgroup label="HP Color LaserJet Pro">
+              <option value="W2150XC">W2150XC — Preto</option>
+              <option value="W2151XC">W2151XC — Ciano</option>
+              <option value="W2152XC">W2152XC — Amarelo</option>
+              <option value="W2153XC">W2153XC — Magenta</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="cor">Cor</label>
+          <input id="cor" placeholder="Automático" readonly class="campo-auto">
+        </div>
+
+        <div class="campo">
+          <label for="serie">Série</label>
+          <input id="serie" placeholder="Número de série">
+        </div>
+
+        <div class="campo">
+          <label for="modeloCompleto">Modelo completo</label>
+          <input id="modeloCompleto" value="HP Color LaserJet Pro" placeholder="HP Color LaserJet Pro">
+        </div>
+
+        <div class="campo">
+          <label for="localidade">Localidade</label>
+          <input id="localidade" value="NASP">
+        </div>
+
+        <div class="campo">
+          <label for="departamento">Departamento</label>
+          <input id="departamento" value="CENTRAL DE CÓPIAS">
+        </div>
+
+        <div class="campo">
+          <label for="quantidade">Quantidade</label>
+          <input id="quantidade" type="number" min="1" value="1" required>
+        </div>
+
+      </div>
+
+      <div class="botoes">
+        <button class="btn btn-primario" type="submit">Salvar toner</button>
+        <button class="btn btn-secundario" type="button" onclick="limparFormulario()">Limpar</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="painel">
+    <div class="painel-topo">
+      <h2>Estoque de toners</h2>
+      <button type="button" class="btn btn-exportar" onclick="exportarPDF()">Exportar PDF</button>
+    </div>
+
+    <div class="filtros">
+      <input id="pesquisa" placeholder="Pesquisar código, série ou modelo...">
+
+      <select id="filtroNumArmario">
+        <option value="">Todos os armários</option>
+        <option value="1">Armário 1 — TONERS E786 & 4303</option>
+        <option value="2">Armário 2 — TONERS 432</option>
+        <option value="3">Armário 3 — TONER X579</option>
+        <option value="4">Armário 4 — TONERS E645</option>
+      </select>
+
+      <select id="filtroCor">
+        <option value="">Todas as cores</option>
+        <option>Preto</option>
+        <option>Ciano</option>
+        <option>Magenta</option>
+        <option>Amarelo</option>
+      </select>
+
+      <button type="button" id="btnPesquisar" class="btn btn-primario">Pesquisar</button>
+    </div>
+
+    <div class="tabela">
+      <table>
+        <thead>
+          <tr>
+            <th>ITEM</th>
+            <th>Nº ARMÁRIO</th>
+            <th>ARMÁRIO</th>
+            <th>SÉRIE</th>
+            <th>MODELO COMPLETO</th>
+            <th>CÓDIGO DE IDENTIFICAÇÃO TONER</th>
+            <th>COR</th>
+            <th>LOCALIDADE</th>
+            <th>DEPARTAMENTO</th>
+            <th>QUANTIDADE</th>
+            <th>AÇÕES</th>
+          </tr>
+        </thead>
+        <tbody id="listaEstoque"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ASSISTENTE VIRTUAL A.T.L.A.S. (CANTO INFERIOR ESQUERDO) -->
+  <div class="atlas-widget">
+    <button type="button" id="btnAtlas" class="btn-atlas-robo" onclick="alternarAtlas()" aria-label="Abrir assistente virtual ATLAS" title="Falar com o ATLAS AI">
+      <span class="atlas-badge-tag">ATLAS AI</span>
+      <svg class="atlas-mascote" viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+        <line x1="32" y1="7" x2="32" y2="15" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
+        <circle class="atlas-antena-luz" cx="32" cy="6" r="4" fill="#38bdf8"/>
+        <rect x="6" y="26" width="6" height="14" rx="3" fill="#0284c7" stroke="#bae6fd" stroke-width="1.5"/>
+        <rect x="52"
