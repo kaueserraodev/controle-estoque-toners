@@ -1,8 +1,24 @@
+"use strict";
+
+// ==========================================
+// CONFIGURAÇÃO (chaves do Supabase mantidas)
+// ==========================================
 const SUPABASE_URL = "https://wkyxbpuronxldycuejeb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_I26XAGQOKH7ojKbcCW7AYA_n4yRYATA";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+const TABELA = "estoque_toners";
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
+
+// Se a biblioteca não carregar, o resto da página (tema etc.) continua funcionando
+const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+const MAPA_ARMARIOS = { "1": "TONERS E786 & 4303", "2": "TONERS 432", "3": "TONER X579", "4": "TONERS E645" };
+const MODELO_PADRAO = "HP Color LaserJet Pro";
+const COR_POR_CODIGO = { W2150XC: "Preto", W2151XC: "Ciano", W2152XC: "Amarelo", W2153XC: "Magenta" };
+const CORES = ["Preto", "Ciano", "Magenta", "Amarelo"];
+const LIMITE_CRITICO = 2;
+
+const $ = id => document.getElementById(id);
+const somar = lista => lista.reduce((s, t) => s + Number(t.quantidade || 0), 0);
 
 let estoque = [];
 let idEditando = null;
@@ -11,1008 +27,674 @@ let idDestacado = null;
 let chartArmarios = null;
 let chartCores = null;
 let timerToast = null;
+let modoRecuperacao = false;
 
-function mostrarToast(mensagem, tipo = "sucesso") {
-  let toast = document.getElementById("toastSistema");
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "toastSistema";
-    toast.className = "toast-notificacao";
-    document.body.appendChild(toast);
+function escapar(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function mostrarToast(msg, tipo = "sucesso") {
+  let t = $("toastSistema");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toastSistema";
+    t.className = "toast-notificacao";
+    document.body.appendChild(t);
   }
-
-  toast.textContent = mensagem;
-  toast.classList.toggle("erro", tipo === "erro");
-
+  t.textContent = msg;
+  t.classList.toggle("erro", tipo === "erro");
   clearTimeout(timerToast);
-  requestAnimationFrame(() => {
-    toast.classList.add("visivel");
-  });
-
-  timerToast = setTimeout(() => {
-    toast.classList.remove("visivel");
-  }, 3000);
+  requestAnimationFrame(() => t.classList.add("visivel"));
+  timerToast = setTimeout(() => t.classList.remove("visivel"), 3000);
 }
 
-function animarContador(idElemento, valorFinal) {
-  const el = document.getElementById(idElemento);
-  if (!el) return;
+function mostrarMsg(el, texto) {
+  el.textContent = texto;
+  el.hidden = false;
+}
 
-  const alvo = Number(valorFinal) || 0;
-  const atual = Number(el.dataset.valorAtual ?? 0);
-
-  if (atual === alvo) {
-    el.textContent = alvo;
-    return;
-  }
-
-  const duracao = 550;
+function animarContador(id, alvo) {
+  const el = $(id);
+  const de = Number(el.dataset.v ?? 0);
+  el.dataset.v = alvo;
+  if (de === alvo) { el.textContent = alvo; return; }
   const inicio = performance.now();
-
-  function atualizarFrame(agora) {
-    const progresso = Math.min((agora - inicio) / duracao, 1);
-    const suavizado = 1 - Math.pow(1 - progresso, 3);
-    const valorIntermediario = Math.round(atual + (alvo - atual) * suavizado);
-    el.textContent = valorIntermediario;
-
-    if (progresso < 1) {
-      requestAnimationFrame(atualizarFrame);
-    } else {
-      el.textContent = alvo;
-      el.dataset.valorAtual = alvo;
-    }
-  }
-
-  requestAnimationFrame(atualizarFrame);
+  (function passo(agora) {
+    const p = Math.min((agora - inicio) / 500, 1);
+    el.textContent = Math.round(de + (alvo - de) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(passo);
+  })(inicio);
 }
 
-const btnTema = document.getElementById("btnTema");
-const iconeSol = document.getElementById("iconeSol");
-const iconeLua = document.getElementById("iconeLua");
-
+// ==========================================
+// TEMA (não depende do Supabase)
+// ==========================================
 function aplicarTema(tema) {
   const escuro = tema === "escuro";
   document.body.classList.toggle("tema-escuro", escuro);
-  iconeSol.style.display = escuro ? "none" : "block";
-  iconeLua.style.display = escuro ? "block" : "none";
-  btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
-
-  if (estoque.length > 0) {
-    atualizarDashboard();
-  }
+  $("iconeTema").setAttribute("href", escuro ? "#i-lua" : "#i-sol");
+  $("btnTema").title = escuro ? "Tema escuro (clique para claro)" : "Tema claro (clique para escuro)";
+  if (estoque.length) atualizarDashboard();
 }
 
-aplicarTema(localStorage.getItem(CHAVE_TEMA) || "claro");
+function temaInicial() {
+  try {
+    const salvo = localStorage.getItem(CHAVE_TEMA);
+    if (salvo === "claro" || salvo === "escuro") return salvo;
+  } catch (e) { /* storage indisponível */ }
+  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+}
 
-btnTema.addEventListener("click", () => {
-  const novoTema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
-  localStorage.setItem(CHAVE_TEMA, novoTema);
-  aplicarTema(novoTema);
+$("btnTema").addEventListener("click", () => {
+  const novo = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
+  try { localStorage.setItem(CHAVE_TEMA, novo); } catch (e) { /* ignora */ }
+  aplicarTema(novo);
 });
+aplicarTema(temaInicial());
 
 // ==========================================
-// CONTROLE DE AUTENTICAÇÃO (LOGIN / SENHA)
+// TELAS E AUTENTICAÇÃO
 // ==========================================
-const telaLogin = document.getElementById("telaLogin");
-const telaNovaSenha = document.getElementById("telaNovaSenha");
-const sistemaPrincipal = document.getElementById("sistemaPrincipal");
-const btnSair = document.getElementById("btnSair");
-const loginErro = document.getElementById("loginErro");
-const loginSucesso = document.getElementById("loginSucesso");
-const btnEntrar = document.getElementById("btnEntrar");
-const btnEsqueciSenha = document.getElementById("btnEsqueciSenha");
-const novaSenhaErro = document.getElementById("novaSenhaErro");
-
-let modoRecuperacaoEmail = false;
-
-function alternarVisibilidadeSenha(idInput, botao) {
-  const input = document.getElementById(idInput);
-  if (!input) return;
-
-  const olhoAberto = botao.querySelector(".icone-olho-aberto");
-  const olhoFechado = botao.querySelector(".icone-olho-fechado");
-  const mostrar = input.type === "password";
-
-  input.type = mostrar ? "text" : "password";
-  if (olhoAberto) olhoAberto.style.display = mostrar ? "none" : "block";
-  if (olhoFechado) olhoFechado.style.display = mostrar ? "block" : "none";
-  botao.title = mostrar ? "Ocultar senha" : "Mostrar senha";
-}
-
-function mostrarTelaLogin() {
-  telaLogin.style.display = "flex";
-  telaNovaSenha.style.display = "none";
-  sistemaPrincipal.style.display = "none";
-  btnSair.style.display = "none";
-
-  const janelaAtlas = document.getElementById("janelaAtlas");
-  if (janelaAtlas) janelaAtlas.style.display = "none";
-}
-
-function abrirTelaNovaSenha(vindoDoEmail = false) {
-  modoRecuperacaoEmail = vindoDoEmail;
-  novaSenhaErro.style.display = "none";
-  document.getElementById("formNovaSenha").reset();
-
-  telaLogin.style.display = "none";
-  sistemaPrincipal.style.display = "none";
-  telaNovaSenha.style.display = "flex";
-  btnSair.style.display = vindoDoEmail ? "none" : "inline-block";
-}
-
-async function cancelarNovaSenha() {
-  document.getElementById("formNovaSenha").reset();
-  novaSenhaErro.style.display = "none";
-
-  const { data: { session } } = await db.auth.getSession();
-  if (session && !modoRecuperacaoEmail) {
-    await mostrarSistema();
-  } else {
-    modoRecuperacaoEmail = false;
-    mostrarTelaLogin();
-  }
+function mostrarTela(tela) {
+  $("telaLogin").hidden = tela !== "login";
+  $("telaNovaSenha").hidden = tela !== "novaSenha";
+  $("sistemaPrincipal").hidden = tela !== "sistema";
+  $("btnSair").hidden = tela === "login" || (tela === "novaSenha" && modoRecuperacao);
+  if (tela !== "sistema") $("janelaAtlas").hidden = true;
 }
 
 async function mostrarSistema() {
-  telaLogin.style.display = "none";
-  telaNovaSenha.style.display = "none";
-  sistemaPrincipal.style.display = "block";
-  btnSair.style.display = "inline-block";
+  mostrarTela("sistema");
   await carregarEstoque();
 }
 
-document.getElementById("formLogin").addEventListener("submit", async e => {
-  e.preventDefault();
-  loginErro.style.display = "none";
-  loginSucesso.style.display = "none";
-  btnEntrar.disabled = true;
-  btnEntrar.textContent = "Entrando...";
+function abrirNovaSenha(viaEmail) {
+  modoRecuperacao = viaEmail;
+  $("novaSenhaErro").hidden = true;
+  $("formNovaSenha").reset();
+  mostrarTela("novaSenha");
+}
 
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginSenha").value;
-
-  const { error } = await db.auth.signInWithPassword({ email, password });
-
-  btnEntrar.disabled = false;
-  btnEntrar.textContent = "Entrar";
-
-  if (error) {
-    console.error("Erro no login:", error);
-    loginErro.textContent = "E-mail ou senha inválidos. Verifique os dados e tente novamente.";
-    loginErro.style.display = "block";
-    return;
-  }
-
-  document.getElementById("formLogin").reset();
-  await mostrarSistema();
+document.addEventListener("click", e => {
+  const olho = e.target.closest("[data-olho]");
+  if (!olho) return;
+  const input = $(olho.dataset.olho);
+  const mostrar = input.type === "password";
+  input.type = mostrar ? "text" : "password";
+  olho.querySelector("use").setAttribute("href", mostrar ? "#i-olho-off" : "#i-olho");
 });
 
-async function solicitarAlteracaoSenha() {
-  loginErro.style.display = "none";
-  loginSucesso.style.display = "none";
+$("formLogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginErro").hidden = true;
+  $("loginSucesso").hidden = true;
 
-  const email = document.getElementById("loginEmail").value.trim();
-  if (!email) {
-    loginErro.textContent = "Digite seu e-mail no campo acima primeiro para receber o link de redefinição.";
-    loginErro.style.display = "block";
-    document.getElementById("loginEmail").focus();
+  if (!db) {
+    mostrarMsg($("loginErro"), "Não foi possível carregar o Supabase. Verifique sua internet e recarregue a página.");
     return;
   }
 
-  btnEsqueciSenha.disabled = true;
-  btnEsqueciSenha.textContent = "Enviando e-mail...";
+  const btn = $("btnEntrar");
+  btn.disabled = true;
+  btn.textContent = "Entrando...";
 
-  const urlRetorno = window.location.origin + window.location.pathname;
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: urlRetorno
-  });
+  try {
+    const { error } = await db.auth.signInWithPassword({
+      email: $("loginEmail").value.trim(),
+      password: $("loginSenha").value
+    });
+    if (error) throw error;
+    $("formLogin").reset();
+    await mostrarSistema();
+  } catch (err) {
+    console.error("Erro no login:", err);
+    mostrarMsg($("loginErro"), "E-mail ou senha inválidos. Verifique os dados e tente novamente.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Entrar";
+  }
+});
 
-  btnEsqueciSenha.disabled = false;
-  btnEsqueciSenha.textContent = "Esqueci minha senha";
+$("btnEsqueciSenha").addEventListener("click", async () => {
+  $("loginErro").hidden = true;
+  $("loginSucesso").hidden = true;
+  const email = $("loginEmail").value.trim();
+
+  if (!db) return mostrarMsg($("loginErro"), "Supabase não carregou. Recarregue a página.");
+  if (!email) {
+    mostrarMsg($("loginErro"), "Digite seu e-mail no campo acima para receber o link de redefinição.");
+    $("loginEmail").focus();
+    return;
+  }
+
+  const btn = $("btnEsqueciSenha");
+  btn.disabled = true;
+  btn.textContent = "Enviando e-mail...";
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  btn.disabled = false;
+  btn.textContent = "Esqueci minha senha";
 
   if (error) {
     console.error("Erro ao enviar redefinição:", error);
-    loginErro.textContent = "Não foi possível enviar o e-mail de redefinição. Verifique o endereço digitado.";
-    loginErro.style.display = "block";
+    mostrarMsg($("loginErro"), "Não foi possível enviar o e-mail. Verifique o endereço digitado.");
     return;
   }
+  mostrarMsg($("loginSucesso"), "Enviamos um link para o seu e-mail. Abra-o para cadastrar a nova senha.");
+});
 
-  loginSucesso.textContent = "Enviamos um link para o seu e-mail. Abra-o para cadastrar a nova senha.";
-  loginSucesso.style.display = "block";
-}
-
-document.getElementById("formNovaSenha").addEventListener("submit", async e => {
+$("formNovaSenha").addEventListener("submit", async e => {
   e.preventDefault();
-  novaSenhaErro.style.display = "none";
+  const erro = $("novaSenhaErro");
+  erro.hidden = true;
+  const nova = $("novaSenha").value;
 
-  const novaSenha = document.getElementById("novaSenha").value;
-  const confirmarNovaSenha = document.getElementById("confirmarNovaSenha").value;
+  if (nova.length < 6) return mostrarMsg(erro, "A nova senha deve ter pelo menos 6 caracteres.");
+  if (nova !== $("confirmarNovaSenha").value) return mostrarMsg(erro, "As duas senhas não coincidem.");
 
-  if (novaSenha.length < 6) {
-    novaSenhaErro.textContent = "A nova senha deve ter pelo menos 6 caracteres.";
-    novaSenhaErro.style.display = "block";
-    return;
-  }
-
-  if (novaSenha !== confirmarNovaSenha) {
-    novaSenhaErro.textContent = "As duas senhas digitadas não coincidem.";
-    novaSenhaErro.style.display = "block";
-    return;
-  }
-
-  const btnSalvar = document.getElementById("btnSalvarNovaSenha");
-  btnSalvar.disabled = true;
-  btnSalvar.textContent = "Salvando...";
-
-  const { error } = await db.auth.updateUser({ password: novaSenha });
-
-  btnSalvar.disabled = false;
-  btnSalvar.textContent = "Salvar nova senha";
+  const btn = $("btnSalvarNovaSenha");
+  btn.disabled = true;
+  btn.textContent = "Salvando...";
+  const { error } = await db.auth.updateUser({ password: nova });
+  btn.disabled = false;
+  btn.textContent = "Salvar nova senha";
 
   if (error) {
     console.error("Erro ao atualizar senha:", error);
-    novaSenhaErro.textContent = "Não foi possível atualizar a senha. Tente solicitar um novo link.";
-    novaSenhaErro.style.display = "block";
-    return;
+    return mostrarMsg(erro, "Não foi possível atualizar a senha. Tente solicitar um novo link.");
   }
-
   mostrarToast("Senha alterada com sucesso!");
-  document.getElementById("formNovaSenha").reset();
-  modoRecuperacaoEmail = false;
+  modoRecuperacao = false;
   await mostrarSistema();
 });
 
-async function fazerLogout() {
+$("btnCancelarNovaSenha").addEventListener("click", async () => {
+  const { data: { session } } = await db.auth.getSession();
+  if (session && !modoRecuperacao) await mostrarSistema();
+  else { modoRecuperacao = false; mostrarTela("login"); }
+});
+
+$("btnSair").addEventListener("click", async () => {
   await db.auth.signOut();
   estoque = [];
-  idEditando = null;
-  idEditandoQtd = null;
-  mostrarTelaLogin();
-}
-
-db.auth.onAuthStateChange((event) => {
-  if (event === "PASSWORD_RECOVERY") {
-    abrirTelaNovaSenha(true);
-  }
+  idEditando = idEditandoQtd = null;
+  limparFormulario();
+  mostrarTela("login");
 });
 
 async function verificarSessao() {
-  const { data: { session } } = await db.auth.getSession();
-  if (window.location.hash.includes("type=recovery")) {
-    abrirTelaNovaSenha(true);
-    return;
-  }
+  if (!db) { mostrarTela("login"); return; }
 
-  if (session) {
-    await mostrarSistema();
-  } else {
-    mostrarTelaLogin();
-  }
-}
-
-// ==========================================
-// DADOS, DASHBOARD E FUNÇÕES DO ESTOQUE
-// ==========================================
-const MAPA_ARMARIOS = {
-  "1": "TONERS E786 & 4303",
-  "2": "TONERS 432",
-  "3": "TONER X579",
-  "4": "TONERS E645"
-};
-
-const MODELO_PADRAO_IMPRESSORA = "HP Color LaserJet Pro";
-
-const MAPA_CODIGOS = {
-  "W2150XC": { cor: "Preto", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
-  "W2151XC": { cor: "Ciano", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
-  "W22151XC": { cor: "Ciano", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
-  "W2152XC": { cor: "Amarelo", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
-  "W2153XC": { cor: "Magenta", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA }
-};
-
-function alternarDashboard() {
-  const conteudo = document.getElementById("conteudoDashboard");
-  const btn = document.getElementById("btnToggleDashboard");
-  const oculto = conteudo.style.display === "none";
-
-  conteudo.style.display = oculto ? "grid" : "none";
-  btn.textContent = oculto ? "Ocultar gráficos" : "Mostrar gráficos";
-  if (oculto) {
-    atualizarDashboard();
-  }
-}
-
-function atualizarDashboard() {
-  const escuro = document.body.classList.contains("tema-escuro");
-  const corTexto = escuro ? "#cbd5e1" : "#334155";
-  const corGrade = escuro ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
-
-  const totaisArmarios = ["1", "2", "3", "4"].map(num =>
-    estoque
-      .filter(t => t.numArmario === num)
-      .reduce((s, t) => s + Number(t.quantidade || 0), 0)
-  );
-
-  const CORES_PERMITIDAS = ["Preto", "Ciano", "Magenta", "Amarelo"];
-  const mapaCores = {
-    "Preto": 0,
-    "Ciano": 0,
-    "Magenta": 0,
-    "Amarelo": 0
-  };
-
-  estoque.forEach(t => {
-    const corMatch = CORES_PERMITIDAS.find(
-      c => c.toLowerCase() === (t.cor || "").trim().toLowerCase()
-    );
-    if (corMatch) {
-      mapaCores[corMatch] += Number(t.quantidade || 0);
-    }
+  db.auth.onAuthStateChange(evento => {
+    if (evento === "PASSWORD_RECOVERY") abrirNovaSenha(true);
   });
 
-  const labelsCores = CORES_PERMITIDAS;
-  const valoresCores = labelsCores.map(c => mapaCores[c]);
-  const paletaCores = {
-    "Preto": "#1e293b",
-    "Ciano": "#06b6d4",
-    "Magenta": "#db2777",
-    "Amarelo": "#eab308"
-  };
+  if (location.hash.includes("type=recovery")) { abrirNovaSenha(true); return; }
 
-  const totalUnidades = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
-  const totalRegistros = estoque.length;
-  const media = totalRegistros > 0 ? (totalUnidades / totalRegistros).toFixed(1) : "0";
-
-  const itensCriticos = estoque
-    .filter(t => Number(t.quantidade || 0) <= 2)
-    .sort((a, b) => Number(a.quantidade) - Number(b.quantidade));
-
-  const maxArmarioValor = Math.max(...totaisArmarios);
-  const idxMaior = totaisArmarios.indexOf(maxArmarioValor);
-  const maiorArmarioLabel = maxArmarioValor > 0 ? `Armário ${idxMaior + 1} (${maxArmarioValor})` : "-";
-
-  document.getElementById("kpiMediaCodigo").textContent = media;
-  document.getElementById("kpiCriticos").textContent = itensCriticos.length;
-  document.getElementById("kpiMaiorArmario").textContent = maiorArmarioLabel;
-
-  const listaAlertas = document.getElementById("listaAlertasEstoque");
-  if (itensCriticos.length === 0) {
-    listaAlertas.innerHTML = `<span class="badge-ok">Nenhum toner em nível crítico no momento.</span>`;
-  } else {
-    listaAlertas.innerHTML = itensCriticos.map(t => `
-      <li>
-        <span><strong>${escapar(t.modelo || "Sem código")}</strong> (${escapar(t.cor || "-")}) — Arm. ${escapar(t.numArmario)}</span>
-        <span class="badge-alerta">${Number(t.quantidade)} un.</span>
-      </li>
-    `).join("");
-  }
-
-  if (!window.Chart) return;
-
-  const ctxArmarios = document.getElementById("graficoArmarios");
-  if (ctxArmarios) {
-    if (chartArmarios) chartArmarios.destroy();
-    chartArmarios = new Chart(ctxArmarios, {
-      type: "bar",
-      data: {
-        labels: ["Armário 1", "Armário 2", "Armário 3", "Armário 4"],
-        datasets: [{
-          label: "Unidades",
-          data: totaisArmarios,
-          backgroundColor: ["#176b9b", "#0284c7", "#0ea5e9", "#38bdf8"],
-          borderRadius: 5,
-          maxBarThickness: 42
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 600 },
-        plugins: {
-          legend: { display: false }
-        },
-        scales: {
-          x: {
-            ticks: { color: corTexto, font: { size: 11, weight: "600" } },
-            grid: { display: false }
-          },
-          y: {
-            beginAtZero: true,
-            ticks: { color: corTexto, precision: 0 },
-            grid: { color: corGrade }
-          }
-        }
-      }
-    });
-  }
-
-  const ctxCores = document.getElementById("graficoCores");
-  if (ctxCores) {
-    if (chartCores) chartCores.destroy();
-    chartCores = new Chart(ctxCores, {
-      type: "doughnut",
-      data: {
-        labels: labelsCores,
-        datasets: [{
-          data: valoresCores,
-          backgroundColor: labelsCores.map(c => paletaCores[c]),
-          borderColor: escuro ? "#1e293b" : "#ffffff",
-          borderWidth: 2
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 650 },
-        cutout: "62%",
-        plugins: {
-          legend: {
-            position: "right",
-            labels: {
-              color: corTexto,
-              boxWidth: 12,
-              font: { size: 11.5, weight: "600" }
-            }
-          }
-        }
-      }
-    });
-  }
+  const { data: { session } } = await db.auth.getSession();
+  if (session) await mostrarSistema();
+  else mostrarTela("login");
 }
 
+// ==========================================
+// DADOS
+// ==========================================
 async function carregarEstoque() {
-  const { data, error } = await db
-    .from("estoque_toners")
-    .select("*")
-    .order("id", { ascending: true });
-
+  const { data, error } = await db.from(TABELA).select("*").order("id", { ascending: true });
   if (error) {
     console.error("Erro ao carregar estoque:", error);
     mostrarToast("Erro ao conectar com o banco de dados.", "erro");
     return;
   }
-
-  estoque = (data || []).map(item => ({
-    id: item.id,
-    numArmario: item.num_armario || "1",
-    armario: item.armario || MAPA_ARMARIOS[item.num_armario] || "",
-    serie: item.serie || "",
-    modeloCompleto: item.modelo_completo || "",
-    modelo: item.modelo || "",
-    cor: item.cor || "",
-    localidade: item.localidade || "NASP",
-    departamento: item.departamento || "CENTRAL DE CÓPIAS",
-    quantidade: Number(item.quantidade ?? 0)
+  estoque = (data || []).map(i => ({
+    id: i.id,
+    numArmario: String(i.num_armario || "1"),
+    armario: i.armario || MAPA_ARMARIOS[i.num_armario] || "",
+    serie: i.serie || "",
+    modeloCompleto: i.modelo_completo || "",
+    modelo: i.modelo || "",
+    cor: i.cor || "",
+    localidade: i.localidade || "NASP",
+    departamento: i.departamento || "CENTRAL DE CÓPIAS",
+    quantidade: Number(i.quantidade ?? 0)
   }));
-
   renderizar();
 }
 
-document.getElementById("numArmario").addEventListener("change", function() {
-  document.getElementById("armario").value = MAPA_ARMARIOS[this.value] || "";
+// ==========================================
+// DASHBOARD
+// ==========================================
+$("btnToggleDashboard").addEventListener("click", () => {
+  const box = $("conteudoDashboard");
+  const oculto = box.hidden;
+  box.hidden = !oculto;
+  $("btnToggleDashboard").textContent = oculto ? "Ocultar gráficos" : "Mostrar gráficos";
+  if (oculto) atualizarDashboard();
 });
 
-document.getElementById("modelo").addEventListener("change", function() {
-  const info = MAPA_CODIGOS[this.value];
-  if (info) {
-    document.getElementById("cor").value = info.cor;
-    document.getElementById("numArmario").value = info.numArmario;
-    document.getElementById("armario").value = MAPA_ARMARIOS[info.numArmario];
+function atualizarDashboard() {
+  const escuro = document.body.classList.contains("tema-escuro");
+  const corTexto = escuro ? "#cbd5e1" : "#334155";
+  const corGrade = escuro ? "rgba(148,163,184,.15)" : "rgba(148,163,184,.25)";
 
-    const campoModeloCompleto = document.getElementById("modeloCompleto");
-    if (!campoModeloCompleto.value.trim()) {
-      campoModeloCompleto.value = info.modeloCompleto;
+  const totaisArm = ["1", "2", "3", "4"].map(n => somar(estoque.filter(t => t.numArmario === n)));
+  const totaisCor = CORES.map(c => somar(estoque.filter(t => (t.cor || "").trim().toLowerCase() === c.toLowerCase())));
+  const criticos = estoque.filter(t => t.quantidade <= LIMITE_CRITICO).sort((a, b) => a.quantidade - b.quantidade);
+  const maior = Math.max(...totaisArm);
+
+  $("kpiMediaCodigo").textContent = estoque.length ? (somar(estoque) / estoque.length).toFixed(1) : "0";
+  $("kpiCriticos").textContent = criticos.length;
+  $("kpiMaiorArmario").textContent = maior > 0 ? `Armário ${totaisArm.indexOf(maior) + 1} (${maior})` : "-";
+
+  $("listaAlertasEstoque").innerHTML = criticos.length
+    ? criticos.map(t => `
+        <li>
+          <span><strong>${escapar(t.modelo || "Sem código")}</strong> (${escapar(t.cor || "-")}) — Arm. ${escapar(t.numArmario)}</span>
+          <span class="badge-alerta">${t.quantidade} un.</span>
+        </li>`).join("")
+    : `<li><span class="badge-ok">Nenhum toner em nível crítico.</span></li>`;
+
+  if (!window.Chart || $("conteudoDashboard").hidden) return;
+
+  if (chartArmarios) chartArmarios.destroy();
+  chartArmarios = new Chart($("graficoArmarios"), {
+    type: "bar",
+    data: {
+      labels: ["Armário 1", "Armário 2", "Armário 3", "Armário 4"],
+      datasets: [{ label: "Unidades", data: totaisArm, backgroundColor: ["#176b9b", "#0284c7", "#0ea5e9", "#38bdf8"], borderRadius: 5, maxBarThickness: 42 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: corTexto }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { color: corTexto, precision: 0 }, grid: { color: corGrade } }
+      }
     }
-  } else {
-    document.getElementById("cor").value = "";
-  }
-});
+  });
 
-function escapar(valor) {
-  return String(valor ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
+  if (chartCores) chartCores.destroy();
+  chartCores = new Chart($("graficoCores"), {
+    type: "doughnut",
+    data: {
+      labels: CORES,
+      datasets: [{ data: totaisCor, backgroundColor: ["#1e293b", "#06b6d4", "#db2777", "#eab308"], borderColor: escuro ? "#1e293b" : "#fff", borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, cutout: "62%",
+      plugins: { legend: { position: "right", labels: { color: corTexto, boxWidth: 12 } } }
+    }
+  });
 }
 
-function classePontoCor(cor) {
+// ==========================================
+// TABELA
+// ==========================================
+function classePonto(cor) {
   const c = (cor || "").toLowerCase();
-  if (c === "preto") return "ponto-preto";
-  if (c === "ciano") return "ponto-ciano";
-  if (c === "magenta") return "ponto-magenta";
-  if (c === "amarelo") return "ponto-amarelo";
-  return "ponto-padrao";
+  return ["preto", "ciano", "magenta", "amarelo"].includes(c) ? `ponto-${c}` : "ponto-padrao";
 }
 
-function abrirEditorQtd(id) {
-  idEditandoQtd = id;
-  renderizar();
-  const input = document.getElementById(`input-qtd-${id}`);
-  if (input) {
-    input.focus();
-    input.select();
-  }
-}
-
-function fecharEditorQtd() {
-  idEditandoQtd = null;
-  renderizar();
-}
-
-function alterarValorQtd(id, delta) {
-  const input = document.getElementById(`input-qtd-${id}`);
-  if (!input) return;
-  const atual = Number(input.value || 0);
-  const novo = Math.max(0, atual + delta);
-  input.value = novo;
-}
-
-async function salvarQtdInline(id) {
-  const input = document.getElementById(`input-qtd-${id}`);
-  if (!input) return;
-
-  const novaQtd = Number(input.value);
-  if (!Number.isInteger(novaQtd) || novaQtd < 0) {
-    mostrarToast("Informe uma quantidade válida (0 ou maior).", "erro");
-    return;
-  }
-
-  const { error } = await db
-    .from("estoque_toners")
-    .update({ quantidade: novaQtd })
-    .eq("id", id);
-
-  if (error) {
-    console.error("Erro ao atualizar quantidade:", error);
-    mostrarToast("Não foi possível atualizar a quantidade.", "erro");
-    return;
-  }
-
-  idEditandoQtd = null;
-  idDestacado = id;
-  mostrarToast(`Quantidade atualizada para ${novaQtd} un.`);
-  await carregarEstoque();
-  setTimeout(() => { idDestacado = null; }, 1500);
-}
-
-function renderizarCelulaQuantidade(t) {
+function celulaQuantidade(t) {
   if (idEditandoQtd === t.id) {
     return `
       <div class="qtd-editor-inline">
-        <button type="button" class="btn-qtd-step" onclick="alterarValorQtd(${t.id}, -1)" title="Diminuir">−</button>
-        <input type="number" id="input-qtd-${t.id}" min="0" value="${Number(t.quantidade)}"
-               onkeydown="if(event.key==='Enter'){event.preventDefault();salvarQtdInline(${t.id});}else if(event.key==='Escape'){fecharEditorQtd();}">
-        <button type="button" class="btn-qtd-step" onclick="alterarValorQtd(${t.id}, 1)" title="Aumentar">+</button>
-        <button type="button" class="btn-qtd-ok" onclick="salvarQtdInline(${t.id})" title="Salvar quantidade">✓</button>
-        <button type="button" class="btn-qtd-cancel" onclick="fecharEditorQtd()" title="Cancelar">✕</button>
-      </div>
-    `;
+        <button type="button" class="btn-mini" data-acao="menos" data-id="${t.id}" title="Diminuir">−</button>
+        <input type="number" id="input-qtd-${t.id}" data-qtd-input="${t.id}" min="0" value="${t.quantidade}">
+        <button type="button" class="btn-mini" data-acao="mais" data-id="${t.id}" title="Aumentar">+</button>
+        <button type="button" class="btn-mini ok" data-acao="salvar-qtd" data-id="${t.id}" title="Salvar">✓</button>
+        <button type="button" class="btn-mini" data-acao="cancelar-qtd" data-id="${t.id}" title="Cancelar">✕</button>
+      </div>`;
   }
-
   return `
     <div class="qtd-celula">
-      <strong>${Number(t.quantidade)}</strong>
-      <button type="button" class="btn-lapis-qtd" onclick="abrirEditorQtd(${t.id})" title="Alterar quantidade" aria-label="Alterar quantidade">
-        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
-        </svg>
+      <strong>${t.quantidade}</strong>
+      <button type="button" class="btn-mini" data-acao="editar-qtd" data-id="${t.id}" title="Alterar quantidade" aria-label="Alterar quantidade">
+        <svg class="ico" width="13" height="13"><use href="#i-lapis"/></svg>
       </button>
-    </div>
-  `;
+    </div>`;
 }
 
-function renderizar() {
-  const busca = document.getElementById("pesquisa").value.toLowerCase();
-  const numArmario = document.getElementById("filtroNumArmario").value;
-  const cor = document.getElementById("filtroCor").value;
-
-  const filtrados = estoque.filter(t => {
-    const linhaAtual = MAPA_ARMARIOS[t.numArmario] || t.armario || "";
-    const texto = [
-      linhaAtual, t.numArmario, t.serie, t.modeloCompleto, t.modelo, t.cor
-    ].join(" ").toLowerCase();
-
-    return texto.includes(busca) &&
-      (!numArmario || t.numArmario === numArmario) &&
-      (!cor || t.cor === cor);
+function filtrar() {
+  const busca = $("pesquisa").value.toLowerCase().trim();
+  const arm = $("filtroNumArmario").value;
+  const cor = $("filtroCor").value;
+  return estoque.filter(t => {
+    const texto = [MAPA_ARMARIOS[t.numArmario], t.numArmario, t.serie, t.modeloCompleto, t.modelo, t.cor].join(" ").toLowerCase();
+    return texto.includes(busca) && (!arm || t.numArmario === arm) && (!cor || t.cor === cor);
   });
+}
 
-  document.getElementById("listaEstoque").innerHTML =
-    filtrados.map((t, i) => `
-      <tr style="animation-delay: ${Math.min(i * 0.035, 0.45)}s" class="${idDestacado === t.id ? "linha-destaque" : ""}">
+function renderizarTabela() {
+  const lista = filtrar();
+  $("listaEstoque").innerHTML = lista.length
+    ? lista.map((t, i) => `
+      <tr class="${idDestacado === t.id ? "linha-destaque" : ""}" style="animation-delay:${Math.min(i * 0.03, 0.4)}s">
         <td>${i + 1}</td>
         <td>${escapar(t.numArmario)}</td>
         <td>${escapar(MAPA_ARMARIOS[t.numArmario] || t.armario || "-")}</td>
         <td>${escapar(t.serie || "-")}</td>
         <td>${escapar(t.modeloCompleto || "-")}</td>
         <td><strong>${escapar(t.modelo || "-")}</strong></td>
-        <td>
-          <span class="indicador-cor">
-            <span class="ponto-cor ${classePontoCor(t.cor)}"></span>
-            ${escapar(t.cor || "-")}
-          </span>
-        </td>
+        <td><span class="indicador-cor"><span class="ponto-cor ${classePonto(t.cor)}"></span>${escapar(t.cor || "-")}</span></td>
         <td>${escapar(t.localidade)}</td>
         <td>${escapar(t.departamento)}</td>
-        <td>${renderizarCelulaQuantidade(t)}</td>
-        <td>
-          <div class="acoes">
-            <button type="button" class="editar" onclick="editar(${t.id})">Editar</button>
-            <button type="button" class="excluir" onclick="excluir(${t.id})">Excluir</button>
-          </div>
-        </td>
-      </tr>
-    `).join("");
+        <td>${celulaQuantidade(t)}</td>
+        <td><div class="acoes">
+          <button type="button" data-acao="editar" data-id="${t.id}">Editar</button>
+          <button type="button" class="excluir" data-acao="excluir" data-id="${t.id}">Excluir</button>
+        </div></td>
+      </tr>`).join("")
+    : `<tr><td colspan="11" class="vazio">Nenhum toner encontrado.</td></tr>`;
+}
 
-  const modelos = new Set(
-    estoque.map(t => t.modelo).filter(Boolean)
-  );
-
-  const contarPorNumArmario = (num) =>
-    estoque.filter(t => t.numArmario === num)
-      .reduce((s, t) => s + Number(t.quantidade || 0), 0);
-
-  animarContador("totalModelos", modelos.size);
-  animarContador("totalUnidades", estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0));
-  animarContador("armario1", contarPorNumArmario("1"));
-  animarContador("armario2", contarPorNumArmario("2"));
-  animarContador("armario3", contarPorNumArmario("3"));
-  animarContador("armario4", contarPorNumArmario("4"));
-
+function renderizar() {
+  renderizarTabela();
+  animarContador("totalModelos", new Set(estoque.map(t => t.modelo).filter(Boolean)).size);
+  animarContador("totalUnidades", somar(estoque));
+  ["1", "2", "3", "4"].forEach(n => animarContador(`armario${n}`, somar(estoque.filter(t => t.numArmario === n))));
   atualizarDashboard();
 }
 
-document.getElementById("formulario").addEventListener("submit", async e => {
-  e.preventDefault();
+// Ações da tabela (delegação de eventos)
+$("listaEstoque").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-acao]");
+  if (!btn) return;
+  const id = Number(btn.dataset.id);
 
-  const num = document.getElementById("numArmario").value;
-  const quantidade = Number(document.getElementById("quantidade").value);
-
-  if (!Number.isInteger(quantidade) || quantidade < 0) {
-    mostrarToast("Informe uma quantidade válida.", "erro");
-    return;
+  switch (btn.dataset.acao) {
+    case "editar": return editar(id);
+    case "excluir": return excluir(id);
+    case "editar-qtd":
+      idEditandoQtd = id;
+      renderizarTabela();
+      { const inp = $(`input-qtd-${id}`); if (inp) { inp.focus(); inp.select(); } }
+      return;
+    case "cancelar-qtd":
+      idEditandoQtd = null;
+      return renderizarTabela();
+    case "menos":
+    case "mais": {
+      const inp = $(`input-qtd-${id}`);
+      inp.value = Math.max(0, Number(inp.value || 0) + (btn.dataset.acao === "mais" ? 1 : -1));
+      return;
+    }
+    case "salvar-qtd": return salvarQtd(id);
   }
+});
 
-  const registroBanco = {
+$("listaEstoque").addEventListener("keydown", e => {
+  const inp = e.target.closest("[data-qtd-input]");
+  if (!inp) return;
+  if (e.key === "Enter") { e.preventDefault(); salvarQtd(Number(inp.dataset.qtdInput)); }
+  else if (e.key === "Escape") { idEditandoQtd = null; renderizarTabela(); }
+});
+
+async function salvarQtd(id) {
+  const nova = Number($(`input-qtd-${id}`).value);
+  if (!Number.isInteger(nova) || nova < 0) return mostrarToast("Informe uma quantidade válida (0 ou maior).", "erro");
+
+  const { error } = await db.from(TABELA).update({ quantidade: nova }).eq("id", id);
+  if (error) {
+    console.error("Erro ao atualizar quantidade:", error);
+    return mostrarToast("Não foi possível atualizar a quantidade.", "erro");
+  }
+  idEditandoQtd = null;
+  idDestacado = id;
+  mostrarToast(`Quantidade atualizada para ${nova} un.`);
+  await carregarEstoque();
+  setTimeout(() => { idDestacado = null; }, 1500);
+}
+
+async function excluir(id) {
+  if (!confirm("Deseja realmente excluir este toner?")) return;
+  const { error } = await db.from(TABELA).delete().eq("id", id);
+  if (error) {
+    console.error("Erro ao excluir:", error);
+    return mostrarToast("Não foi possível excluir do banco de dados.", "erro");
+  }
+  if (idEditando === id) limparFormulario();
+  mostrarToast("Toner removido do estoque.");
+  await carregarEstoque();
+}
+
+["pesquisa"].forEach(id => $(id).addEventListener("input", renderizarTabela));
+["filtroNumArmario", "filtroCor"].forEach(id => $(id).addEventListener("change", renderizarTabela));
+
+// ==========================================
+// FORMULÁRIO
+// ==========================================
+$("numArmario").addEventListener("change", function () {
+  $("armario").value = MAPA_ARMARIOS[this.value] || "";
+});
+
+$("modelo").addEventListener("change", function () {
+  $("cor").value = COR_POR_CODIGO[this.value] || "";
+});
+
+function limparFormulario() {
+  $("formulario").reset();
+  $("numArmario").value = "1";
+  $("armario").value = MAPA_ARMARIOS["1"];
+  $("modelo").value = "";
+  $("cor").value = "";
+  $("modeloCompleto").value = MODELO_PADRAO;
+  $("localidade").value = "NASP";
+  $("departamento").value = "CENTRAL DE CÓPIAS";
+  $("quantidade").value = 1;
+  idEditando = null;
+  $("tituloFormulario").textContent = "Cadastrar toner";
+}
+$("btnLimpar").addEventListener("click", limparFormulario);
+
+function editar(id) {
+  const t = estoque.find(i => i.id === id);
+  if (!t) return;
+  idEditando = id;
+  idEditandoQtd = null;
+
+  const sel = $("modelo");
+  if (t.modelo && ![...sel.options].some(o => o.value === t.modelo)) sel.add(new Option(t.modelo, t.modelo));
+
+  $("numArmario").value = t.numArmario;
+  $("armario").value = MAPA_ARMARIOS[t.numArmario] || "";
+  sel.value = t.modelo || "";
+  $("cor").value = COR_POR_CODIGO[t.modelo] || t.cor || "";
+  $("serie").value = t.serie;
+  $("modeloCompleto").value = t.modeloCompleto;
+  $("localidade").value = t.localidade;
+  $("departamento").value = t.departamento;
+  $("quantidade").value = t.quantidade;
+  $("tituloFormulario").textContent = "Editar toner";
+  renderizarTabela();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("formulario").addEventListener("submit", async e => {
+  e.preventDefault();
+  const num = $("numArmario").value;
+  const quantidade = Number($("quantidade").value);
+  if (!Number.isInteger(quantidade) || quantidade < 0) return mostrarToast("Informe uma quantidade válida.", "erro");
+
+  const registro = {
     num_armario: num,
     armario: MAPA_ARMARIOS[num],
-    serie: document.getElementById("serie").value.trim(),
-    modelo_completo: document.getElementById("modeloCompleto").value.trim(),
-    modelo: document.getElementById("modelo").value.trim(),
-    cor: document.getElementById("cor").value,
-    localidade: document.getElementById("localidade").value.trim(),
-    departamento: document.getElementById("departamento").value.trim(),
-    quantidade: quantidade
+    serie: $("serie").value.trim(),
+    modelo_completo: $("modeloCompleto").value.trim(),
+    modelo: $("modelo").value.trim(),
+    cor: $("cor").value,
+    localidade: $("localidade").value.trim(),
+    departamento: $("departamento").value.trim(),
+    quantidade
   };
 
-  let erro;
   const editando = idEditando !== null;
   const idAlvo = idEditando;
+  const btn = $("btnSalvar");
+  btn.disabled = true;
 
-  if (editando) {
-    const res = await db
-      .from("estoque_toners")
-      .update(registroBanco)
-      .eq("id", idAlvo);
-    erro = res.error;
-  } else {
-    const res = await db
-      .from("estoque_toners")
-      .insert([registroBanco]);
-    erro = res.error;
-  }
+  const { error } = editando
+    ? await db.from(TABELA).update(registro).eq("id", idAlvo)
+    : await db.from(TABELA).insert([registro]);
 
-  if (erro) {
-    console.error("Erro ao salvar:", erro);
-    mostrarToast("Não foi possível salvar no banco de dados.", "erro");
-    return;
+  btn.disabled = false;
+  if (error) {
+    console.error("Erro ao salvar:", error);
+    return mostrarToast("Não foi possível salvar no banco de dados.", "erro");
   }
 
   if (editando) {
     idDestacado = idAlvo;
     setTimeout(() => { idDestacado = null; }, 1500);
   }
-
   limparFormulario();
   mostrarToast(editando ? "Toner atualizado com sucesso!" : "Toner cadastrado com sucesso!");
   await carregarEstoque();
 });
 
-function editar(id) {
-  const t = estoque.find(item => item.id === id);
-  if (!t) return;
+// ==========================================
+// EXPORTAR PDF
+// ==========================================
+$("btnPdf").addEventListener("click", () => {
+  if (!window.jspdf) return mostrarToast("Biblioteca de PDF não carregou. Recarregue a página.", "erro");
 
-  idEditando = id;
-  idEditandoQtd = null;
-
-  const num = t.numArmario || "1";
-  const selectCodigo = document.getElementById("modelo");
-
-  if (t.modelo && !Array.from(selectCodigo.options).some(opt => opt.value === t.modelo)) {
-    const optExtra = new Option(t.modelo, t.modelo);
-    selectCodigo.add(optExtra);
-  }
-
-  document.getElementById("numArmario").value = num;
-  document.getElementById("armario").value = MAPA_ARMARIOS[num];
-  selectCodigo.value = t.modelo || "";
-  document.getElementById("cor").value = MAPA_CODIGOS[t.modelo]?.cor || t.cor || "";
-  document.getElementById("serie").value = t.serie;
-  document.getElementById("modeloCompleto").value = t.modeloCompleto;
-  document.getElementById("localidade").value = t.localidade;
-  document.getElementById("departamento").value = t.departamento;
-  document.getElementById("quantidade").value = t.quantidade;
-
-  document.getElementById("tituloFormulario").textContent = "Editar toner";
-  window.scrollTo({top: 0, behavior: "smooth"});
-}
-
-async function excluir(id) {
-  if (!confirm("Deseja realmente excluir este toner?")) return;
-
-  const { error } = await db
-    .from("estoque_toners")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    console.error("Erro ao excluir:", error);
-    mostrarToast("Não foi possível excluir do banco de dados.", "erro");
-    return;
-  }
-
-  mostrarToast("Toner removido do estoque.");
-  await carregarEstoque();
-}
-
-function limparFormulario() {
-  document.getElementById("formulario").reset();
-  document.getElementById("numArmario").value = "1";
-  document.getElementById("armario").value = MAPA_ARMARIOS["1"];
-  document.getElementById("modelo").value = "";
-  document.getElementById("cor").value = "";
-  document.getElementById("modeloCompleto").value = MODELO_PADRAO_IMPRESSORA;
-  document.getElementById("localidade").value = "NASP";
-  document.getElementById("departamento").value = "CENTRAL DE CÓPIAS";
-  document.getElementById("quantidade").value = 1;
-
-  idEditando = null;
-  document.getElementById("tituloFormulario").textContent = "Cadastrar toner";
-}
-
-function exportarPDF() {
-  if (!window.jspdf) {
-    mostrarToast("Biblioteca de PDF ainda carregando. Tente novamente.", "erro");
-    return;
-  }
-
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-
-  const dataAtual = new Date().toLocaleString("pt-BR");
-  const totalUnidades = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
+  const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const agora = new Date().toLocaleString("pt-BR");
 
   doc.setFillColor(18, 59, 93);
   doc.rect(0, 0, 297, 22, "F");
-
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
   doc.text("CONTROLE DE ESTOQUE — TONERS HP", 14, 10);
-
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
-  doc.text(`NASP | CENTRAL DE CÓPIAS   •   Emitido em: ${dataAtual}   •   Total em estoque: ${totalUnidades} unidades`, 14, 17);
-
-  const colunas = [
-    "ITEM",
-    "Nº ARM.",
-    "ARMÁRIO",
-    "SÉRIE",
-    "MODELO COMPLETO",
-    "CÓDIGO TONER",
-    "COR",
-    "LOCALIDADE",
-    "DEPARTAMENTO",
-    "QTD"
-  ];
-
-  const linhas = estoque.map((t, i) => [
-    i + 1,
-    t.numArmario || "-",
-    MAPA_ARMARIOS[t.numArmario] || t.armario || "-",
-    t.serie || "-",
-    t.modeloCompleto || "-",
-    t.modelo || "-",
-    t.cor || "-",
-    t.localidade || "NASP",
-    t.departamento || "CENTRAL DE CÓPIAS",
-    Number(t.quantidade || 0)
-  ]);
+  doc.text(`NASP | CENTRAL DE CÓPIAS   •   Emitido em: ${agora}   •   Total em estoque: ${somar(estoque)} unidades`, 14, 17);
 
   doc.autoTable({
     startY: 27,
-    head: [colunas],
-    body: linhas,
+    head: [["ITEM", "Nº ARM.", "ARMÁRIO", "SÉRIE", "MODELO COMPLETO", "CÓDIGO TONER", "COR", "LOCALIDADE", "DEPARTAMENTO", "QTD"]],
+    body: estoque.map((t, i) => [
+      i + 1, t.numArmario, MAPA_ARMARIOS[t.numArmario] || t.armario || "-", t.serie || "-",
+      t.modeloCompleto || "-", t.modelo || "-", t.cor || "-", t.localidade, t.departamento, t.quantidade
+    ]),
     theme: "grid",
-    styles: {
-      fontSize: 8,
-      cellPadding: 2.5,
-      textColor: [30, 41, 59],
-      lineColor: [203, 213, 225],
-      lineWidth: 0.2
-    },
-    headStyles: {
-      fillColor: [18, 59, 93],
-      textColor: [255, 255, 255],
-      fontStyle: "bold",
-      halign: "left"
-    },
-    alternateRowStyles: {
-      fillColor: [248, 250, 252]
-    },
-    columnStyles: {
-      0: { halign: "center", cellWidth: 12 },
-      1: { halign: "center", cellWidth: 18 },
-      5: { fontStyle: "bold" },
-      9: { halign: "center", fontStyle: "bold", cellWidth: 14 }
-    },
-    didDrawPage: function (data) {
-      const totalPaginas = doc.internal.getNumberOfPages();
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text(
-        "Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias",
-        14,
-        doc.internal.pageSize.height - 8
-      );
-      doc.text(
-        `Página ${data.pageNumber} de ${totalPaginas}`,
-        doc.internal.pageSize.width - 32,
-        doc.internal.pageSize.height - 8
-      );
-    }
+    styles: { fontSize: 8, cellPadding: 2.5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.2 },
+    headStyles: { fillColor: [18, 59, 93], textColor: [255, 255, 255], fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [248, 250, 252] },
+    columnStyles: { 0: { halign: "center", cellWidth: 12 }, 1: { halign: "center", cellWidth: 18 }, 5: { fontStyle: "bold" }, 9: { halign: "center", fontStyle: "bold", cellWidth: 14 } }
   });
+
+  // Rodapé com numeração correta (total de páginas só é conhecido no fim)
+  const total = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= total; p++) {
+    doc.setPage(p);
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text("Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias", 14, doc.internal.pageSize.height - 8);
+    doc.text(`Página ${p} de ${total}`, doc.internal.pageSize.width - 32, doc.internal.pageSize.height - 8);
+  }
 
   doc.save("estoque_toners_NASP.pdf");
   mostrarToast("Relatório PDF gerado com sucesso!");
-}
+});
 
 // ==========================================
-// ASSISTENTE VIRTUAL A.T.L.A.S. (ROBOZINHO)
+// ASSISTENTE ATLAS
 // ==========================================
 let atlasIniciado = false;
 
+function msgAtlas(html) {
+  const box = $("atlasMensagens");
+  const d = document.createElement("div");
+  d.className = "msg-atlas";
+  d.innerHTML = html;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function msgUsuario(texto) {
+  const box = $("atlasMensagens");
+  const d = document.createElement("div");
+  d.className = "msg-usuario";
+  d.textContent = texto;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
 function alternarAtlas() {
-  const janela = document.getElementById("janelaAtlas");
-  const abrindo = janela.style.display === "none";
-  janela.style.display = abrindo ? "flex" : "none";
-
-  if (abrindo) {
-    if (!atlasIniciado) {
-      atlasIniciado = true;
-      adicionarMsgAtlas(
-        "Oi! Eu sou o <strong>ATLAS</strong>, seu robozinho assistente da Central de Cópias.<br><br>Posso tirar dúvidas sobre como usar o sistema ou consultar o estoque em tempo real. Como posso te ajudar hoje?"
-      );
-    }
-    setTimeout(() => document.getElementById("inputAtlas").focus(), 100);
+  const janela = $("janelaAtlas");
+  janela.hidden = !janela.hidden;
+  if (janela.hidden) return;
+  if (!atlasIniciado) {
+    atlasIniciado = true;
+    msgAtlas("Oi! Eu sou o <strong>ATLAS</strong>, assistente da Central de Cópias.<br><br>Posso tirar dúvidas sobre o sistema ou consultar o estoque. Como posso ajudar?");
   }
+  setTimeout(() => $("inputAtlas").focus(), 100);
 }
 
-function adicionarMsgAtlas(htmlTexto) {
-  const box = document.getElementById("atlasMensagens");
-  const div = document.createElement("div");
-  div.className = "msg-atlas";
-  div.innerHTML = htmlTexto;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
+function perguntar(texto) {
+  msgUsuario(texto);
+  setTimeout(() => msgAtlas(responderAtlas(texto)), 240);
 }
 
-function adicionarMsgUsuario(texto) {
-  const box = document.getElementById("atlasMensagens");
-  const div = document.createElement("div");
-  div.className = "msg-usuario";
-  div.textContent = texto;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
+function responderAtlas(pergunta) {
+  const p = pergunta.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const tem = (...ts) => ts.some(t => p.includes(t));
+
+  if (tem("acabando", "critico", "baixo", "falta", "repor")) {
+    const crit = estoque.filter(t => t.quantidade <= LIMITE_CRITICO);
+    if (!crit.length) return "Tudo certo! Nenhum toner está em nível crítico (2 unidades ou menos).";
+    return `Atenção! <strong>${crit.length}</strong> item(ns) com estoque baixo:<br><br>` +
+      crit.map(t => `• <strong>${escapar(t.modelo || "Sem código")}</strong> (${escapar(t.cor)}) — Arm. ${escapar(t.numArmario)}: <strong>${t.quantidade} un.</strong>`).join("<br>");
+  }
+
+  if (tem("resumo", "quanto tem", "total", "relatorio", "status")) {
+    const codigos = new Set(estoque.map(t => t.modelo).filter(Boolean)).size;
+    return `Panorama atual:<br>• <strong>${codigos}</strong> códigos cadastrados<br>• <strong>${somar(estoque)}</strong> unidades em estoque<br>• Gráficos no painel <strong>Dashboard</strong>.`;
+  }
+
+  const cor = CORES.map(c => c.toLowerCase()).find(c => p.includes(c));
+  if (cor) {
+    const total = somar(estoque.filter(t => (t.cor || "").toLowerCase() === cor));
+    return `Temos <strong>${total} unidade(s)</strong> de toner <strong>${cor.toUpperCase()}</strong> nos armários.`;
+  }
+
+  if (tem("cadastr", "adicionar", "novo"))
+    return "Para <strong>cadastrar</strong>:<br>1. Escolha o <strong>Nº Armário</strong>.<br>2. Selecione o <strong>Código</strong> (a cor preenche sozinha).<br>3. Informe a quantidade e clique em <strong>Salvar toner</strong>.";
+  if (tem("quantidade", "qtd", "lapis", "baixa", "retirar"))
+    return "Para <strong>alterar a quantidade</strong>: clique no <strong>lápis</strong> na coluna <em>QUANTIDADE</em>, use <strong>+</strong>/<strong>−</strong> e confirme no <strong>✓</strong> (ou Enter).";
+  if (tem("editar", "alterar", "corrigir"))
+    return "Para <strong>editar</strong> um registro, clique em <strong>Editar</strong> na linha. Os dados sobem para o formulário.";
+  if (tem("excluir", "apagar", "remover"))
+    return "Para <strong>remover</strong>, clique em <strong>Excluir</strong> na coluna <em>AÇÕES</em> e confirme.";
+  if (tem("pdf", "exportar", "imprimir"))
+    return "Clique em <strong>Exportar PDF</strong> no topo da tabela de estoque.";
+  if (tem("armario"))
+    return Object.entries(MAPA_ARMARIOS).map(([n, l]) => `• <strong>Armário ${n}:</strong> ${l}`).join("<br>");
+  if (tem("tema", "escuro", "claro"))
+    return "Use o ícone de <strong>Sol/Lua</strong> no cabeçalho para alternar o tema.";
+  if (tem("oi", "ola", "bom dia", "boa tarde", "boa noite", "atlas"))
+    return "Olá! Pergunte sobre <em>cadastro</em>, <em>quantidade</em>, <em>PDF</em>, <em>armários</em> ou peça um <em>resumo</em>.";
+
+  return "Posso ajudar com <strong>cadastro</strong>, <strong>quantidade</strong>, <strong>filtros</strong>, <strong>PDF</strong>, <strong>armários</strong> e <strong>estoque crítico</strong>. Sobre qual você quer saber?";
 }
 
-function perguntarRapido(pergunta) {
-  adicionarMsgUsuario(pergunta);
-  setTimeout(() => {
-    adicionarMsgAtlas(gerarRespostaAtlas(pergunta));
-  }, 240);
-}
-
-function gerarRespostaAtlas(perguntaOriginal) {
-  const p = perguntaOriginal
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-
-  if (p.includes("acabando") || p.includes("critico") || p.includes("baixo") || p.includes("falta") || p.includes("repor")) {
-    const criticos = estoque.filter(t => Number(t.quantidade || 0) <= 2);
-    if (criticos.length === 0) {
-      return "Tudo certo por aqui! Nenhum toner está em nível crítico (2 unidades ou menos) no momento.";
-    }
-    const lista = criticos
-      .map(t => `• <strong>${escapar(t.modelo || "Sem código")}</strong> (${escapar(t.cor)}) — Arm. ${escapar(t.numArmario)}: <strong>${t.quantidade} un.</strong>`)
-      .join("<br>");
-    return `Atenção! Encontrei <strong>${criticos.length}</strong> item(ns) com estoque baixo:<br><br>${lista}`;
-  }
-
-  if (p.includes("resumo") || p.includes("quanto tem") || p.includes("total") || p.includes("relatorio") || p.includes("status")) {
-    const totalUn = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
-    const modelos = new Set(estoque.map(t => t.modelo).filter(Boolean)).size;
-    return `Aqui está o panorama atual do NASP:<br>• <strong>${modelos}</strong> códigos cadastrados<br>• <strong>${totalUn}</strong> unidades totais em estoque<br>• Veja os gráficos detalhados no painel <strong>Dashboard e Relatórios Gerais</strong>.`;
-  }
-
-  const cores = ["preto", "ciano", "magenta", "amarelo"];
-  const corBuscada = cores.find(c => p.includes(c));
-  if (corBuscada && (p.includes("quant") || p.includes("tem") || p.includes("estoque") || p.includes("toner"))) {
-    const totalCor = estoque
-      .filter(t => (t.cor || "").toLowerCase() === corBuscada)
-      .reduce((s, t) => s + Number(t.quantidade || 0), 0);
-    return `Temos atualmente <strong>${totalCor} unidade(s)</strong> de toner na cor <strong>${corBuscada.toUpperCase()}</strong> distribuídas nos armários.`;
-  }
-
-  if (p.includes("cadastr") || p.includes("adicionar") || p.includes("novo")) {
-    return "Para <strong>cadastrar um toner</strong>:<br>1. Escolha o <strong>Nº Armário</strong> (a linha preenche sozinha).<br>2. Selecione o <strong>Código de Identificação</strong> (a cor preenche automaticamente).<br>3. Informe a quantidade e clique em <strong>Salvar toner</strong>.";
-  }
-
-  if (p.includes("quantidade") || p.includes("qtd") || p.includes("lapis") || p.includes("dar baixa") || p.includes("retirar")) {
-    return "Para <strong>alterar a quantidade rapidamente</strong> sem abrir o formulário:<br>Clique no <strong>ícone de lápis</strong> ao lado do número na coluna <em>QUANTIDADE</em>, use os botões <strong>+</strong> ou <strong>−</strong> e clique no botão verde <strong>✓</strong> (ou aperte <em>Enter</em>).";
-  }
-
-  if (p.includes("editar") || p.includes("alterar") || p.includes("corrigir")) {
-    return "Para <strong>editar dados completos</strong> de um toner (como série ou armário), clique no botão <strong>Editar</strong> na linha correspondente. Os dados subirão para o formulário no topo da tela.";
-  }
-
-  if (p.includes("excluir") || p.includes("apagar") || p.includes("remover")) {
-    return "Para <strong>remover um registro</strong>, clique no botão vermelho <strong>Excluir</strong> na coluna <em>AÇÕES</em> da tabela e confirme a operação.";
-  }
-
-  if (p.includes("pdf") || p.includes("exportar") || p.includes("imprimir")) {
-    return "Para gerar o relatório pronto para impressão, clique no botão verde <strong>Exportar PDF</strong> no canto superior direito da tabela de estoque.";
-  }
-
-  if (p.includes("armario")) {
-    return "A organização dos armários do NASP funciona assim:<br>• <strong>Armário 1:</strong> TONERS E786 & 4303<br>• <strong>Armário 2:</strong> TONERS 432<br>• <strong>Armário 3:</strong> TONER X579<br>• <strong>Armário 4:</strong> TONERS E645";
-  }
-
-  if (p.includes("tema") || p.includes("escuro") || p.includes("claro")) {
-    return "Você pode alternar entre <strong>Modo Claro</strong> e <strong>Modo Escuro</strong> clicando no ícone de Sol/Lua no canto superior direito do cabeçalho.";
-  }
-
-  if (p.includes("oi") || p.includes("ola") || p.includes("bom dia") || p.includes("boa tarde") || p.includes("boa noite") || p.includes("atlas")) {
-    return "Olá! Pergunte ao <strong>ATLAS</strong> sobre <em>como cadastrar</em>, <em>alterar quantidade</em>, <em>exportar PDF</em>, <em>armários</em> ou peça um <em>resumo do estoque</em>.";
-  }
-
-  return "Posso te ajudar com: <strong>cadastro de toners</strong>, <strong>alteração rápida de quantidade</strong>, <strong>filtros e busca</strong>, <strong>exportação em PDF</strong>, <strong>armários</strong> ou <strong>consulta de estoque crítico</strong>. Sobre qual desses pontos você quer saber?";
-}
-
-document.getElementById("formAtlas").addEventListener("submit", e => {
+$("btnAtlas").addEventListener("click", alternarAtlas);
+$("btnFecharAtlas").addEventListener("click", alternarAtlas);
+document.querySelector(".atlas-sugestoes").addEventListener("click", e => {
+  const b = e.target.closest("[data-pergunta]");
+  if (b) perguntar(b.dataset.pergunta);
+});
+$("formAtlas").addEventListener("submit", e => {
   e.preventDefault();
-  const input = document.getElementById("inputAtlas");
-  const texto = input.value.trim();
+  const texto = $("inputAtlas").value.trim();
   if (!texto) return;
-
-  input.value = "";
-  perguntarRapido(texto);
+  $("inputAtlas").value = "";
+  perguntar(texto);
 });
 
-document.getElementById("pesquisa").addEventListener("input", renderizar);
-document.getElementById("pesquisa").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    renderizar();
-  }
-});
-document.getElementById("btnPesquisar").addEventListener("click", renderizar);
-document.getElementById("filtroNumArmario").addEventListener("change", renderizar);
-document.getElementById("filtroCor").addEventListener("change", renderizar);
-
+// ==========================================
+// INÍCIO
+// ==========================================
+limparFormulario();
 verificarSessao();
