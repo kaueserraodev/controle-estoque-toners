@@ -1,44 +1,8 @@
-// ==========================================
-// 1. CONTROLE DE TEMA (INICIA PRIMEIRO E NUNCA TRAVA)
-// ==========================================
-const CHAVE_TEMA = "tema_estoque_toners_nasp";
-
-function aplicarTema(tema) {
-  const escuro = tema === "escuro";
-  document.body.classList.toggle("tema-escuro", escuro);
-
-  const iconeSol = document.getElementById("iconeSol");
-  const iconeLua = document.getElementById("iconeLua");
-  const btnTema = document.getElementById("btnTema");
-
-  if (iconeSol) iconeSol.style.display = escuro ? "none" : "block";
-  if (iconeLua) iconeLua.style.display = escuro ? "block" : "none";
-  if (btnTema) {
-    btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
-  }
-
-  if (typeof estoque !== "undefined" && estoque.length > 0 && typeof atualizarDashboard === "function") {
-    atualizarDashboard();
-  }
-}
-
-aplicarTema(localStorage.getItem(CHAVE_TEMA) || "escuro");
-
-document.addEventListener("click", (e) => {
-  const botaoTema = e.target.closest("#btnTema");
-  if (botaoTema) {
-    const novoTema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
-    localStorage.setItem(CHAVE_TEMA, novoTema);
-    aplicarTema(novoTema);
-  }
-});
-
-// ==========================================
-// 2. CONEXÃO SUPABASE E VARIÁVEIS GLOBAIS
-// ==========================================
 const SUPABASE_URL = "https://wkyxbpuronxldycuejeb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_I26XAGQOKH7ojKbcCW7AYA_n4yRYATA";
-const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const CHAVE_TEMA = "tema_estoque_toners_nasp";
 
 let estoque = [];
 let idEditando = null;
@@ -102,8 +66,32 @@ function animarContador(idElemento, valorFinal) {
   requestAnimationFrame(atualizarFrame);
 }
 
+const btnTema = document.getElementById("btnTema");
+const iconeSol = document.getElementById("iconeSol");
+const iconeLua = document.getElementById("iconeLua");
+
+function aplicarTema(tema) {
+  const escuro = tema === "escuro";
+  document.body.classList.toggle("tema-escuro", escuro);
+  iconeSol.style.display = escuro ? "none" : "block";
+  iconeLua.style.display = escuro ? "block" : "none";
+  btnTema.title = escuro ? "Tema escuro ativo (clique para tema claro)" : "Tema claro ativo (clique para tema escuro)";
+
+  if (estoque.length > 0) {
+    atualizarDashboard();
+  }
+}
+
+aplicarTema(localStorage.getItem(CHAVE_TEMA) || "claro");
+
+btnTema.addEventListener("click", () => {
+  const novoTema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
+  localStorage.setItem(CHAVE_TEMA, novoTema);
+  aplicarTema(novoTema);
+});
+
 // ==========================================
-// 3. CONTROLE DE AUTENTICAÇÃO (LOGIN / SENHA)
+// CONTROLE DE AUTENTICAÇÃO (LOGIN / SENHA)
 // ==========================================
 const telaLogin = document.getElementById("telaLogin");
 const telaNovaSenha = document.getElementById("telaNovaSenha");
@@ -132,7 +120,6 @@ function alternarVisibilidadeSenha(idInput, botao) {
 }
 
 function mostrarTelaLogin() {
-  document.body.classList.add("modo-login");
   telaLogin.style.display = "flex";
   telaNovaSenha.style.display = "none";
   sistemaPrincipal.style.display = "none";
@@ -143,7 +130,6 @@ function mostrarTelaLogin() {
 }
 
 function abrirTelaNovaSenha(vindoDoEmail = false) {
-  document.body.classList.add("modo-login");
   modoRecuperacaoEmail = vindoDoEmail;
   novaSenhaErro.style.display = "none";
   document.getElementById("formNovaSenha").reset();
@@ -158,11 +144,6 @@ async function cancelarNovaSenha() {
   document.getElementById("formNovaSenha").reset();
   novaSenhaErro.style.display = "none";
 
-  if (!db) {
-    mostrarTelaLogin();
-    return;
-  }
-
   const { data: { session } } = await db.auth.getSession();
   if (session && !modoRecuperacaoEmail) {
     await mostrarSistema();
@@ -173,7 +154,6 @@ async function cancelarNovaSenha() {
 }
 
 async function mostrarSistema() {
-  document.body.classList.remove("modo-login");
   telaLogin.style.display = "none";
   telaNovaSenha.style.display = "none";
   sistemaPrincipal.style.display = "block";
@@ -185,41 +165,26 @@ document.getElementById("formLogin").addEventListener("submit", async e => {
   e.preventDefault();
   loginErro.style.display = "none";
   loginSucesso.style.display = "none";
+  btnEntrar.disabled = true;
+  btnEntrar.textContent = "Entrando...";
 
-  if (!db) {
-    loginErro.textContent = "Biblioteca do Supabase não carregou. Verifique sua conexão.";
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginSenha").value;
+
+  const { error } = await db.auth.signInWithPassword({ email, password });
+
+  btnEntrar.disabled = false;
+  btnEntrar.textContent = "Entrar";
+
+  if (error) {
+    console.error("Erro no login:", error);
+    loginErro.textContent = "E-mail ou senha inválidos. Verifique os dados e tente novamente.";
     loginErro.style.display = "block";
     return;
   }
 
-  btnEntrar.disabled = true;
-  btnEntrar.textContent = "Entrando...";
-
-  try {
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginSenha").value;
-
-    const { error } = await db.auth.signInWithPassword({ email, password });
-
-    btnEntrar.disabled = false;
-    btnEntrar.textContent = "Entrar";
-
-    if (error) {
-      console.error("Erro no login:", error);
-      loginErro.textContent = "E-mail ou senha inválidos. Verifique os dados e tente novamente.";
-      loginErro.style.display = "block";
-      return;
-    }
-
-    document.getElementById("formLogin").reset();
-    await mostrarSistema();
-  } catch (err) {
-    console.error("Falha inesperada no login:", err);
-    btnEntrar.disabled = false;
-    btnEntrar.textContent = "Entrar";
-    loginErro.textContent = "Erro de conexão com o servidor. Tente novamente.";
-    loginErro.style.display = "block";
-  }
+  document.getElementById("formLogin").reset();
+  await mostrarSistema();
 });
 
 async function solicitarAlteracaoSenha() {
@@ -260,4 +225,151 @@ document.getElementById("formNovaSenha").addEventListener("submit", async e => {
   e.preventDefault();
   novaSenhaErro.style.display = "none";
 
-  const novaSenha = document.getElementById
+  const novaSenha = document.getElementById("novaSenha").value;
+  const confirmarNovaSenha = document.getElementById("confirmarNovaSenha").value;
+
+  if (novaSenha.length < 6) {
+    novaSenhaErro.textContent = "A nova senha deve ter pelo menos 6 caracteres.";
+    novaSenhaErro.style.display = "block";
+    return;
+  }
+
+  if (novaSenha !== confirmarNovaSenha) {
+    novaSenhaErro.textContent = "As duas senhas digitadas não coincidem.";
+    novaSenhaErro.style.display = "block";
+    return;
+  }
+
+  const btnSalvar = document.getElementById("btnSalvarNovaSenha");
+  btnSalvar.disabled = true;
+  btnSalvar.textContent = "Salvando...";
+
+  const { error } = await db.auth.updateUser({ password: novaSenha });
+
+  btnSalvar.disabled = false;
+  btnSalvar.textContent = "Salvar nova senha";
+
+  if (error) {
+    console.error("Erro ao atualizar senha:", error);
+    novaSenhaErro.textContent = "Não foi possível atualizar a senha. Tente solicitar um novo link.";
+    novaSenhaErro.style.display = "block";
+    return;
+  }
+
+  mostrarToast("Senha alterada com sucesso!");
+  document.getElementById("formNovaSenha").reset();
+  modoRecuperacaoEmail = false;
+  await mostrarSistema();
+});
+
+async function fazerLogout() {
+  await db.auth.signOut();
+  estoque = [];
+  idEditando = null;
+  idEditandoQtd = null;
+  mostrarTelaLogin();
+}
+
+db.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    abrirTelaNovaSenha(true);
+  }
+});
+
+async function verificarSessao() {
+  const { data: { session } } = await db.auth.getSession();
+  if (window.location.hash.includes("type=recovery")) {
+    abrirTelaNovaSenha(true);
+    return;
+  }
+
+  if (session) {
+    await mostrarSistema();
+  } else {
+    mostrarTelaLogin();
+  }
+}
+
+// ==========================================
+// DADOS, DASHBOARD E FUNÇÕES DO ESTOQUE
+// ==========================================
+const MAPA_ARMARIOS = {
+  "1": "TONERS E786 & 4303",
+  "2": "TONERS 432",
+  "3": "TONER X579",
+  "4": "TONERS E645"
+};
+
+const MODELO_PADRAO_IMPRESSORA = "HP Color LaserJet Pro";
+
+const MAPA_CODIGOS = {
+  "W2150XC": { cor: "Preto", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
+  "W2151XC": { cor: "Ciano", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
+  "W22151XC": { cor: "Ciano", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
+  "W2152XC": { cor: "Amarelo", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA },
+  "W2153XC": { cor: "Magenta", numArmario: "1", modeloCompleto: MODELO_PADRAO_IMPRESSORA }
+};
+
+function alternarDashboard() {
+  const conteudo = document.getElementById("conteudoDashboard");
+  const btn = document.getElementById("btnToggleDashboard");
+  const oculto = conteudo.style.display === "none";
+
+  conteudo.style.display = oculto ? "grid" : "none";
+  btn.textContent = oculto ? "Ocultar gráficos" : "Mostrar gráficos";
+  if (oculto) {
+    atualizarDashboard();
+  }
+}
+
+function atualizarDashboard() {
+  const escuro = document.body.classList.contains("tema-escuro");
+  const corTexto = escuro ? "#cbd5e1" : "#334155";
+  const corGrade = escuro ? "rgba(148, 163, 184, 0.15)" : "rgba(148, 163, 184, 0.25)";
+
+  const totaisArmarios = ["1", "2", "3", "4"].map(num =>
+    estoque
+      .filter(t => t.numArmario === num)
+      .reduce((s, t) => s + Number(t.quantidade || 0), 0)
+  );
+
+  const CORES_PERMITIDAS = ["Preto", "Ciano", "Magenta", "Amarelo"];
+  const mapaCores = {
+    "Preto": 0,
+    "Ciano": 0,
+    "Magenta": 0,
+    "Amarelo": 0
+  };
+
+  estoque.forEach(t => {
+    const corMatch = CORES_PERMITIDAS.find(
+      c => c.toLowerCase() === (t.cor || "").trim().toLowerCase()
+    );
+    if (corMatch) {
+      mapaCores[corMatch] += Number(t.quantidade || 0);
+    }
+  });
+
+  const labelsCores = CORES_PERMITIDAS;
+  const valoresCores = labelsCores.map(c => mapaCores[c]);
+  const paletaCores = {
+    "Preto": "#1e293b",
+    "Ciano": "#06b6d4",
+    "Magenta": "#db2777",
+    "Amarelo": "#eab308"
+  };
+
+  const totalUnidades = estoque.reduce((s, t) => s + Number(t.quantidade || 0), 0);
+  const totalRegistros = estoque.length;
+  const media = totalRegistros > 0 ? (totalUnidades / totalRegistros).toFixed(1) : "0";
+
+  const itensCriticos = estoque
+    .filter(t => Number(t.quantidade || 0) <= 2)
+    .sort((a, b) => Number(a.quantidade) - Number(b.quantidade));
+
+  const maxArmarioValor = Math.max(...totaisArmarios);
+  const idxMaior = totaisArmarios.indexOf(maxArmarioValor);
+  const maiorArmarioLabel = maxArmarioValor > 0 ? `Armário ${idxMaior + 1} (${maxArmarioValor})` : "-";
+
+  document.getElementById("kpiMediaCodigo").textContent = media;
+  document.getElementById
