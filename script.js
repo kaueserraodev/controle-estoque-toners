@@ -489,14 +489,15 @@ function atualizarGraficos() {
   const corTexto = escuro ? "#cbd5e1" : "#334155";
   const corGrade = escuro ? "rgba(148,163,184,.15)" : "rgba(148,163,184,.25)";
   const corTitulo = escuro ? "#ffffff" : "#0f1b33";
-  const PALETA = ["#2d5fc4", "#22c3f5", "#a855d6", "#e5b93c"];
+  const PALETA = ["#0a0a0a", "#00c8ff", "#f01ef0", "#ffd400"]; // Preto, Ciano, Magenta, Amarelo
+  const contornoPreto = escuro ? "#7d8aa3" : "#0a0a0a";
 
   const totaisArm = ["1", "2", "3", "4"].map(n => somar(estoque.filter(t => t.numArmario === n)));
   const totaisCor = CORES.map(c => somar(estoque.filter(t => norm(t.cor) === norm(c))));
   const totalCor = totaisCor.reduce((a, b) => a + b, 0);
 
   $("legendaCores").innerHTML = CORES.map((c, i) => `
-    <li><i style="background:${PALETA[i]}"></i><span>${c}</span><b>${totalCor ? ((totaisCor[i] / totalCor) * 100).toFixed(1) : "0.0"}%</b></li>`).join("");
+    <li><i style="background:${PALETA[i]};${i === 0 ? `box-shadow:0 0 0 1px ${contornoPreto}` : ""}"></i><span>${c}</span><b>${totalCor ? ((totaisCor[i] / totalCor) * 100).toFixed(1) : "0.0"}%</b></li>`).join("");
 
   if (!window.Chart || $("conteudoDashboard").hidden || $("relatorios").classList.contains("minimizado")) return;
 
@@ -539,7 +540,7 @@ function atualizarGraficos() {
   if (chartCores) chartCores.destroy();
   chartCores = new Chart($("graficoCores"), {
     type: "doughnut",
-    data: { labels: CORES, datasets: [{ data: totaisCor, backgroundColor: PALETA, borderColor: escuro ? "#0c1a33" : "#ffffff", borderWidth: 3 }] },
+    data: { labels: CORES, datasets: [{ data: totaisCor, backgroundColor: PALETA, borderColor: PALETA.map((_, i) => (i === 0 ? contornoPreto : escuro ? "#0c1a33" : "#ffffff")), borderWidth: 3 }] },
     plugins: [centro],
     options: { responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, cutout: "66%", plugins: { legend: { display: false } } }
   });
