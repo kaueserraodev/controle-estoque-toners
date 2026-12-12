@@ -7,31 +7,55 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
 <!-- Ícones e robô ATLAS -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5b62"/><stop offset="1" stop-color="#9c1019"/></linearGradient>
-    <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#d9972b"/></linearGradient>
-    <radialGradient id="g-eye" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#8ff3ff"/><stop offset="1" stop-color="#1fb8ea"/></radialGradient>
+    <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".55" stop-color="#c3d1e6"/><stop offset="1" stop-color="#8ea2c0"/></linearGradient>
+    <linearGradient id="g-tela" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset="1" stop-color="#040a18"/></linearGradient>
+    <radialGradient id="g-nucleo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#7cf0ff"/><stop offset="1" stop-color="#14a8d8"/></radialGradient>
   </defs>
-  <symbol id="atlas-robo" viewBox="0 0 80 80">
-    <ellipse class="robo-anel" cx="40" cy="70" rx="19" ry="4.2" fill="none" stroke="#5fdcff" stroke-width="2"/>
-    <ellipse cx="40" cy="70" rx="12" ry="2.4" fill="none" stroke="#5fdcff" stroke-width="1" opacity=".55"/>
-    <rect x="33" y="52" width="14" height="9" rx="3.5" fill="#101a33" stroke="#2c4a80" stroke-width="1"/>
-    <rect x="9" y="27" width="6" height="16" rx="3" fill="url(#g-gold)"/>
-    <rect x="65" y="27" width="6" height="16" rx="3" fill="url(#g-gold)"/>
-    <rect x="14" y="9" width="52" height="46" rx="21" fill="url(#g-red)" stroke="url(#g-gold)" stroke-width="1.6"/>
-    <path d="M24 15c6-4 26-4 32 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".28"/>
-    <rect x="33" y="5" width="14" height="3.4" rx="1.7" fill="url(#g-gold)"/>
-    <rect x="20" y="21" width="40" height="22" rx="11" fill="#060b18" stroke="#1d3d70" stroke-width="1.3"/>
-    <rect class="robo-olho" x="26.5" y="27.5" width="10" height="9" rx="4.5" fill="url(#g-eye)"/>
-    <rect class="robo-olho" x="43.5" y="27.5" width="10" height="9" rx="4.5" fill="url(#g-eye)"/>
-    <path d="M34 48.5q6 2.6 12 0" fill="none" stroke="#ffd68a" stroke-width="2" stroke-linecap="round"/>
+  <symbol id="atlas-robo" viewBox="0 0 100 114">
+    <ellipse class="robo-anel" cx="50" cy="108" rx="24" ry="4" fill="none" stroke="#35e0ff" stroke-width="1.8"/>
+    <ellipse cx="50" cy="108" rx="14" ry="2.2" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".5"/>
+    <line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
+    <circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
+    <rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
+    <rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
+    <rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
+    <circle cx="30" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/><circle cx="70" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/>
+    <rect x="43" y="59" width="14" height="6" rx="2" fill="#16264a"/>
+    <path d="M24 78q-9 6-6 20" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
+    <path d="M24 78q-9 6-6 20" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
+    <circle cx="18" cy="99" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/>
+    <g class="robo-braco"><path d="M77 75q13 1 14-17" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
+      <path d="M77 75q13 1 14-17" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
+      <circle cx="91" cy="55" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/></g>
+    <rect x="26" y="65" width="48" height="38" rx="14" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
+    <rect x="35" y="73" width="30" height="22" rx="9" fill="#0b1630" stroke="#2a4a86"/>
+    <circle cx="50" cy="84" r="9" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".55"/>
+    <circle class="robo-nucleo" cx="50" cy="84" r="6" fill="url(#g-nucleo)"/>
+    <rect x="31" y="98" width="38" height="3" rx="1.5" fill="#8ea2c0" opacity=".6"/>
   </symbol>
+  <symbol id="atlas-cabeca" viewBox="8 0 84 66">
+    <line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
+    <circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
+    <rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
+    <rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
+    <rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
   <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
   <symbol id="i-lua" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-olho" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -110,7 +134,7 @@
       <button type="button" class="menu-item" data-nav="movs"><svg class="ico" width="20" height="20"><use href="#i-mov"/></svg>Movimentações</button>
       <button type="button" class="menu-item" data-nav="reposicao"><svg class="ico" width="20" height="20"><use href="#i-alerta"/></svg>Reposição<i id="badgeRep" class="badge-menu" hidden>0</i></button>
       <button type="button" class="menu-item" data-nav="relatorios"><svg class="ico" width="20" height="20"><use href="#i-grafico"/></svg>Relatórios</button>
-      <button type="button" class="menu-item item-atlas" data-nav="atlas"><svg class="robo-mini" width="22" height="22"><use href="#atlas-robo"/></svg>ATLAS</button>
+      <button type="button" class="menu-item item-atlas" data-nav="atlas"><svg class="robo-mini" width="24" height="19"><use href="#atlas-cabeca"/></svg>ATLAS</button>
     </nav>
     <div class="sidebar-rodape">
       <p>Controle inteligente.<br>Resultados reais.</p>
@@ -124,7 +148,7 @@
         <h1>Controle de <span>Estoque</span></h1>
         <p>NASP | CENTRAL DE CÓPIAS</p>
       </div>
-      <button type="button" id="btnCmd" class="cmd"><svg class="robo-mini" width="28" height="28"><use href="#atlas-robo"/></svg><span>Pergunte ou mande o ATLAS fazer algo…</span><kbd>Ctrl K</kbd></button>
+      <button type="button" id="btnCmd" class="cmd"><svg class="robo-mini" width="34" height="27"><use href="#atlas-cabeca"/></svg><span>Pergunte ou mande o ATLAS fazer algo…</span><kbd>Ctrl K</kbd></button>
       <button type="button" id="btnNovo" class="btn btn-primario"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg>Novo toner</button>
       <div class="chip-data"><svg class="ico" width="18" height="18"><use href="#i-calendario"/></svg><span id="dataHoje"></span></div>
       <button type="button" class="btn-icone-tema js-tema" aria-label="Alternar tema"><svg class="ico" width="20" height="20"><use class="js-icone-tema" href="#i-sol"/></svg></button>
@@ -147,19 +171,18 @@
 
     <div class="grid2">
       <section class="painel" id="mapa">
-        <div class="h"><h2 class="titulo-barra">Mapa dos armários</h2><small>Unidades por armário e por cor</small></div>
+        <div class="h"><h2 class="titulo-barra">Mapa dos armários</h2><small>Unidades por armário e por cor</small><button type="button" class="btn-min" data-min="mapa" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
         <div id="mapaArmarios" class="arm4"></div>
       </section>
       <section class="painel" id="reposicao">
-        <div class="h"><h2 class="titulo-barra">Reposição recomendada</h2><button type="button" class="link-acao" id="btnVerTodosRep">Ver lista</button></div>
+        <div class="h"><h2 class="titulo-barra">Reposição recomendada</h2><button type="button" class="link-acao" id="btnVerTodosRep">Ver lista</button><button type="button" class="btn-min" data-min="reposicao" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
         <div id="listaReposicao" class="rep"></div>
       </section>
     </div>
 
-    <div class="grid2">
-      <section class="painel" id="estoque">
+    <section class="painel" id="estoque">
         <div class="h"><h2 class="titulo-barra">Estoque de toners</h2><small>Ajuste a quantidade direto na linha</small>
-          <button type="button" class="link-acao" id="btnPdf">Exportar PDF</button></div>
+          <button type="button" class="link-acao" id="btnPdf">Exportar PDF</button><button type="button" class="btn-min" data-min="estoque" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
         <div class="filtros">
           <input id="pesquisa" placeholder="Pesquisar código, série ou modelo...">
           <select id="filtroNumArmario"><option value="">Todos os armários</option>
@@ -170,19 +193,18 @@
         </div>
         <div class="tabela">
           <table>
-            <thead><tr><th>CÓDIGO</th><th>COR</th><th>ARMÁRIO</th><th>SÉRIE</th><th>MODELO</th><th>LOCALIDADE</th><th>QUANTIDADE</th><th>MÍN.</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
+            <thead><tr><th>CÓDIGO / MODELO</th><th>COR</th><th>ARMÁRIO</th><th>SÉRIE</th><th>QUANTIDADE</th><th>MÍN.</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
             <tbody id="listaEstoque"></tbody>
           </table>
         </div>
       </section>
       <section class="painel" id="movs">
-        <div class="h"><h2 class="titulo-barra">Últimas movimentações</h2></div>
-        <div id="timelineMovs" class="tl"></div>
+        <div class="h"><h2 class="titulo-barra">Últimas movimentações</h2><small id="subMovs">Entradas, saídas e ajustes</small><button type="button" class="btn-min" data-min="movs" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+        <div id="timelineMovs" class="movs-grid"></div>
       </section>
-    </div>
 
     <section class="painel sem-borda" id="relatorios">
-      <div class="h"><h2 class="titulo-barra">Relatórios</h2><button type="button" id="btnToggleDashboard" class="btn btn-secundario">Ocultar gráficos</button></div>
+      <div class="h"><h2 class="titulo-barra">Relatórios</h2><button type="button" id="btnToggleDashboard" class="btn btn-secundario">Ocultar gráficos</button><button type="button" class="btn-min" data-min="relatorios" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
       <div id="conteudoDashboard" class="dashboard-grid">
         <div class="dash-box"><h3 class="titulo-barra">Unidades por Armário</h3><div class="canvas-wrapper"><canvas id="graficoArmarios"></canvas></div></div>
         <div class="dash-box"><h3 class="titulo-barra">Distribuição por Cor</h3>
@@ -197,12 +219,11 @@
   </main>
 
   <!-- ATLAS (painel lateral) -->
-  <button type="button" id="atlasFab" class="atlas-fab" aria-label="Abrir ATLAS" title="Abrir ATLAS"><svg width="52" height="52"><use href="#atlas-robo"/></svg></button>
+  <button type="button" id="atlasFab" class="atlas-fab" aria-label="Abrir ATLAS" title="Abrir ATLAS"><svg width="52" height="41"><use href="#atlas-cabeca"/></svg></button>
 
   <section id="atlas" class="atlas" aria-label="Assistente ATLAS">
-    <svg class="web" viewBox="0 0 330 330" aria-hidden="true"><g><line x1="330" y1="0" x2="0" y2="40"/><line x1="330" y1="0" x2="0" y2="140"/><line x1="330" y1="0" x2="40" y2="260"/><line x1="330" y1="0" x2="150" y2="330"/><line x1="330" y1="0" x2="260" y2="330"/><path d="M290 0Q270 38 296 70M240 0Q205 52 250 120M185 0Q135 70 190 170M120 0Q60 90 130 220M60 0Q20 80 70 190"/></g></svg>
     <div class="ah">
-      <svg class="av" width="78" height="78"><use href="#atlas-robo"/></svg>
+      <svg class="av" width="92" height="105"><use href="#atlas-robo"/></svg>
       <div><h3>ATLAS</h3><p>Assistente de estoque · NASP</p><span class="online" id="atlasOnline">Online</span></div>
       <button type="button" id="btnFecharAtlas" class="atlas-x" aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button>
     </div>
@@ -286,6 +307,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js?v=7"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>
