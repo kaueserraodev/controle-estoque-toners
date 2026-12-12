@@ -429,12 +429,10 @@ function renderTabela() {
   $("listaEstoque").innerHTML = lista.length
     ? lista.map((t, i) => `
       <tr class="${idDestacado === t.id ? "linha-destaque" : ""}" style="animation-delay:${Math.min(i * 0.03, 0.4)}s">
-        <td><strong>${escapar(t.modelo || "-")}</strong></td>
+        <td><strong>${escapar(t.modelo || "-")}</strong><small class="sub-linha">${escapar(t.modeloCompleto || "-")} · ${escapar(t.localidade)}</small></td>
         <td><span class="cl"><i class="dot ${classeCor(t.cor)}"></i>${escapar(t.cor || "-")}</span></td>
         <td>${escapar(t.numArmario)}</td>
         <td>${escapar(t.serie || "-")}</td>
-        <td>${escapar(t.modeloCompleto || "-")}</td>
-        <td>${escapar(t.localidade)}</td>
         <td><span class="q">
           <button type="button" data-acao="menos" data-id="${t.id}" title="Dar baixa de 1" ${t.quantidade <= 0 ? "disabled" : ""}>−</button>
           <b>${t.quantidade}</b>
@@ -448,24 +446,31 @@ function renderTabela() {
           <button type="button" class="excluir" data-acao="excluir" data-id="${t.id}">Excluir</button>
         </div></td>
       </tr>`).join("")
-    : `<tr><td colspan="10" class="vazio">Nenhum toner encontrado.</td></tr>`;
+    : `<tr><td colspan="8" class="vazio">Nenhum toner encontrado.</td></tr>`;
 }
 
 function renderMovs() {
   const box = $("timelineMovs");
   if (!movDisponivel) {
+    $("subMovs").textContent = "Histórico desativado";
     box.innerHTML = `<div class="aviso-sql">O histórico ainda não está ativo. Rode o arquivo <b>supabase.sql</b> no Supabase (SQL Editor) e recarregue.</div>`;
     return;
   }
-  const lista = movs.slice(0, 7);
+  const lista = movs.slice(0, 18);
+  $("subMovs").textContent = movs.length ? `Mostrando as ${lista.length} mais recentes de ${movs.length}` : "Entradas, saídas e ajustes";
+  const nomes = { entrada: "Entrada", saida: "Saída", ajuste: "Ajuste" };
+  const simbolos = { entrada: "+", saida: "−", ajuste: "±" };
   box.innerHTML = lista.length
     ? lista.map(m => `
-      <div class="ev">
-        <div class="ic ${m.tipo}">${m.tipo === "entrada" ? "+" : m.tipo === "saida" ? "−" : "±"}</div>
-        <div><p><b>${m.tipo === "entrada" ? "Entrada" : m.tipo === "saida" ? "Saída" : "Ajuste"} de ${m.quantidade}</b> · ${escapar(m.modelo || "-")}</p>
-        <small>${quando(m.criado_em)} · Armário ${escapar(m.num_armario || "-")}</small></div>
+      <div class="mov-card">
+        <div class="ic ${m.tipo}">${simbolos[m.tipo] || "±"}</div>
+        <div>
+          <p><b>${nomes[m.tipo] || "Movimento"} de ${m.quantidade}</b> · ${escapar(m.modelo || "-")}</p>
+          <small><i class="dot ${classeCor(m.cor)}"></i>${escapar(m.cor || "-")} · Armário ${escapar(m.num_armario || "-")}</small>
+          <small>${m.qtd_antes ?? "?"} → ${m.qtd_depois ?? "?"} un. · ${quando(m.criado_em)}${m.usuario ? ` · ${escapar(String(m.usuario).split("@")[0])}` : ""}</small>
+        </div>
       </div>`).join("")
-    : `<p class="painel-sub" style="margin:0">Nenhuma movimentação registrada ainda.</p>`;
+    : `<p class="painel-sub sem-mov" style="margin:0">Nenhuma movimentação registrada ainda.</p>`;
 }
 
 // ==========================================
@@ -493,7 +498,7 @@ function atualizarGraficos() {
   $("legendaCores").innerHTML = CORES.map((c, i) => `
     <li><i style="background:${PALETA[i]}"></i><span>${c}</span><b>${totalCor ? ((totaisCor[i] / totalCor) * 100).toFixed(1) : "0.0"}%</b></li>`).join("");
 
-  if (!window.Chart || $("conteudoDashboard").hidden) return;
+  if (!window.Chart || $("conteudoDashboard").hidden || $("relatorios").classList.contains("minimizado")) return;
 
   const rotulos = {
     id: "rotulos",
@@ -847,10 +852,14 @@ function renderAtlasScan() {
 
 function msgAtlas(html) {
   const box = $("atlasMensagens");
+  const linha = document.createElement("div");
+  linha.className = "linha-atlas";
+  linha.innerHTML = `<svg class="mini-av" aria-hidden="true"><use href="#atlas-cabeca"/></svg>`;
   const d = document.createElement("div");
   d.className = "msg-atlas";
   d.innerHTML = html;
-  box.appendChild(d);
+  linha.appendChild(d);
+  box.appendChild(linha);
   box.scrollTop = box.scrollHeight;
   return d;
 }
@@ -897,7 +906,7 @@ $("atlasMensagens").addEventListener("click", async e => {
   if (no) return msgAtlas("Tudo bem, cancelei. Nada foi alterado.");
   const feito = await movimentar(pend.id, pend.tipo, pend.qtd);
   const t = estoque.find(i => i.id === pend.id);
-  msgAtlas(feito && t ? `Pronto! <b>${escapar(t.modelo)}</b> agora tem <b>${t.quantidade} un.</b>${status(t) !== "ok" ? ` (${ROTULO[status(t)].toLowerCase()}, mínimo ${t.minimo})` : ""}.` : "Não consegui registrar. Veja a mensagem na tela.");
+  msgAtlas(feito && t ? `Pronto! <b>${escapar(t.modelo)}</b> agora tem <b>${t.quantidade} un.</b>${status(t) !== "ok" ? ` (${ROTULO[status(t)].toLowerCase()}, mínimo ${t.minimo})` : ""}` : "Não consegui registrar. Veja a mensagem na tela.");
 });
 
 function listaHtml(itens, max = 8) {
@@ -1024,6 +1033,35 @@ document.addEventListener("keydown", e => {
     abrirAtlas(true, true);
   }
 });
+
+// ==========================================
+// MINIMIZAR PAINÉIS
+// ==========================================
+const CHAVE_MIN = "paineis_minimizados_nasp";
+function lerMinimizados() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_MIN) || "[]"); } catch (e) { return []; }
+}
+function aplicarMinimizados() {
+  const lista = lerMinimizados();
+  document.querySelectorAll("[data-min]").forEach(b => {
+    const min = lista.includes(b.dataset.min);
+    $(b.dataset.min).classList.toggle("minimizado", min);
+    b.title = min ? "Expandir" : "Minimizar";
+    b.setAttribute("aria-label", min ? "Expandir painel" : "Minimizar painel");
+    b.setAttribute("aria-expanded", String(!min));
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-min]");
+  if (!b) return;
+  const id = b.dataset.min;
+  const lista = lerMinimizados();
+  const novo = lista.includes(id) ? lista.filter(x => x !== id) : [...lista, id];
+  try { localStorage.setItem(CHAVE_MIN, JSON.stringify(novo)); } catch (err) { /* ignora */ }
+  aplicarMinimizados();
+  if (id === "relatorios" && !novo.includes(id)) atualizarGraficos();
+});
+aplicarMinimizados();
 
 // ==========================================
 // MENU LATERAL
