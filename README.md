@@ -101,7 +101,7 @@ controle-estoque-toners/
 3. Abra **SQL Editor**, cole o conteúdo do arquivo `supabase.sql` e clique em **Run**. Ele cria o campo de estoque mínimo e a tabela de movimentações, com as políticas de RLS.
 4. No início do `script.js`, informe a **URL** e a **chave pública (publishable key)** do seu projeto nas constantes `SUPABASE_URL` e `SUPABASE_KEY`.
 
-> Sem o passo 3, o sistema continua funcionando, mas sem histórico de movimentações, sem previsão de esgotamento e com o estoque mínimo padrão (4) para todos os toners.
+> Sem o passo 3, o sistema continua funcionando, mas sem histórico de movimentações, sem previsão de esgotamento e com o estoque mínimo padrão (10) para todos os toners.
 
 ---
 
