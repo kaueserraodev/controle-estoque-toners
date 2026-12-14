@@ -1,412 +1,315 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Controle de Estoque - Toners HP</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
-</head>
-<body>
+/* ===== Variáveis: claro ===== */
+:root {
+  --fundo:#eaf0fa; --fundo-glow:rgba(29,140,255,.10); --superficie:#fff; --painel:#fff;
+  --texto:#0f1b33; --texto-label:#334766; --texto-mutado:#62759a; --primaria:#0f1b33; --secundaria:#1d6fd6;
+  --acento:#1d8cff; --borda:#d5def0; --borda-forte:#b8c8e6; --borda-input:#c3d1ea;
+  --input-bg:#f6f9ff; --auto-bg:#eef3fc; --linha-hover:#e6f0ff; --linha-borda:#e1e8f5; --btn-sec-hover:#e3ebfa;
+  --perigo:#c0262d; --perigo-borda:#f3b6b9; --perigo-bg:#fdecee; --aviso:#b86e00; --aviso-bg:#fff2dc;
+  --ok:#157a49; --ok-bg:#e4f8ec; --ok-borda:#b7e4c6;
+  --side-bg:linear-gradient(180deg,#0b2a55,#071a38); --side-texto:#c9d9f5; --th-bg:#12356b; --th-texto:#fff;
+  --glow:0 8px 26px rgba(16,60,130,.10); --sombra:0 14px 28px rgba(15,35,80,.18);
+  --vermelho:#e0242e; --dourado:#f2b84b; --arco:#5fdcff; --atlas-w:440px;
+}
+body.tema-escuro {
+  --fundo:#050b18; --fundo-glow:rgba(29,140,255,.16); --superficie:#0c1a33; --painel:rgba(11,24,48,.74);
+  --texto:#e9f0ff; --texto-label:#b4c4e4; --texto-mutado:#8095bb; --primaria:#f1f6ff; --secundaria:#4ea8ff;
+  --borda:rgba(60,130,240,.26); --borda-forte:rgba(70,150,255,.5); --borda-input:rgba(80,130,210,.35);
+  --input-bg:rgba(5,12,28,.75); --auto-bg:rgba(8,20,42,.7); --linha-hover:rgba(29,140,255,.12); --linha-borda:rgba(60,110,200,.18);
+  --btn-sec-hover:rgba(40,90,180,.3); --perigo:#ff6b72; --perigo-borda:rgba(255,80,90,.45); --perigo-bg:rgba(120,15,25,.45);
+  --aviso:#ffb02e; --aviso-bg:rgba(255,176,46,.14); --ok:#5ee3a1; --ok-bg:rgba(61,220,151,.14); --ok-borda:rgba(60,170,110,.45);
+  --side-bg:linear-gradient(180deg,#07142c,#040a18); --side-texto:#b9cbea; --th-bg:rgba(20,70,150,.4); --th-texto:#dce9ff;
+  --glow:0 0 0 1px rgba(40,120,255,.07),0 10px 34px rgba(0,60,180,.2); --sombra:0 16px 36px rgba(0,0,0,.5);
+}
 
-<!-- Ícones e robô ATLAS -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".55" stop-color="#c3d1e6"/><stop offset="1" stop-color="#8ea2c0"/></linearGradient>
-    <linearGradient id="g-tela" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset="1" stop-color="#040a18"/></linearGradient>
-    <radialGradient id="g-nucleo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#7cf0ff"/><stop offset="1" stop-color="#14a8d8"/></radialGradient>
-  </defs>
-  <symbol id="atlas-robo" viewBox="0 0 100 114">
-    <ellipse class="robo-anel" cx="50" cy="108" rx="24" ry="4" fill="none" stroke="#35e0ff" stroke-width="1.8"/>
-    <ellipse cx="50" cy="108" rx="14" ry="2.2" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".5"/>
-    <line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
-    <circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
-    <rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-    <rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-    <rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
-    <rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
-    <rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-    <rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-    <path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
-    <circle cx="30" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/><circle cx="70" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/>
-    <rect x="43" y="59" width="14" height="6" rx="2" fill="#16264a"/>
-    <path d="M24 78q-9 6-6 20" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
-    <path d="M24 78q-9 6-6 20" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
-    <circle cx="18" cy="99" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/>
-    <g class="robo-braco"><path d="M77 75q13 1 14-17" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
-      <path d="M77 75q13 1 14-17" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
-      <circle cx="91" cy="55" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/></g>
-    <rect x="26" y="65" width="48" height="38" rx="14" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
-    <rect x="35" y="73" width="30" height="22" rx="9" fill="#0b1630" stroke="#2a4a86"/>
-    <circle cx="50" cy="84" r="9" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".55"/>
-    <circle class="robo-nucleo" cx="50" cy="84" r="6" fill="url(#g-nucleo)"/>
-    <rect x="31" y="98" width="38" height="3" rx="1.5" fill="#8ea2c0" opacity=".6"/>
-  </symbol>
-  <symbol id="atlas-cabeca" viewBox="8 0 84 66">
-    <line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
-    <circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
-    <rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-    <rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-    <rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
-    <rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
-    <rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-    <rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-    <path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
-  </symbol>
-  <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
-  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
-  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-  <symbol id="i-olho" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-olho-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
-  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
-  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
-  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
-  <symbol id="i-caixa" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
-  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
-  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
-  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M5 21V11M12 21V4M19 21v-7"/></symbol>
-  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
-  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
-  <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-</svg>
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+@keyframes entrar { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+@keyframes flash { 0% { background:rgba(34,197,94,.35); } 100% { background:transparent; } }
+@keyframes flutuar { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+@keyframes piscar { 0%,92%,100% { transform:scaleY(1); } 96% { transform:scaleY(.1); } }
+@keyframes anel { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+@keyframes deslizar { from { transform:translateX(100%); } to { transform:none; } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 
-<button type="button" id="temaLogin" class="btn-icone-tema js-tema flutuante" aria-label="Alternar tema"><svg class="ico" width="20" height="20"><use class="js-icone-tema" href="#i-sol"/></svg></button>
+body {
+  margin:0; min-height:100vh; color:var(--texto); line-height:1.5; font-family:"Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(900px 420px at 80% -80px,var(--fundo-glow),transparent 70%),radial-gradient(700px 500px at -10% 110%,var(--fundo-glow),transparent 70%),var(--fundo);
+  background-attachment:fixed; transition:background-color .3s,color .3s;
+}
+h1,h2,h3,.logo strong,.marca-login strong,.kp strong,.arm .n,.sc b { font-family:"Sora","Inter",sans-serif; }
+.ico { fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.robo-olho { transform-box:fill-box; transform-origin:center; animation:piscar 4.5s infinite; }
+.robo-anel { animation:anel 2.4s ease-in-out infinite; }
+:focus-visible { outline:2px solid var(--acento); outline-offset:2px; }
 
-<!-- LOGIN -->
-<section id="telaLogin" class="login-wrapper">
-  <div class="login-card">
-    <div class="marca-login"><strong>NASP</strong><span>Central de Cópias</span></div>
-    <div class="login-cabecalho">
-      <h2>Acesso Restrito</h2>
-      <p>Entre com seu e-mail e senha para gerenciar o estoque.</p>
-    </div>
-    <form id="formLogin" class="login-form">
-      <div class="campo"><label for="loginEmail">E-mail</label>
-        <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email"></div>
-      <div class="campo"><label for="loginSenha">Senha</label>
-        <div class="campo-senha-wrapper">
-          <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
-          <button type="button" class="btn-olho" data-olho="loginSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
-        </div></div>
-      <p id="loginErro" class="login-erro" hidden></p>
-      <p id="loginSucesso" class="login-sucesso" hidden></p>
-      <button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar</button>
-      <button type="button" id="btnEsqueciSenha" class="btn-link-senha">Esqueci minha senha</button>
-    </form>
-  </div>
-</section>
+/* ===== Botões e campos ===== */
+.btn-icone-tema { width:40px; height:40px; border-radius:50%; padding:0; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; background:var(--painel); border:1px solid var(--borda); color:#e8b923; transition:.25s; flex:none; }
+body.tema-escuro .btn-icone-tema { color:#cfe0ff; }
+.btn-icone-tema:hover { border-color:var(--acento); transform:rotate(25deg); }
+.btn-icone-tema.flutuante { position:fixed; top:16px; right:16px; z-index:50; }
+input,select { width:100%; padding:10px 12px; border:1px solid var(--borda-input); border-radius:8px; font:400 13.5px "Inter",sans-serif; color:var(--texto); background:var(--input-bg); transition:border-color .2s,box-shadow .2s; }
+select option,select optgroup { background:var(--superficie); color:var(--texto); }
+input::placeholder { color:var(--texto-mutado); }
+input:focus,select:focus { outline:none; border-color:var(--acento); box-shadow:0 0 0 3px rgba(29,140,255,.22); }
+.campo label { display:block; font-size:12.5px; color:var(--texto-label); margin-bottom:6px; }
+.campo-auto { color:var(--primaria); font-weight:600; cursor:default; }
+.btn { border:1px solid transparent; padding:10px 18px; border-radius:10px; cursor:pointer; font:600 13.5px "Inter",sans-serif; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:.2s; white-space:nowrap; }
+.btn:hover:not(:disabled) { transform:translateY(-1px); }
+.btn:active:not(:disabled) { transform:scale(.97); }
+.btn:disabled { opacity:.6; cursor:not-allowed; }
+.btn-primario { color:#fff; background:linear-gradient(180deg,#2a93ff,#0f6fe0); box-shadow:0 6px 18px rgba(20,120,255,.4); }
+.btn-primario:hover:not(:disabled) { box-shadow:0 8px 24px rgba(20,120,255,.6); }
+.btn-grande { padding:12px 22px; font-size:14.5px; }
+.btn-secundario { background:transparent; color:var(--texto-label); border-color:var(--borda-input); }
+.btn-secundario:hover:not(:disabled) { background:var(--btn-sec-hover); }
+.btn-exportar { background:linear-gradient(180deg,#22a35a,#16793f); color:#fff; }
+.link-acao { margin-left:auto; background:transparent; border:0; color:var(--secundaria); font:600 13px "Inter",sans-serif; cursor:pointer; padding:4px 6px; border-radius:6px; }
+.link-acao:hover { background:var(--btn-sec-hover); }
 
-<!-- NOVA SENHA -->
-<section id="telaNovaSenha" class="login-wrapper" hidden>
-  <div class="login-card">
-    <div class="marca-login"><strong>NASP</strong><span>Central de Cópias</span></div>
-    <div class="login-cabecalho"><h2>Definir Nova Senha</h2><p>Digite a nova senha (mínimo 6 caracteres).</p></div>
-    <form id="formNovaSenha" class="login-form">
-      <div class="campo"><label for="novaSenha">Nova senha</label>
-        <div class="campo-senha-wrapper">
-          <input id="novaSenha" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
-          <button type="button" class="btn-olho" data-olho="novaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
-        </div></div>
-      <div class="campo"><label for="confirmarNovaSenha">Confirmar nova senha</label>
-        <div class="campo-senha-wrapper">
-          <input id="confirmarNovaSenha" type="password" minlength="6" placeholder="Repita a nova senha" required autocomplete="new-password">
-          <button type="button" class="btn-olho" data-olho="confirmarNovaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
-        </div></div>
-      <p id="novaSenhaErro" class="login-erro" hidden></p>
-      <button type="submit" id="btnSalvarNovaSenha" class="btn btn-primario btn-login">Salvar nova senha</button>
-      <button type="button" id="btnCancelarNovaSenha" class="btn btn-secundario btn-login">Cancelar</button>
-    </form>
-  </div>
-</section>
+/* ===== Login ===== */
+.login-wrapper { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 20px; }
+.login-card { width:100%; max-width:410px; padding:30px 28px; border-radius:16px; background:var(--painel); border:1px solid var(--borda); box-shadow:var(--glow); backdrop-filter:blur(8px); animation:entrar .5s both; }
+.marca-login { text-align:center; margin-bottom:18px; }
+.marca-login strong { display:block; font-size:34px; letter-spacing:1px; color:var(--primaria); }
+.marca-login span { font-size:13px; color:var(--texto-mutado); }
+.login-cabecalho { margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--borda); }
+.login-cabecalho h2 { margin:0 0 6px; font-size:19px; color:var(--primaria); }
+.login-cabecalho p { margin:0; font-size:13px; color:var(--texto-mutado); }
+.login-form { display:flex; flex-direction:column; gap:14px; }
+.campo-senha-wrapper { position:relative; display:flex; align-items:center; }
+.campo-senha-wrapper input { padding-right:42px; }
+.btn-olho { position:absolute; right:6px; width:30px; height:30px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--texto-mutado); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.btn-olho:hover { color:var(--acento); background:var(--btn-sec-hover); }
+.login-erro,.login-sucesso { margin:0; padding:9px 12px; border-radius:8px; font-size:12.5px; font-weight:600; }
+.login-erro { background:var(--perigo-bg); color:var(--perigo); border:1px solid var(--perigo-borda); }
+.login-sucesso { background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok-borda); }
+.btn-login { width:100%; padding:12px 16px; font-size:14px; }
+.btn-link-senha { background:transparent; border:0; color:var(--secundaria); font-size:13px; font-weight:600; cursor:pointer; padding:4px; text-decoration:underline; }
+.btn-link-senha:disabled { opacity:.5; cursor:not-allowed; }
 
-<!-- SISTEMA -->
-<div id="sistemaPrincipal" class="shell" hidden>
+/* ===== Estrutura ===== */
+.shell { display:grid; grid-template-columns:224px minmax(0,1fr); min-height:100vh; transition:padding-right .3s; }
+@media (min-width:1500px) { .shell.atlas-aberto { padding-right:var(--atlas-w); } }
+@media (max-width:1700px) { :root { --atlas-w:400px; } }
+.sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; padding:28px 0 20px; background:var(--side-bg); border-right:1px solid var(--borda); }
+.logo { padding:0 24px 20px; margin-bottom:18px; position:relative; color:#fff; }
+.logo strong { display:block; font-size:34px; letter-spacing:1px; line-height:1; }
+.logo span { font-size:13px; color:#cfe0ff; }
+.logo::after { content:""; position:absolute; left:24px; right:0; bottom:0; height:1px; background:linear-gradient(90deg,#2f8cff,transparent); }
+.menu { display:flex; flex-direction:column; gap:4px; }
+.menu-item { display:flex; align-items:center; gap:14px; width:100%; padding:12px 24px; border:0; background:transparent; color:var(--side-texto); font:500 14px "Inter",sans-serif; text-align:left; cursor:pointer; transition:.2s; }
+.menu-item:hover { background:rgba(60,140,255,.14); color:#fff; }
+.menu-item.ativo { color:#fff; background:linear-gradient(90deg,#1d6fe0,rgba(29,111,224,.15)); box-shadow:inset 3px 0 0 #5cb0ff; }
+.menu-item.item-atlas { margin-top:8px; color:#fff; background:linear-gradient(90deg,rgba(53,224,255,.24),rgba(53,224,255,.03)); box-shadow:inset 3px 0 0 #35e0ff; }
+.menu-item.item-atlas:hover { background:linear-gradient(90deg,rgba(53,224,255,.4),rgba(53,224,255,.06)); }
+.badge-menu { margin-left:auto; background:#ff4b52; color:#fff; font-style:normal; font-size:11px; font-weight:700; padding:1px 8px; border-radius:99px; }
+.sidebar-rodape { margin-top:auto; }
+.sidebar-rodape p { margin:0 24px 12px; font:italic 14px/1.5 Georgia,serif; color:#9fb6dd; }
 
-  <aside class="sidebar">
-    <div class="logo"><strong>NASP</strong><span>Central de Cópias</span></div>
-    <nav class="menu">
-      <button type="button" class="menu-item ativo" data-nav="topo"><svg class="ico" width="20" height="20"><use href="#i-casa"/></svg>Painel</button>
-      <button type="button" class="menu-item" data-nav="estoque"><svg class="ico" width="20" height="20"><use href="#i-caixa"/></svg>Estoque</button>
-      <button type="button" class="menu-item" data-nav="movs"><svg class="ico" width="20" height="20"><use href="#i-mov"/></svg>Movimentações</button>
-      <button type="button" class="menu-item" data-nav="reposicao"><svg class="ico" width="20" height="20"><use href="#i-alerta"/></svg>Reposição<i id="badgeRep" class="badge-menu" hidden>0</i></button>
-      <button type="button" class="menu-item" data-nav="relatorios"><svg class="ico" width="20" height="20"><use href="#i-grafico"/></svg>Relatórios</button>
-      <button type="button" class="menu-item item-atlas" data-nav="atlas"><svg class="robo-mini" width="24" height="19"><use href="#atlas-cabeca"/></svg>ATLAS</button>
-    </nav>
-    <div class="sidebar-rodape">
-      <p>Controle inteligente.<br>Resultados reais.</p>
-      <button type="button" id="btnSair" class="menu-item"><svg class="ico" width="20" height="20"><use href="#i-sair"/></svg>Sair</button>
-    </div>
-  </aside>
+.conteudo { padding:24px 28px 0; min-width:0; display:flex; flex-direction:column; }
+.topbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+.topbar-titulo { margin-right:auto; flex:none; }
+.topbar h1 { margin:0; padding-left:16px; font-size:30px; font-weight:600; position:relative; color:var(--primaria); }
+.topbar h1::before { content:""; position:absolute; left:0; top:6px; bottom:6px; width:5px; border-radius:3px; background:var(--acento); box-shadow:0 0 14px var(--acento); }
+.topbar h1 span { color:var(--acento); }
+.topbar p { margin:4px 0 0 16px; font-size:12px; letter-spacing:.3em; color:var(--texto-mutado); }
+.cmd { display:flex; align-items:center; gap:11px; flex:1 1 240px; max-width:400px; min-width:0; padding:8px 14px; border-radius:12px; cursor:pointer; text-align:left; color:#d9e4ff; font:400 13.5px "Inter",sans-serif; background:linear-gradient(90deg,rgba(53,224,255,.16),rgba(8,16,36,.92) 42%); border:1px solid rgba(53,224,255,.5); box-shadow:0 0 22px rgba(53,224,255,.14); transition:.2s; }
+.cmd:hover { box-shadow:0 0 28px rgba(53,224,255,.35); border-color:#35e0ff; }
+.cmd span { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cmd kbd { font:11px "Inter",sans-serif; border:1px solid rgba(53,224,255,.5); color:#7fe9ff; padding:1px 7px; border-radius:5px; }
+.chip-data { display:flex; align-items:center; gap:9px; padding:10px 14px; border-radius:10px; background:var(--painel); border:1px solid var(--borda); font-size:13.5px; }
+.chip-data .ico { color:var(--acento); }
+.avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(29,140,255,.12); border:1.5px solid var(--acento); color:var(--acento); flex:none; }
 
-  <main class="conteudo" id="topo">
-    <div class="topbar">
-      <div class="topbar-titulo">
-        <h1>Controle de <span>Estoque</span></h1>
-        <p>NASP | CENTRAL DE CÓPIAS</p>
-      </div>
-      <button type="button" id="btnCmd" class="cmd"><svg class="robo-mini" width="34" height="27"><use href="#atlas-cabeca"/></svg><span>Pergunte ou mande o ATLAS fazer algo…</span><kbd>Ctrl K</kbd></button>
-      <button type="button" id="btnNovo" class="btn btn-primario"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg>Novo item</button>
-      <div class="chip-data"><svg class="ico" width="18" height="18"><use href="#i-calendario"/></svg><span id="dataHoje"></span></div>
-      <button type="button" class="btn-icone-tema js-tema" aria-label="Alternar tema"><svg class="ico" width="20" height="20"><use class="js-icone-tema" href="#i-sol"/></svg></button>
-      <div class="avatar" id="avatarUsuario" title="Usuário logado"><svg class="ico" width="22" height="22"><use href="#i-usuario"/></svg></div>
-    </div>
+.titulo-barra { position:relative; padding-left:14px; font-size:16.5px; font-weight:600; color:var(--primaria); margin:0; }
+.titulo-barra::before { content:""; position:absolute; left:0; top:3px; bottom:3px; width:4px; border-radius:2px; background:var(--acento); }
 
-    <div id="alertaBanner" class="alerta" hidden>
-      <div class="alerta-ic"><svg class="ico" width="22" height="22"><use href="#i-alerta"/></svg></div>
-      <div><b id="alertaTitulo"></b><p id="alertaTexto"></p></div>
-      <button type="button" class="alerta-btn" id="btnListaRep">Gerar lista de reposição</button>
-      <button type="button" class="alerta-btn sec" id="btnVerItens">Ver itens</button>
-    </div>
+/* ===== Alerta + KPIs ===== */
+.alerta { display:flex; align-items:center; gap:14px; padding:13px 18px; border-radius:12px; margin-bottom:16px; flex-wrap:wrap; background:linear-gradient(90deg,rgba(224,36,46,.22),rgba(224,36,46,.05)); border:1px solid rgba(255,75,82,.5); animation:entrar .4s both; }
+.alerta-ic { width:38px; height:38px; border-radius:10px; background:rgba(255,75,82,.2); color:#ff6b72; display:flex; align-items:center; justify-content:center; flex:none; }
+.alerta b { font-size:14.5px; } .alerta p { margin:1px 0 0; font-size:12.5px; color:var(--perigo); }
+.alerta-btn { margin-left:auto; padding:9px 16px; border-radius:9px; border:0; background:#e8323b; color:#fff; font:600 13px "Inter",sans-serif; cursor:pointer; box-shadow:0 4px 14px rgba(224,36,46,.4); }
+.alerta-btn.sec { margin-left:0; background:transparent; border:1px solid rgba(255,75,82,.55); color:var(--perigo); box-shadow:none; }
+.k4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; }
+.card,.painel,.dash-box { background:var(--painel); border:1px solid var(--borda); border-radius:14px; box-shadow:var(--glow); }
+.card { padding:16px 18px; animation:entrar .5s both; transition:.25s; }
+.card:hover { border-color:var(--borda-forte); transform:translateY(-2px); }
+.kp .l { display:block; font-size:12.5px; color:var(--texto-label); }
+.kp strong { display:block; font-size:32px; font-weight:600; line-height:1.2; color:var(--primaria); }
+.kp .d { font-size:12px; color:var(--texto-mutado); }
+.texto-alerta { color:var(--perigo) !important; }
 
-    <section class="k4">
-      <div class="card kp"><span class="l">Total de unidades</span><strong id="totalUnidades">0</strong><span class="d" id="subUnidades">&nbsp;</span></div>
-      <div class="card kp"><span class="l">Códigos cadastrados</span><strong id="totalModelos">0</strong><span class="d" id="subModelos">&nbsp;</span></div>
-      <div class="card kp"><span class="l">Abaixo do mínimo</span><strong id="kpiAbaixo" class="texto-alerta">0</strong><span class="d" id="subAbaixo">&nbsp;</span></div>
-      <div class="card kp"><span class="l">Movimentações hoje</span><strong id="kpiMovHoje">0</strong><span class="d" id="subMovHoje">&nbsp;</span></div>
-    </section>
+/* ===== Painéis ===== */
+.grid2 { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:16px; margin-bottom:16px; }
+.painel { padding:18px 20px; animation:entrar .5s .08s both; min-width:0; }
+.painel.sem-borda { background:transparent; border:0; box-shadow:none; padding:0; }
+.painel-sub { margin:3px 0 0 14px; font-size:12.5px; color:var(--texto-mutado); }
+.h { display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+.h small { color:var(--texto-mutado); font-size:12px; }
 
-    <div class="grid2">
-      <section class="painel" id="mapa">
-        <div class="h"><h2 class="titulo-barra">Mapa dos armários e Caixa de Fora</h2><small>Unidades por local e por cor</small><button type="button" class="btn-min" data-min="mapa" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-        <div id="mapaArmarios" class="arm4"></div>
-      </section>
-      <section class="painel" id="reposicao">
-        <div class="h"><h2 class="titulo-barra">Reposição recomendada</h2><button type="button" class="link-acao" id="btnVerTodosRep">Ver lista</button><button type="button" class="btn-min" data-min="reposicao" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-        <div id="listaReposicao" class="rep"></div>
-      </section>
-    </div>
+/* Mapa dos armários */
+.arm4 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+@media (min-width:2000px) { .arm4 { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.arm { border:1px solid var(--borda); border-radius:12px; padding:14px; background:var(--auto-bg); }
+.arm.cr { border-color:rgba(255,91,102,.55); }
+.arm .t { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:600; gap:6px; }
+.arm .s { font-size:11.5px; color:var(--texto-mutado); }
+.arm .n { font-size:30px; font-weight:600; margin:8px 0; color:var(--primaria); }
+.arm .n small { font:400 12px "Inter",sans-serif; color:var(--texto-mutado); }
+.stack { display:flex; height:9px; border-radius:6px; overflow:hidden; gap:2px; margin-bottom:11px; background:rgba(120,150,210,.15); }
+.stack i { display:block; min-width:2px; }
+.cores { display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; font-size:12px; color:var(--texto-label); }
+.cores span { display:flex; align-items:center; gap:6px; } .cores b { margin-left:auto; color:var(--texto); }
+.dot { width:9px; height:9px; border-radius:50%; display:inline-block; flex:none; }
+.c-preto { background:#2d5fc4; } .c-ciano { background:#22c3f5; } .c-magenta { background:#a855d6; } .c-amarelo { background:#e5b93c; } .c-padrao { background:#94a3b8; }
+.st { font-size:11.5px; font-weight:700; padding:3px 11px; border-radius:99px; white-space:nowrap; }
+.st.ok { background:var(--ok-bg); color:var(--ok); } .st.baixo { background:var(--aviso-bg); color:var(--aviso); } .st.critico { background:var(--perigo-bg); color:var(--perigo); }
 
-    <section class="painel" id="estoque">
-      <div class="h"><h2 class="titulo-barra">Estoque de toners e tambores</h2><small>Ajuste a quantidade direto na linha</small>
-        <button type="button" class="link-acao" id="btnPdf">Exportar PDF</button><button type="button" class="btn-min" data-min="estoque" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-      <div class="filtros">
-        <input id="pesquisa" placeholder="Pesquisar código, item, armário ou prateleira...">
-        <select id="filtroNumArmario">
-          <option value="">Todos os locais</option>
-          <option value="1">Armário 1 — TONERS E786 &amp; 4303</option>
-          <option value="2">Armário 2 — TONERS 432</option>
-          <option value="3">Armário 3 — TONER X579</option>
-          <option value="4">Armário 4 — TONERS E645 / E646 / E647</option>
-          <option value="NENHUM">NENHUM — CAIXA DE FORA</option>
-        </select>
-        <select id="filtroCor">
-          <option value="">Todas as cores</option>
-          <option value="Preto">Preto</option>
-          <option value="Ciano">Ciano</option>
-          <option value="Magenta">Magenta</option>
-          <option value="Amarelo">Amarelo</option>
-          <option value="N/A">N/A</option>
-        </select>
-        <select id="filtroStatus">
-          <option value="">Todos os status</option>
-          <option value="critico">Crítico</option>
-          <option value="baixo">Baixo</option>
-          <option value="ok">Normal</option>
-        </select>
-      </div>
-      <div class="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th>ITEM / TIPO</th>
-              <th>MODELO COMPLETO</th>
-              <th>COR</th>
-              <th>ARMÁRIO / PRAT.</th>
-              <th>LOCAL / DEPTO</th>
-              <th>QUANTIDADE</th>
-              <th>EST. INICIAL</th>
-              <th>STATUS</th>
-              <th>AÇÕES</th>
-            </tr>
-          </thead>
-          <tbody id="listaEstoque"></tbody>
-        </table>
-      </div>
-    </section>
+/* Reposição */
+.rep { display:flex; flex-direction:column; gap:10px; }
+.ri { display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:center; padding:10px 12px; border:1px solid var(--borda); border-radius:10px; background:var(--auto-bg); }
+.ri b { font-size:13.5px; } .ri small { font-size:12px; color:var(--texto-mutado); margin-left:4px; }
+.ri .lv { grid-column:1/-1; height:6px; border-radius:6px; background:rgba(120,150,210,.2); overflow:hidden; }
+.ri .lv i { display:block; height:100%; border-radius:6px; background:var(--perigo); }
+.ri .lv i.baixo { background:#ffb02e; }
+.ri button { font:600 12px "Inter",sans-serif; color:var(--secundaria); background:transparent; border:1px solid var(--borda-forte); padding:4px 12px; border-radius:7px; cursor:pointer; }
+.ri button:hover { background:var(--btn-sec-hover); }
+.vazio-msg { padding:18px; text-align:center; color:var(--ok); background:var(--ok-bg); border-radius:10px; font-size:13px; font-weight:600; }
 
-    <section class="painel" id="movs">
-      <div class="h"><h2 class="titulo-barra">Últimas movimentações</h2><small id="subMovs">Entradas, saídas e ajustes</small><button type="button" class="btn-min" data-min="movs" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-      <div id="timelineMovs" class="movs-grid"></div>
-    </section>
+/* Tabela */
+.filtros { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+.filtros input { flex:1 1 260px; max-width:360px; } .filtros select { flex:0 1 200px; }
+.filtros input,.filtros select { padding:12px 14px; font-size:14px; }
+.tabela { max-height:72vh; overflow:auto; border:1px solid var(--borda); border-radius:10px; }
+table { width:100%; border-collapse:collapse; min-width:800px; }
+td { white-space:nowrap; }
+.sub-linha { display:block; font-size:12px; color:var(--texto-mutado); margin-top:2px; font-weight:400; }
+th { position:sticky; top:0; z-index:2; background:var(--th-bg); backdrop-filter:blur(6px); color:var(--th-texto); padding:14px 10px; font-size:12px; font-weight:600; text-align:left; letter-spacing:.05em; white-space:nowrap; }
+td { padding:16px 10px; border-top:1px solid var(--linha-borda); font-size:15px; }
+td strong { font-size:15.5px; }
+tbody tr { animation:entrar .3s both; transition:background-color .15s; }
+tbody tr:hover { background:var(--linha-hover); }
+tbody tr.linha-destaque { animation:flash 1.4s ease-out; }
+.vazio { text-align:center; color:var(--texto-mutado); padding:24px; }
+.cl { display:inline-flex; align-items:center; gap:8px; }
+.q { display:inline-flex; align-items:center; border:1px solid var(--borda-input); border-radius:8px; overflow:hidden; }
+.q button { width:34px; height:34px; border:0; background:rgba(29,140,255,.1); color:var(--acento); font:700 15px "Inter",sans-serif; cursor:pointer; }
+.q button:hover:not(:disabled) { background:rgba(29,140,255,.28); } .q button:disabled { opacity:.4; cursor:not-allowed; }
+.q b { min-width:44px; text-align:center; font-size:16px; }
+.acoes { display:flex; gap:5px; }
+.acoes button { padding:7px 9px; font:600 12px "Inter",sans-serif; border-radius:6px; cursor:pointer; border:1px solid var(--borda-input); background:var(--auto-bg); color:var(--primaria); }
+.acoes button:hover { background:var(--btn-sec-hover); }
+.acoes .excluir { color:var(--perigo); border-color:var(--perigo-borda); } .acoes .excluir:hover { background:var(--perigo-bg); }
 
-    <section class="painel sem-borda" id="relatorios">
-      <div class="h"><h2 class="titulo-barra">Relatórios</h2><button type="button" id="btnToggleDashboard" class="btn btn-secundario">Ocultar gráficos</button><button type="button" class="btn-min" data-min="relatorios" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-      <div id="conteudoDashboard" class="dashboard-grid">
-        <div class="dash-box"><h3 class="titulo-barra">Unidades por Local</h3><div class="canvas-wrapper"><canvas id="graficoArmarios"></canvas></div></div>
-        <div class="dash-box"><h3 class="titulo-barra">Distribuição por Cor</h3>
-          <div class="donut-linha"><div class="canvas-wrapper donut"><canvas id="graficoCores"></canvas></div><ul id="legendaCores" class="legenda"></ul></div></div>
-      </div>
-    </section>
+/* Movimentações */
+.movs-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:12px; }
+.mov-card { display:flex; gap:13px; align-items:flex-start; padding:14px 16px; border:1px solid var(--borda); border-radius:12px; background:var(--auto-bg); animation:entrar .3s both; }
+.mov-card .ic { width:38px; height:38px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:19px; background:var(--superficie); border:1px solid; }
+.mov-card .ic.entrada { color:var(--ok); border-color:rgba(61,220,151,.6); } .mov-card .ic.saida { color:var(--perigo); border-color:rgba(255,91,102,.6); } .mov-card .ic.ajuste { color:var(--aviso); border-color:rgba(255,176,46,.6); }
+.mov-card p { margin:0; font-size:14.5px; } .mov-card small { display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--texto-mutado); margin-top:3px; }
+.movs-grid .aviso-sql,.movs-grid .sem-mov { grid-column:1/-1; }
+.btn-min { margin-left:auto; width:34px; height:34px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; background:transparent; border:1px solid var(--borda-input); color:var(--texto-label); cursor:pointer; transition:.2s; flex:none; }
+.btn-min:hover { background:var(--btn-sec-hover); border-color:var(--acento); color:var(--acento); }
+.link-acao + .btn-min,#btnToggleDashboard + .btn-min { margin-left:0; } #btnToggleDashboard { margin-left:auto; }
+.btn-min svg { transition:transform .25s; }
+.minimizado .btn-min svg { transform:rotate(180deg); }
+.painel.minimizado > :not(.h) { display:none !important; }
+.painel.minimizado .h { margin-bottom:0; }
 
-    <footer>
-      <p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
-      <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
-    </footer>
-  </main>
+/* Timeline (legado) */
+.tl { display:flex; flex-direction:column; gap:14px; position:relative; }
+.tl::before { content:""; position:absolute; left:15px; top:8px; bottom:8px; width:1px; background:var(--borda); }
+.ev { display:flex; gap:12px; align-items:flex-start; position:relative; }
+.ev .ic { width:31px; height:31px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; background:var(--superficie); border:1px solid; }
+.ev .entrada { color:var(--ok); border-color:rgba(61,220,151,.6); } .ev .saida { color:var(--perigo); border-color:rgba(255,91,102,.6); } .ev .ajuste { color:var(--aviso); border-color:rgba(255,176,46,.6); }
+.ev p { margin:0; font-size:13.5px; } .ev small { font-size:12px; color:var(--texto-mutado); }
+.aviso-sql { font-size:12.5px; color:var(--aviso); background:var(--aviso-bg); border-radius:10px; padding:12px; }
 
-  <!-- ATLAS (painel lateral) -->
-  <button type="button" id="atlasFab" class="atlas-fab" aria-label="Abrir ATLAS" title="Abrir ATLAS"><svg width="52" height="41"><use href="#atlas-cabeca"/></svg></button>
+/* Relatórios */
+.dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+.dash-box { padding:16px; min-width:0; }
+.dash-box h3 { margin:0 0 14px; }
+.canvas-wrapper { position:relative; height:230px; }
+.donut-linha { display:flex; align-items:center; gap:18px; }
+.canvas-wrapper.donut { width:200px; height:200px; flex:none; }
+.legenda { list-style:none; margin:0; padding:0; flex:1; display:flex; flex-direction:column; gap:11px; font-size:13px; }
+.legenda li { display:flex; align-items:center; gap:10px; } .legenda i { width:12px; height:12px; border-radius:3px; flex:none; }
+.legenda span { flex:1; color:var(--texto-label); } .legenda b { font-weight:600; }
 
-  <section id="atlas" class="atlas" aria-label="Assistente ATLAS">
-    <div class="ah">
-      <svg class="av" width="92" height="105"><use href="#atlas-robo"/></svg>
-      <div><h3>ATLAS</h3><p>Assistente de estoque · NASP</p><span class="online" id="atlasOnline">Online</span></div>
-      <button type="button" id="btnFecharAtlas" class="atlas-x" aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="scan">
-      <div class="sc"><span>CRÍTICOS</span><b id="scCriticos" class="r">0</b><small id="scCriticosSub">&nbsp;</small></div>
-      <div class="sc"><span>ESGOTA EM</span><b id="scEsgota">—</b><small id="scEsgotaSub">&nbsp;</small></div>
-      <div class="sc"><span>HOJE</span><b id="scHoje">0</b><small>movimentações</small></div>
-    </div>
-    <div class="chat" id="atlasMensagens"></div>
-    <div class="sug" id="atlasSugestoes">
-      <button type="button" data-pergunta="Gerar lista de reposição">Gerar lista de reposição</button>
-      <button type="button" data-pergunta="Resumo do dia">Resumo do dia</button>
-      <button type="button" data-pergunta="O que está na caixa de fora?">Caixa de fora</button>
-      <button type="button" data-pergunta="Qual armário está mais vazio?">Armário mais vazio</button>
-      <button type="button" data-pergunta="Explicar gráficos">Explicar gráficos</button>
-      <button type="button" data-pergunta="Exportar PDF">Exportar PDF</button>
-      <button type="button" data-pergunta="Ajuda">Ajuda</button>
-    </div>
-    <form id="formAtlas" class="inp">
-      <input id="inputAtlas" type="text" placeholder="Ex.: dá baixa em 2 do W9152MC" autocomplete="off">
-      <button type="submit" class="go" aria-label="Enviar"><svg class="ico" width="16" height="16"><use href="#i-enviar"/></svg></button>
-    </form>
-  </section>
+/* ===== Modais ===== */
+.modal { position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(2,6,16,.7); backdrop-filter:blur(4px); animation:entrar .2s both; }
+.modal-card { width:100%; max-width:440px; max-height:92vh; overflow-y:auto; padding:22px 24px; border-radius:16px; background:var(--superficie); border:1px solid var(--borda-forte); box-shadow:var(--sombra); }
+.modal-card.larga { max-width:900px; }
+.modal-topo { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; }
+.formulario { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+.botoes { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; margin-top:18px; }
 
-  <!-- MODAL: cadastro/edição -->
-  <div id="modalForm" class="modal" hidden>
-    <div class="modal-card larga" role="dialog" aria-modal="true" aria-labelledby="tituloFormulario">
-      <div class="modal-topo"><div><h2 class="titulo-barra" id="tituloFormulario">Cadastrar item</h2><p class="painel-sub">Preencha os dados conforme a planilha do NASP</p></div>
-        <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
-      <form id="formulario">
-        <div class="formulario">
-          <div class="campo">
-            <label for="itemTipo">Item</label>
-            <select id="itemTipo">
-              <option value="Cartucho de Toner HP">Cartucho de Toner HP</option>
-              <option value="Tambor de Imagem HP">Tambor de Imagem HP</option>
-            </select>
-          </div>
-          <div class="campo">
-            <label for="tipoImpressao">Tipo</label>
-            <input id="tipoImpressao" value="LASER JET" required>
-          </div>
-          <div class="campo">
-            <label for="modelo">Modelo Completo (Código)</label>
-            <select id="modelo" required>
-              <option value="">Selecione o código</option>
-              <optgroup label="Armário 1 — TONERS E786 & 4303">
-                <option value="W9150MC">W9150MC — Preto</option>
-                <option value="W9151MC">W9151MC — Ciano</option>
-                <option value="W9152MC">W9152MC — Amarelo</option>
-                <option value="W9153MC">W9153MC — Magenta</option>
-              </optgroup>
-              <optgroup label="Armário 2 — TONERS 432">
-                <option value="W2150XC">W2150XC — Preto</option>
-                <option value="W2151XC">W2151XC — Ciano</option>
-                <option value="W2152XC">W2152XC — Amarelo</option>
-                <option value="W2153XC">W2153XC — Magenta</option>
-                <option value="W9008MZ">W9008MZ — Preto</option>
-                <option value="W9024MZ">W9024MZ — Preto</option>
-                <option value="Q7432A">Q7432A — N/A</option>
-                <option value="W1332AC">W1332AC — Tambor Preto</option>
-              </optgroup>
-              <optgroup label="Armário 3 & 4 — X579 / E645 / E646 / E647">
-                <option value="W9250MC">W9250MC — Preto</option>
-                <option value="W9251MC">W9251MC — Ciano</option>
-                <option value="W9252MC">W9252MC — Amarelo</option>
-                <option value="W9253MC">W9253MC — Magenta</option>
-                <option value="W1330XZ">W1330XZ — Preto</option>
-              </optgroup>
-            </select>
-          </div>
-          <div class="campo">
-            <label for="cor">Cor</label>
-            <input id="cor" placeholder="Automático" readonly class="campo-auto">
-          </div>
-          <div class="campo">
-            <label for="numArmario">Nº Armário</label>
-            <select id="numArmario">
-              <option value="1">1 — TONERS E786 &amp; 4303</option>
-              <option value="2">2 — TONERS 432</option>
-              <option value="3">3 — TONER X579</option>
-              <option value="4">4 — TONERS E645 / E646 / E647</option>
-              <option value="NENHUM">NENHUM — CAIXA DE FORA</option>
-            </select>
-          </div>
-          <div class="campo">
-            <label for="armario">Armário</label>
-            <input id="armario" value="TONERS E786 & 4303" required>
-          </div>
-          <div class="campo">
-            <label for="prateleira">Nº Prateleira</label>
-            <select id="prateleira">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="-">- (Sem prateleira)</option>
-            </select>
-          </div>
-          <div class="campo">
-            <label for="localidade">Localidade</label>
-            <input id="localidade" value="NASP">
-          </div>
-          <div class="campo">
-            <label for="departamento">Departamento</label>
-            <input id="departamento" value="CENTRAL DE CÓPIAS">
-          </div>
-          <div class="campo">
-            <label for="quantidade">Quantidade Atual</label>
-            <input id="quantidade" type="number" min="0" value="1" required>
-          </div>
-          <div class="campo">
-            <label for="estoqueInicial">Estoque Inicial</label>
-            <input id="estoqueInicial" type="number" min="0" value="1" required>
-          </div>
-          <div class="campo">
-            <label for="estoqueMinimo">Estoque Mínimo</label>
-            <input id="estoqueMinimo" type="number" min="0" value="4" required>
-          </div>
-        </div>
-        <div class="botoes">
-          <button class="btn btn-secundario" type="button" id="btnLimpar">Limpar</button>
-          <button class="btn btn-primario btn-grande" type="submit" id="btnSalvar"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg><span>Salvar item</span></button>
-        </div>
-      </form>
-    </div>
-  </div>
+/* ===== ATLAS (robô) ===== */
+@keyframes acenar { 0%,100% { transform:rotate(-10deg); } 50% { transform:rotate(16deg); } }
+@keyframes nucleo { 0%,100% { opacity:.75; transform:scale(1); } 50% { opacity:1; transform:scale(1.18); } }
+@keyframes varrer { from { background-position:0 0; } to { background-position:0 36px; } }
+.robo-braco { transform-box:fill-box; transform-origin:0% 100%; animation:acenar 2.2s ease-in-out infinite; }
+.robo-nucleo,.robo-antena { transform-box:fill-box; transform-origin:center; animation:nucleo 1.8s ease-in-out infinite; }
+.atlas-fab { position:fixed; right:24px; bottom:24px; z-index:90; width:76px; height:76px; border-radius:50%; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 25%,#1a3b72,#08142c 70%); border:2px solid #35e0ff; box-shadow:0 10px 30px rgba(53,224,255,.32),inset 0 0 18px rgba(53,224,255,.2); animation:flutuar 3.2s ease-in-out infinite; }
+.atlas-aberto .atlas-fab { display:none; }
+.atlas { position:fixed; top:0; right:0; bottom:0; z-index:100; width:var(--atlas-w); max-width:100vw; display:flex; flex-direction:column; overflow:hidden; color:#e6f1ff;
+  background:radial-gradient(rgba(53,224,255,.09) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(180deg,#071226,#050b1a);
+  border-left:1px solid rgba(53,224,255,.45); box-shadow:-18px 0 50px rgba(53,224,255,.1); transform:translateX(105%); transition:transform .3s; }
+.atlas-aberto .atlas { transform:none; }
+.ah { position:relative; display:flex; align-items:center; gap:16px; padding:16px 20px 14px; border-bottom:1px solid rgba(53,224,255,.3); background:linear-gradient(180deg,rgba(53,224,255,.1),transparent); }
+.ah .av { flex:none; filter:drop-shadow(0 0 14px rgba(53,224,255,.45)); animation:flutuar 4s ease-in-out infinite; }
+.ah h3 { margin:0; font-size:24px; letter-spacing:.2em; font-weight:700; color:#fff; text-shadow:0 0 14px rgba(53,224,255,.7); }
+.ah p { margin:2px 0 0; font-size:12px; color:#8fb3d9; }
+.online { display:inline-flex; align-items:center; gap:6px; font-size:11px; color:#5cf2b0; margin-top:6px; }
+.online::before { content:""; width:7px; height:7px; border-radius:50%; background:#5cf2b0; box-shadow:0 0 8px #5cf2b0; }
+.atlas-x { margin-left:auto; align-self:flex-start; background:transparent; border:0; color:var(--texto-mutado); cursor:pointer; padding:6px; border-radius:8px; display:inline-flex; }
+.atlas-x:hover { background:var(--btn-sec-hover); color:var(--texto); }
+.atlas .atlas-x { color:#8fb3d9; } .atlas .atlas-x:hover { background:rgba(255,255,255,.1); color:#fff; }
+.scan { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:12px 20px; }
+.sc { padding:9px 11px; border-radius:10px; border:1px solid rgba(53,224,255,.28); border-top:2px solid #35e0ff; background:rgba(8,20,44,.8); }
+.sc span { display:block; font:600 10px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.1em; color:#7fb2d8; }
+.sc b { display:block; font-size:21px; font-weight:600; line-height:1.25; }
+.sc b.r { color:#ff6b72; } .sc small { display:block; font-size:10.5px; color:#35e0ff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chat { position:relative; flex:1; padding:6px 20px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; scroll-behavior:smooth; }
+.ins { border:1px solid rgba(255,107,114,.45); border-left:3px solid #ff6b72; background:rgba(120,15,25,.28); border-radius:4px 12px 12px 4px; padding:10px 13px; font-size:12.5px; line-height:1.45; flex:none; }
+.ins .tag { display:block; font:700 10px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.12em; color:#ffb3b8; margin-bottom:3px; }
+.linha-atlas { display:flex; gap:9px; align-items:flex-end; max-width:96%; }
+.mini-av { flex:none; width:32px; height:25px; padding:3px; border-radius:50%; box-sizing:content-box; background:#0a1a38; border:1px solid rgba(53,224,255,.5); margin-bottom:2px; }
+.msg-usuario { align-self:flex-end; max-width:84%; background:linear-gradient(180deg,#2a93ff,#0f6fe0); padding:9px 13px; border-radius:14px 14px 3px 14px; font-size:12.5px; animation:entrar .2s both; word-break:break-word; }
+.msg-atlas { border:1px solid rgba(53,224,255,.3); background:rgba(10,24,50,.9); padding:11px 13px; border-radius:14px 14px 14px 3px; font-size:12.5px; line-height:1.5; animation:entrar .2s both; min-width:0; }
+.msg-atlas .row { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid rgba(53,224,255,.18); margin-top:6px; }
+.msg-atlas .row span { color:#8fb3d9; }
+.acts { display:flex; gap:8px; margin-top:10px; }
+.acts button { font:600 12px "Inter",sans-serif; padding:7px 14px; border-radius:8px; cursor:pointer; }
+.acts .y { border:0; color:#031018; background:linear-gradient(180deg,#5cf0ff,#1fb8e6); box-shadow:0 4px 14px rgba(53,224,255,.4); }
+.acts .n { background:transparent; border:1px solid rgba(143,179,217,.5); color:#bcd6f2; }
+.acts button:disabled { opacity:.45; cursor:not-allowed; }
+.sug { position:relative; display:flex; flex-wrap:wrap; gap:7px; padding:8px 20px; }
+.sug button { font:600 11.5px "Inter",sans-serif; padding:6px 12px; border-radius:99px; border:1px solid rgba(53,224,255,.45); color:#7fe9ff; background:rgba(53,224,255,.06); cursor:pointer; }
+.sug button:hover { background:rgba(53,224,255,.18); }
+.inp { position:relative; display:flex; align-items:center; gap:10px; margin:6px 20px 18px; padding:8px 8px 8px 14px; border-radius:14px; background:rgba(4,10,24,.95); border:1px solid rgba(53,224,255,.5); box-shadow:0 0 18px rgba(53,224,255,.14); }
+.inp input { background:transparent; border:0; color:#e6f1ff; padding:6px 0; box-shadow:none; }
+.inp input:focus { box-shadow:none; }
+.inp .go { width:36px; height:36px; flex:none; border:0; border-radius:10px; background:linear-gradient(180deg,#5cf0ff,#1fb8e6); color:#031018; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 
-  <!-- MODAL: entrada/saída -->
-  <div id="modalMov" class="modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true">
-      <div class="modal-topo"><div><h2 class="titulo-barra" id="movTitulo">Registrar entrada</h2><p class="painel-sub" id="movSub"></p></div>
-        <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
-      <form id="formMov" class="login-form">
-        <div class="campo"><label for="movQtd">Quantidade</label><input id="movQtd" type="number" min="1" value="1" required></div>
-        <div class="botoes"><button type="button" class="btn btn-secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn-primario" id="btnConfirmarMov">Confirmar</button></div>
-      </form>
-    </div>
-  </div>
+/* ===== Toast e rodapé ===== */
+.toast-notificacao { position:fixed; left:50%; bottom:24px; transform:translate(-50%,16px); background:#0d2f66; color:#fff; border-left:4px solid #38bdf8; padding:12px 18px; border-radius:8px; font-size:13px; font-weight:600; box-shadow:var(--sombra); z-index:9999; opacity:0; pointer-events:none; transition:.3s; max-width:90vw; }
+.toast-notificacao.visivel { opacity:1; transform:translate(-50%,0); }
+.toast-notificacao.erro { background:#8f1d24; border-left-color:#fca5a5; }
+footer { text-align:center; padding:20px 16px 26px; color:var(--texto-mutado); font-size:12px; margin-top:auto; }
+footer p { margin:0; } .footer-copy { margin-top:4px; opacity:.85; }
 
-  <!-- MODAL: lista de reposição -->
-  <div id="modalRep" class="modal" hidden>
-    <div class="modal-card larga" role="dialog" aria-modal="true">
-      <div class="modal-topo"><div><h2 class="titulo-barra">Lista de reposição</h2><p class="painel-sub">Sugestão: repor até o dobro do estoque mínimo</p></div>
-        <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
-      <div class="tabela"><table><thead><tr><th>ITEM</th><th>CÓDIGO</th><th>COR</th><th>ARMÁRIO / PRAT.</th><th>ATUAL</th><th>MÍNIMO</th><th>COMPRAR</th></tr></thead><tbody id="corpoReposicao"></tbody></table></div>
-      <div class="botoes"><button type="button" class="btn btn-secundario" id="btnCopiarRep">Copiar lista</button><button type="button" class="btn btn-exportar" id="btnPdfRep">Exportar PDF</button></div>
-    </div>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js?v=10"></script>
-</body>
-</html>
+/* ===== Responsivo ===== */
+@media (max-width:1280px) { .k4 { grid-template-columns:repeat(2,minmax(0,1fr)); } .grid2 { grid-template-columns:1fr; } }
+@media (max-width:980px) {
+  .shell { grid-template-columns:1fr; }
+  .sidebar { position:static; height:auto; padding:12px 0 6px; flex-direction:row; flex-wrap:wrap; align-items:center; }
+  .logo { padding:0 18px; margin:0; } .logo::after,.sidebar-rodape p { display:none; } .logo strong { font-size:26px; }
+  .menu { flex-direction:row; flex-wrap:wrap; gap:2px; flex:1; }
+  .menu-item { width:auto; padding:9px 11px; font-size:13px; } .menu-item .ico { display:none; } .menu-item.item-atlas { margin:0; }
+  .sidebar-rodape { margin:0; } .conteudo { padding:18px 16px 0; }
+}
+@media (max-width:620px) {
+  .k4 { grid-template-columns:1fr 1fr; } .topbar h1 { font-size:24px; } .topbar p { letter-spacing:.18em; }
+  .cmd { order:5; } .donut-linha { flex-direction:column; } .atlas { width:100vw; } .chip-data { display:none; }
+}
