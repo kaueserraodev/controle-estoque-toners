@@ -405,7 +405,7 @@ function renderMapa() {
     const baixo = itens.some(t => status(t) === "baixo");
     const st = crit ? ["critico", "Crítico"] : baixo ? ["baixo", "Atenção"] : ["ok", "Normal"];
     const titulo = n === "NENHUM" ? "Caixa de Fora" : `Armário ${n}`;
-    const sub = n === "4" ? "TONERS E645 / E646 / E647" : (MAPA_ARMARIOS[n] || "");
+    const sub = MAPA_ARMARIOS[n] || "";
     return `
       <div class="arm ${crit ? "cr" : ""}">
         <div class="t">${titulo}<span class="st ${st[0]}">${st[1]}</span></div>
