@@ -5,7 +5,6 @@ Sistema web responsivo para gerenciamento e controle de inventário de toners HP
 Além do CRUD de estoque, o sistema conta com **alertas de reposição**, **estoque mínimo por toner**, **histórico de movimentações** e o **ATLAS**, um assistente virtual que executa comandos e responde sobre o estoque.
 
 **Acesse:** https://kaueserraodev.github.io/controle-estoque-toners/
-
 ---
 
 ## Funcionalidades
