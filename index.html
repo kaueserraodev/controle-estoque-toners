@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -149,7 +149,7 @@
         <p>NASP | CENTRAL DE CÓPIAS</p>
       </div>
       <button type="button" id="btnCmd" class="cmd"><svg class="robo-mini" width="34" height="27"><use href="#atlas-cabeca"/></svg><span>Pergunte ou mande o ATLAS fazer algo…</span><kbd>Ctrl K</kbd></button>
-      <button type="button" id="btnNovo" class="btn btn-primario"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg>Novo toner</button>
+      <button type="button" id="btnNovo" class="btn btn-primario"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg>Novo item</button>
       <div class="chip-data"><svg class="ico" width="18" height="18"><use href="#i-calendario"/></svg><span id="dataHoje"></span></div>
       <button type="button" class="btn-icone-tema js-tema" aria-label="Alternar tema"><svg class="ico" width="20" height="20"><use class="js-icone-tema" href="#i-sol"/></svg></button>
       <div class="avatar" id="avatarUsuario" title="Usuário logado"><svg class="ico" width="22" height="22"><use href="#i-usuario"/></svg></div>
@@ -171,7 +171,7 @@
 
     <div class="grid2">
       <section class="painel" id="mapa">
-        <div class="h"><h2 class="titulo-barra">Mapa dos armários</h2><small>Unidades por armário e por cor</small><button type="button" class="btn-min" data-min="mapa" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+        <div class="h"><h2 class="titulo-barra">Mapa dos armários e Caixa de Fora</h2><small>Unidades por local e por cor</small><button type="button" class="btn-min" data-min="mapa" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
         <div id="mapaArmarios" class="arm4"></div>
       </section>
       <section class="painel" id="reposicao">
@@ -181,32 +181,62 @@
     </div>
 
     <section class="painel" id="estoque">
-        <div class="h"><h2 class="titulo-barra">Estoque de toners</h2><small>Ajuste a quantidade direto na linha</small>
-          <button type="button" class="link-acao" id="btnPdf">Exportar PDF</button><button type="button" class="btn-min" data-min="estoque" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-        <div class="filtros">
-          <input id="pesquisa" placeholder="Pesquisar código, série ou modelo...">
-          <select id="filtroNumArmario"><option value="">Todos os armários</option>
-            <option value="1">Armário 1 — TONERS E786 &amp; 4303</option><option value="2">Armário 2 — TONERS 432</option>
-            <option value="3">Armário 3 — TONER X579</option><option value="4">Armário 4 — TONERS E645</option></select>
-          <select id="filtroCor"><option value="">Todas as cores</option><option>Preto</option><option>Ciano</option><option>Magenta</option><option>Amarelo</option></select>
-          <select id="filtroStatus"><option value="">Todos os status</option><option value="critico">Crítico</option><option value="baixo">Baixo</option><option value="ok">Normal</option></select>
-        </div>
-        <div class="tabela">
-          <table>
-            <thead><tr><th>CÓDIGO / MODELO</th><th>COR</th><th>ARMÁRIO</th><th>SÉRIE</th><th>QUANTIDADE</th><th>MÍN.</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
-            <tbody id="listaEstoque"></tbody>
-          </table>
-        </div>
-      </section>
-      <section class="painel" id="movs">
-        <div class="h"><h2 class="titulo-barra">Últimas movimentações</h2><small id="subMovs">Entradas, saídas e ajustes</small><button type="button" class="btn-min" data-min="movs" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-        <div id="timelineMovs" class="movs-grid"></div>
-      </section>
+      <div class="h"><h2 class="titulo-barra">Estoque de toners e tambores</h2><small>Ajuste a quantidade direto na linha</small>
+        <button type="button" class="link-acao" id="btnPdf">Exportar PDF</button><button type="button" class="btn-min" data-min="estoque" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+      <div class="filtros">
+        <input id="pesquisa" placeholder="Pesquisar código, item, armário ou prateleira...">
+        <select id="filtroNumArmario">
+          <option value="">Todos os locais</option>
+          <option value="1">Armário 1 — TONERS E786 &amp; 4303</option>
+          <option value="2">Armário 2 — TONERS 432</option>
+          <option value="3">Armário 3 — TONER X579</option>
+          <option value="4">Armário 4 — TONERS E645 / E646 / E647</option>
+          <option value="NENHUM">NENHUM — CAIXA DE FORA</option>
+        </select>
+        <select id="filtroCor">
+          <option value="">Todas as cores</option>
+          <option value="Preto">Preto</option>
+          <option value="Ciano">Ciano</option>
+          <option value="Magenta">Magenta</option>
+          <option value="Amarelo">Amarelo</option>
+          <option value="N/A">N/A</option>
+        </select>
+        <select id="filtroStatus">
+          <option value="">Todos os status</option>
+          <option value="critico">Crítico</option>
+          <option value="baixo">Baixo</option>
+          <option value="ok">Normal</option>
+        </select>
+      </div>
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>ITEM / TIPO</th>
+              <th>MODELO COMPLETO</th>
+              <th>COR</th>
+              <th>ARMÁRIO / PRAT.</th>
+              <th>LOCAL / DEPTO</th>
+              <th>QUANTIDADE</th>
+              <th>EST. INICIAL</th>
+              <th>STATUS</th>
+              <th>AÇÕES</th>
+            </tr>
+          </thead>
+          <tbody id="listaEstoque"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="painel" id="movs">
+      <div class="h"><h2 class="titulo-barra">Últimas movimentações</h2><small id="subMovs">Entradas, saídas e ajustes</small><button type="button" class="btn-min" data-min="movs" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+      <div id="timelineMovs" class="movs-grid"></div>
+    </section>
 
     <section class="painel sem-borda" id="relatorios">
       <div class="h"><h2 class="titulo-barra">Relatórios</h2><button type="button" id="btnToggleDashboard" class="btn btn-secundario">Ocultar gráficos</button><button type="button" class="btn-min" data-min="relatorios" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
       <div id="conteudoDashboard" class="dashboard-grid">
-        <div class="dash-box"><h3 class="titulo-barra">Unidades por Armário</h3><div class="canvas-wrapper"><canvas id="graficoArmarios"></canvas></div></div>
+        <div class="dash-box"><h3 class="titulo-barra">Unidades por Local</h3><div class="canvas-wrapper"><canvas id="graficoArmarios"></canvas></div></div>
         <div class="dash-box"><h3 class="titulo-barra">Distribuição por Cor</h3>
           <div class="donut-linha"><div class="canvas-wrapper donut"><canvas id="graficoCores"></canvas></div><ul id="legendaCores" class="legenda"></ul></div></div>
       </div>
@@ -236,14 +266,14 @@
     <div class="sug" id="atlasSugestoes">
       <button type="button" data-pergunta="Gerar lista de reposição">Gerar lista de reposição</button>
       <button type="button" data-pergunta="Resumo do dia">Resumo do dia</button>
-      <button type="button" data-pergunta="O que vai acabar primeiro?">Previsão</button>
+      <button type="button" data-pergunta="O que está na caixa de fora?">Caixa de fora</button>
       <button type="button" data-pergunta="Qual armário está mais vazio?">Armário mais vazio</button>
       <button type="button" data-pergunta="Explicar gráficos">Explicar gráficos</button>
       <button type="button" data-pergunta="Exportar PDF">Exportar PDF</button>
       <button type="button" data-pergunta="Ajuda">Ajuda</button>
     </div>
     <form id="formAtlas" class="inp">
-      <input id="inputAtlas" type="text" placeholder="Ex.: dá baixa em 2 do W2150XC" autocomplete="off">
+      <input id="inputAtlas" type="text" placeholder="Ex.: dá baixa em 2 do W9152MC" autocomplete="off">
       <button type="submit" class="go" aria-label="Enviar"><svg class="ico" width="16" height="16"><use href="#i-enviar"/></svg></button>
     </form>
   </section>
@@ -251,30 +281,100 @@
   <!-- MODAL: cadastro/edição -->
   <div id="modalForm" class="modal" hidden>
     <div class="modal-card larga" role="dialog" aria-modal="true" aria-labelledby="tituloFormulario">
-      <div class="modal-topo"><div><h2 class="titulo-barra" id="tituloFormulario">Cadastrar toner</h2><p class="painel-sub">Preencha os dados do toner</p></div>
+      <div class="modal-topo"><div><h2 class="titulo-barra" id="tituloFormulario">Cadastrar item</h2><p class="painel-sub">Preencha os dados conforme a planilha do NASP</p></div>
         <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
       <form id="formulario">
         <div class="formulario">
-          <div class="campo"><label for="numArmario">Nº Armário</label>
-            <select id="numArmario"><option value="1">Armário 1</option><option value="2">Armário 2</option><option value="3">Armário 3</option><option value="4">Armário 4</option></select></div>
-          <div class="campo"><label for="armario">Linha de Toners</label><input id="armario" readonly class="campo-auto"></div>
-          <div class="campo"><label for="modelo">Código de Identificação Toner</label>
-            <select id="modelo"><option value="">Selecione o código</option>
-              <optgroup label="HP Color LaserJet Pro">
-                <option value="W2150XC">W2150XC — Preto</option><option value="W2151XC">W2151XC — Ciano</option>
-                <option value="W2152XC">W2152XC — Amarelo</option><option value="W2153XC">W2153XC — Magenta</option>
-              </optgroup></select></div>
-          <div class="campo"><label for="cor">Cor</label><input id="cor" placeholder="Automático" readonly class="campo-auto"></div>
-          <div class="campo"><label for="serie">Série</label><input id="serie" placeholder="Número de série"></div>
-          <div class="campo"><label for="modeloCompleto">Modelo completo</label><input id="modeloCompleto"></div>
-          <div class="campo"><label for="localidade">Localidade</label><input id="localidade"></div>
-          <div class="campo"><label for="departamento">Departamento</label><input id="departamento"></div>
-          <div class="campo"><label for="quantidade">Quantidade</label><input id="quantidade" type="number" min="0" value="1" required></div>
-          <div class="campo"><label for="estoqueMinimo">Estoque mínimo</label><input id="estoqueMinimo" type="number" min="0" value="4" required></div>
+          <div class="campo">
+            <label for="itemTipo">Item</label>
+            <select id="itemTipo">
+              <option value="Cartucho de Toner HP">Cartucho de Toner HP</option>
+              <option value="Tambor de Imagem HP">Tambor de Imagem HP</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="tipoImpressao">Tipo</label>
+            <input id="tipoImpressao" value="LASER JET" required>
+          </div>
+          <div class="campo">
+            <label for="modelo">Modelo Completo (Código)</label>
+            <select id="modelo" required>
+              <option value="">Selecione o código</option>
+              <optgroup label="Armário 1 — TONERS E786 & 4303">
+                <option value="W9150MC">W9150MC — Preto</option>
+                <option value="W9151MC">W9151MC — Ciano</option>
+                <option value="W9152MC">W9152MC — Amarelo</option>
+                <option value="W9153MC">W9153MC — Magenta</option>
+              </optgroup>
+              <optgroup label="Armário 2 — TONERS 432">
+                <option value="W2150XC">W2150XC — Preto</option>
+                <option value="W2151XC">W2151XC — Ciano</option>
+                <option value="W2152XC">W2152XC — Amarelo</option>
+                <option value="W2153XC">W2153XC — Magenta</option>
+                <option value="W9008MZ">W9008MZ — Preto</option>
+                <option value="W9024MZ">W9024MZ — Preto</option>
+                <option value="Q7432A">Q7432A — N/A</option>
+                <option value="W1332AC">W1332AC — Tambor Preto</option>
+              </optgroup>
+              <optgroup label="Armário 3 & 4 — X579 / E645 / E646 / E647">
+                <option value="W9250MC">W9250MC — Preto</option>
+                <option value="W9251MC">W9251MC — Ciano</option>
+                <option value="W9252MC">W9252MC — Amarelo</option>
+                <option value="W9253MC">W9253MC — Magenta</option>
+                <option value="W1330XZ">W1330XZ — Preto</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="cor">Cor</label>
+            <input id="cor" placeholder="Automático" readonly class="campo-auto">
+          </div>
+          <div class="campo">
+            <label for="numArmario">Nº Armário</label>
+            <select id="numArmario">
+              <option value="1">1 — TONERS E786 &amp; 4303</option>
+              <option value="2">2 — TONERS 432</option>
+              <option value="3">3 — TONER X579</option>
+              <option value="4">4 — TONERS E645 / E646 / E647</option>
+              <option value="NENHUM">NENHUM — CAIXA DE FORA</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="armario">Armário</label>
+            <input id="armario" value="TONERS E786 & 4303" required>
+          </div>
+          <div class="campo">
+            <label for="prateleira">Nº Prateleira</label>
+            <select id="prateleira">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="-">- (Sem prateleira)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="localidade">Localidade</label>
+            <input id="localidade" value="NASP">
+          </div>
+          <div class="campo">
+            <label for="departamento">Departamento</label>
+            <input id="departamento" value="CENTRAL DE CÓPIAS">
+          </div>
+          <div class="campo">
+            <label for="quantidade">Quantidade Atual</label>
+            <input id="quantidade" type="number" min="0" value="1" required>
+          </div>
+          <div class="campo">
+            <label for="estoqueInicial">Estoque Inicial</label>
+            <input id="estoqueInicial" type="number" min="0" value="1" required>
+          </div>
+          <div class="campo">
+            <label for="estoqueMinimo">Estoque Mínimo</label>
+            <input id="estoqueMinimo" type="number" min="0" value="4" required>
+          </div>
         </div>
         <div class="botoes">
           <button class="btn btn-secundario" type="button" id="btnLimpar">Limpar</button>
-          <button class="btn btn-primario btn-grande" type="submit" id="btnSalvar"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg><span>Salvar toner</span></button>
+          <button class="btn btn-primario btn-grande" type="submit" id="btnSalvar"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg><span>Salvar item</span></button>
         </div>
       </form>
     </div>
@@ -297,7 +397,7 @@
     <div class="modal-card larga" role="dialog" aria-modal="true">
       <div class="modal-topo"><div><h2 class="titulo-barra">Lista de reposição</h2><p class="painel-sub">Sugestão: repor até o dobro do estoque mínimo</p></div>
         <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
-      <div class="tabela"><table><thead><tr><th>CÓDIGO</th><th>COR</th><th>ARMÁRIO</th><th>ATUAL</th><th>MÍNIMO</th><th>COMPRAR</th></tr></thead><tbody id="corpoReposicao"></tbody></table></div>
+      <div class="tabela"><table><thead><tr><th>ITEM</th><th>CÓDIGO</th><th>COR</th><th>ARMÁRIO / PRAT.</th><th>ATUAL</th><th>MÍNIMO</th><th>COMPRAR</th></tr></thead><tbody id="corpoReposicao"></tbody></table></div>
       <div class="botoes"><button type="button" class="btn btn-secundario" id="btnCopiarRep">Copiar lista</button><button type="button" class="btn btn-exportar" id="btnPdfRep">Exportar PDF</button></div>
     </div>
   </div>
@@ -307,6 +407,6 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<script src="script.js?v=8"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>
