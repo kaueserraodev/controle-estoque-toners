@@ -1,7 +1,7 @@
 "use strict";
 
 // ==========================================
-// CONFIGURAÇÃO (chaves do Supabase mantidas)
+// CONFIGURAÇÃO
 // ==========================================
 const SUPABASE_URL = "https://wkyxbpuronxldycuejeb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_I26XAGQOKH7ojKbcCW7AYA_n4yRYATA";
@@ -10,13 +10,27 @@ const TAB_MOV = "movimentacoes";
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
 const CHAVE_ATLAS = "atlas_aberto_nasp";
 
-// Se a biblioteca não carregar, o resto da página (tema etc.) continua funcionando
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-const MAPA_ARMARIOS = { "1": "TONERS E786 & 4303", "2": "TONERS 432", "3": "TONER X579", "4": "TONERS E645" };
-const MODELO_PADRAO = "HP Color LaserJet Pro";
-const COR_POR_CODIGO = { W2150XC: "Preto", W2151XC: "Ciano", W2152XC: "Amarelo", W2153XC: "Magenta" };
-const CORES = ["Preto", "Ciano", "Magenta", "Amarelo"];
+const MAPA_ARMARIOS = {
+  "1": "TONERS E786 & 4303",
+  "2": "TONERS 432",
+  "3": "TONER X579",
+  "4": "TONERS E645",
+  "NENHUM": "CAIXA DE FORA"
+};
+
+const COR_POR_CODIGO = {
+  W9150MC: "Preto",   W9151MC: "Ciano",   W9152MC: "Amarelo", W9153MC: "Magenta",
+  W9250MC: "Preto",   W9251MC: "Ciano",   W9252MC: "Amarelo", W9253MC: "Magenta",
+  W2150XC: "Preto",   W2151XC: "Ciano",   W2152XC: "Amarelo", W2153XC: "Magenta",
+  W9008MZ: "Preto",   W9024MZ: "Preto",   W1332AC: "Preto",   W1330XZ: "Preto",
+  Q7432A: "N/A"
+};
+
+const LOCAIS_MAPA = ["1", "2", "3", "4", "NENHUM"];
+const CORES = ["Preto", "Ciano", "Magenta", "Amarelo", "N/A"];
+const CORES_CMYK = ["Preto", "Ciano", "Magenta", "Amarelo"];
 const MINIMO_PADRAO = 4;
 const ROTULO = { critico: "Crítico", baixo: "Baixo", ok: "Normal" };
 
@@ -87,6 +101,7 @@ const status = t => (t.quantidade <= Math.floor(t.minimo / 2) ? "critico" : t.qu
 const abaixoDoMinimo = () => estoque.filter(t => t.quantidade < t.minimo);
 const classeCor = cor => {
   const c = norm(cor || "");
+  if (c === "n/a") return "c-na";
   return ["preto", "ciano", "magenta", "amarelo"].includes(c) ? `c-${c}` : "c-padrao";
 };
 const compraSugerida = t => Math.max(t.minimo * 2 - t.quantidade, 1);
@@ -106,7 +121,7 @@ function previsoes() {
 const fmtDias = d => (d < 1 ? "menos de 1 dia" : `~${Math.round(d)} dia${Math.round(d) === 1 ? "" : "s"}`);
 
 // ==========================================
-// TEMA (não depende do Supabase)
+// TEMA
 // ==========================================
 function aplicarTema(tema) {
   const escuro = tema === "escuro";
@@ -261,7 +276,7 @@ async function verificarSessao() {
 async function carregarMovs() {
   const { data, error } = await db.from(TAB_MOV).select("*").order("criado_em", { ascending: false }).limit(300);
   if (error) {
-    console.warn("Histórico indisponível (rode o supabase.sql):", error.message);
+    console.warn("Histórico indisponível:", error.message);
     movDisponivel = false;
     movs = [];
     return;
@@ -279,15 +294,17 @@ async function carregarEstoque() {
   }
   estoque = (data || []).map(i => ({
     id: i.id,
+    item: i.item || "Cartucho de Toner HP",
+    tipo: i.tipo || "LASER JET",
     numArmario: String(i.num_armario || "1"),
     armario: i.armario || MAPA_ARMARIOS[i.num_armario] || "",
-    serie: i.serie || "",
-    modeloCompleto: i.modelo_completo || "",
+    prateleira: String(i.prateleira || "-"),
     modelo: i.modelo || "",
     cor: i.cor || "",
     localidade: i.localidade || "NASP",
     departamento: i.departamento || "CENTRAL DE CÓPIAS",
     quantidade: Number(i.quantidade ?? 0),
+    estoqueInicial: Number(i.estoque_inicial ?? i.quantidade ?? 0),
     minimo: Number(i.estoque_minimo ?? MINIMO_PADRAO)
   }));
   await carregarMovs();
@@ -370,7 +387,7 @@ function renderBanner() {
   $("alertaBanner").hidden = abaixo.length === 0;
   if (!abaixo.length) return;
   const crit = abaixo.filter(t => status(t) === "critico");
-  $("alertaTitulo").textContent = `${plural(abaixo.length, "toner abaixo", "toners abaixo")} do estoque mínimo`;
+  $("alertaTitulo").textContent = `${plural(abaixo.length, "item abaixo", "itens abaixo")} do estoque mínimo`;
   const nomes = crit.slice(0, 3).map(t => t.modelo || "sem código").join(", ");
   $("alertaTexto").textContent = crit.length
     ? `${plural(crit.length, "em nível crítico", "em nível crítico")}: ${nomes}${crit.length > 3 ? "…" : ""}. Sem reposição, a Central de Cópias pode parar.`
@@ -378,21 +395,23 @@ function renderBanner() {
 }
 
 function renderMapa() {
-  $("mapaArmarios").innerHTML = ["1", "2", "3", "4"].map(n => {
+  $("mapaArmarios").innerHTML = LOCAIS_MAPA.map(n => {
     const itens = estoque.filter(t => t.numArmario === n);
     const total = somar(itens);
     const pct = somar(estoque) ? (total / somar(estoque)) * 100 : 0;
-    const porCor = CORES.map(c => somar(itens.filter(t => norm(t.cor) === norm(c))));
+    const porCor = CORES_CMYK.map(c => somar(itens.filter(t => norm(t.cor) === norm(c))));
     const crit = itens.some(t => status(t) === "critico");
     const baixo = itens.some(t => status(t) === "baixo");
     const st = crit ? ["critico", "Crítico"] : baixo ? ["baixo", "Atenção"] : ["ok", "Normal"];
+    const titulo = n === "NENHUM" ? "Caixa de Fora" : `Armário ${n}`;
+    const sub = n === "4" ? "TONERS E645 / E646 / E647" : (MAPA_ARMARIOS[n] || "");
     return `
       <div class="arm ${crit ? "cr" : ""}">
-        <div class="t">Armário ${n}<span class="st ${st[0]}">${st[1]}</span></div>
-        <div class="s">${escapar(MAPA_ARMARIOS[n])}</div>
+        <div class="t">${titulo}<span class="st ${st[0]}">${st[1]}</span></div>
+        <div class="s">${escapar(sub)}</div>
         <div class="n">${total}<small> un. · ${pct.toFixed(1).replace(".", ",")}%</small></div>
-        <div class="stack">${CORES.map((c, i) => porCor[i] ? `<i class="${classeCor(c)}" style="width:${(porCor[i] / total) * 100}%"></i>` : "").join("")}</div>
-        <div class="cores">${CORES.map((c, i) => `<span><i class="dot ${classeCor(c)}"></i>${c}<b>${porCor[i]}</b></span>`).join("")}</div>
+        <div class="stack">${CORES_CMYK.map((c, i) => porCor[i] ? `<i class="${classeCor(c)}" style="width:${(porCor[i] / total) * 100}%"></i>` : "").join("")}</div>
+        <div class="cores">${CORES_CMYK.map((c, i) => `<span><i class="dot ${classeCor(c)}"></i>${c}<b>${porCor[i]}</b></span>`).join("")}</div>
       </div>`;
   }).join("");
 }
@@ -404,13 +423,16 @@ function listaReposicao() {
 function renderReposicao() {
   const lista = listaReposicao().slice(0, 6);
   $("listaReposicao").innerHTML = lista.length
-    ? lista.map(t => `
-      <div class="ri">
-        <div><b>${escapar(t.modelo || "Sem código")}</b><small>${escapar(t.cor || "-")} · Arm. ${escapar(t.numArmario)} · ${t.quantidade}/${t.minimo} un.</small></div>
-        <button type="button" data-acao="repor" data-id="${t.id}">Repor</button>
-        <div class="lv"><i class="${status(t)}" style="width:${Math.max(6, Math.min(100, (t.quantidade / (t.minimo || 1)) * 100))}%"></i></div>
-      </div>`).join("")
-    : `<div class="vazio-msg">Tudo certo! Nenhum toner abaixo do mínimo.</div>`;
+    ? lista.map(t => {
+      const local = t.numArmario === "NENHUM" ? "Caixa de Fora" : `Arm. ${escapar(t.numArmario)} (Prat. ${escapar(t.prateleira)})`;
+      return `
+        <div class="ri">
+          <div><b>${escapar(t.modelo || "Sem código")}</b><small>${escapar(t.cor || "-")} · ${local} · ${t.quantidade}/${t.minimo} un.</small></div>
+          <button type="button" data-acao="repor" data-id="${t.id}">Repor</button>
+          <div class="lv"><i class="${status(t)}" style="width:${Math.max(6, Math.min(100, (t.quantidade / (t.minimo || 1)) * 100))}%"></i></div>
+        </div>`;
+    }).join("")
+    : `<div class="vazio-msg">Tudo certo! Nenhum item abaixo do mínimo.</div>`;
 }
 
 function filtrar() {
@@ -419,7 +441,7 @@ function filtrar() {
   const cor = $("filtroCor").value;
   const st = $("filtroStatus").value;
   return estoque.filter(t => {
-    const texto = norm([MAPA_ARMARIOS[t.numArmario], t.numArmario, t.serie, t.modeloCompleto, t.modelo, t.cor].join(" "));
+    const texto = norm([t.item, t.tipo, t.armario, t.numArmario, t.prateleira, t.modelo, t.cor].join(" "));
     return texto.includes(busca) && (!arm || t.numArmario === arm) && (!cor || t.cor === cor) && (!st || status(t) === st);
   });
 }
@@ -427,33 +449,38 @@ function filtrar() {
 function renderTabela() {
   const lista = filtrar();
   $("listaEstoque").innerHTML = lista.length
-    ? lista.map((t, i) => `
-      <tr class="${idDestacado === t.id ? "linha-destaque" : ""}" style="animation-delay:${Math.min(i * 0.03, 0.4)}s">
-        <td><strong>${escapar(t.modelo || "-")}</strong><small class="sub-linha">${escapar(t.modeloCompleto || "-")} · ${escapar(t.localidade)}</small></td>
-        <td><span class="cl"><i class="dot ${classeCor(t.cor)}"></i>${escapar(t.cor || "-")}</span></td>
-        <td>${escapar(t.numArmario)}</td>
-        <td>${escapar(t.serie || "-")}</td>
-        <td><span class="q">
-          <button type="button" data-acao="menos" data-id="${t.id}" title="Dar baixa de 1" ${t.quantidade <= 0 ? "disabled" : ""}>−</button>
-          <b>${t.quantidade}</b>
-          <button type="button" data-acao="mais" data-id="${t.id}" title="Entrada de 1">+</button></span></td>
-        <td>${t.minimo}</td>
-        <td><span class="st ${status(t)}">${ROTULO[status(t)]}</span></td>
-        <td><div class="acoes">
-          <button type="button" data-acao="entrada" data-id="${t.id}" title="Registrar entrada">Entrada</button>
-          <button type="button" data-acao="saida" data-id="${t.id}" title="Registrar saída">Saída</button>
-          <button type="button" data-acao="editar" data-id="${t.id}">Editar</button>
-          <button type="button" class="excluir" data-acao="excluir" data-id="${t.id}">Excluir</button>
-        </div></td>
-      </tr>`).join("")
-    : `<tr><td colspan="8" class="vazio">Nenhum toner encontrado.</td></tr>`;
+    ? lista.map((t, i) => {
+      const localTitulo = t.numArmario === "NENHUM" ? "CAIXA DE FORA" : `Armário ${escapar(t.numArmario)}`;
+      const localSub = t.numArmario === "NENHUM" ? "Sem prateleira" : `${escapar(t.armario)} · Prat. ${escapar(t.prateleira)}`;
+      return `
+        <tr class="${idDestacado === t.id ? "linha-destaque" : ""}" style="animation-delay:${Math.min(i * 0.03, 0.4)}s">
+          <td><strong>${escapar(t.item)}</strong><small class="sub-linha">${escapar(t.tipo)}</small></td>
+          <td><strong>${escapar(t.modelo || "-")}</strong></td>
+          <td><span class="cl"><i class="dot ${classeCor(t.cor)}"></i>${escapar(t.cor || "-")}</span></td>
+          <td><strong>${localTitulo}</strong><small class="sub-linha">${localSub}</small></td>
+          <td>${escapar(t.localidade)}<small class="sub-linha">${escapar(t.departamento)}</small></td>
+          <td><span class="q">
+            <button type="button" data-acao="menos" data-id="${t.id}" title="Dar baixa de 1" ${t.quantidade <= 0 ? "disabled" : ""}>−</button>
+            <b>${t.quantidade}</b>
+            <button type="button" data-acao="mais" data-id="${t.id}" title="Entrada de 1">+</button></span></td>
+          <td>${t.estoqueInicial}</td>
+          <td><span class="st ${status(t)}">${ROTULO[status(t)]}</span></td>
+          <td><div class="acoes">
+            <button type="button" data-acao="entrada" data-id="${t.id}" title="Registrar entrada">Entrada</button>
+            <button type="button" data-acao="saida" data-id="${t.id}" title="Registrar saída">Saída</button>
+            <button type="button" data-acao="editar" data-id="${t.id}">Editar</button>
+            <button type="button" class="excluir" data-acao="excluir" data-id="${t.id}">Excluir</button>
+          </div></td>
+        </tr>`;
+    }).join("")
+    : `<tr><td colspan="9" class="vazio">Nenhum item encontrado.</td></tr>`;
 }
 
 function renderMovs() {
   const box = $("timelineMovs");
   if (!movDisponivel) {
     $("subMovs").textContent = "Histórico desativado";
-    box.innerHTML = `<div class="aviso-sql">O histórico ainda não está ativo. Rode o arquivo <b>supabase.sql</b> no Supabase (SQL Editor) e recarregue.</div>`;
+    box.innerHTML = `<div class="aviso-sql">O histórico ainda não está ativo.</div>`;
     return;
   }
   const lista = movs.slice(0, 18);
@@ -466,7 +493,7 @@ function renderMovs() {
         <div class="ic ${m.tipo}">${simbolos[m.tipo] || "±"}</div>
         <div>
           <p><b>${nomes[m.tipo] || "Movimento"} de ${m.quantidade}</b> · ${escapar(m.modelo || "-")}</p>
-          <small><i class="dot ${classeCor(m.cor)}"></i>${escapar(m.cor || "-")} · Armário ${escapar(m.num_armario || "-")}</small>
+          <small><i class="dot ${classeCor(m.cor)}"></i>${escapar(m.cor || "-")} · ${m.num_armario === "NENHUM" ? "Caixa de Fora" : `Armário ${escapar(m.num_armario || "-")}`}</small>
           <small>${m.qtd_antes ?? "?"} → ${m.qtd_depois ?? "?"} un. · ${quando(m.criado_em)}${m.usuario ? ` · ${escapar(String(m.usuario).split("@")[0])}` : ""}</small>
         </div>
       </div>`).join("")
@@ -489,10 +516,10 @@ function atualizarGraficos() {
   const corTexto = escuro ? "#cbd5e1" : "#334155";
   const corGrade = escuro ? "rgba(148,163,184,.15)" : "rgba(148,163,184,.25)";
   const corTitulo = escuro ? "#ffffff" : "#0f1b33";
-  const PALETA = ["#0a0a0a", "#00c8ff", "#f01ef0", "#ffd400"]; // Preto, Ciano, Magenta, Amarelo
+  const PALETA = ["#0a0a0a", "#00c8ff", "#f01ef0", "#ffd400", "#94a3b8"];
   const contornoPreto = escuro ? "#7d8aa3" : "#0a0a0a";
 
-  const totaisArm = ["1", "2", "3", "4"].map(n => somar(estoque.filter(t => t.numArmario === n)));
+  const totaisArm = LOCAIS_MAPA.map(n => somar(estoque.filter(t => t.numArmario === n)));
   const totaisCor = CORES.map(c => somar(estoque.filter(t => norm(t.cor) === norm(c))));
   const totalCor = totaisCor.reduce((a, b) => a + b, 0);
 
@@ -525,7 +552,7 @@ function atualizarGraficos() {
   if (chartArmarios) chartArmarios.destroy();
   chartArmarios = new Chart($("graficoArmarios"), {
     type: "bar",
-    data: { labels: ["Armário 1", "Armário 2", "Armário 3", "Armário 4"], datasets: [{ data: totaisArm, backgroundColor: "#1d8cff", borderRadius: 4, maxBarThickness: 54 }] },
+    data: { labels: ["Armário 1", "Armário 2", "Armário 3", "Armário 4", "Caixa de Fora"], datasets: [{ data: totaisArm, backgroundColor: "#1d8cff", borderRadius: 4, maxBarThickness: 48 }] },
     plugins: [rotulos],
     options: {
       responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, layout: { padding: { top: 22 } },
@@ -566,7 +593,8 @@ function abrirMov(id, tipo) {
   if (!t) return;
   movAlvo = { id, tipo };
   $("movTitulo").textContent = tipo === "entrada" ? "Registrar entrada" : "Registrar saída";
-  $("movSub").textContent = `${t.modelo || "Sem código"} · ${t.cor || "-"} · Armário ${t.numArmario} · atual: ${t.quantidade} un.`;
+  const local = t.numArmario === "NENHUM" ? "Caixa de Fora" : `Armário ${t.numArmario} (Prat. ${t.prateleira})`;
+  $("movSub").textContent = `${t.modelo || "Sem código"} · ${t.cor || "-"} · ${local} · atual: ${t.quantidade} un.`;
   $("movQtd").value = tipo === "entrada" && t.quantidade < t.minimo ? compraSugerida(t) : 1;
   abrirModal("modalMov");
   setTimeout(() => { $("movQtd").focus(); $("movQtd").select(); }, 50);
@@ -600,13 +628,13 @@ $("listaEstoque").addEventListener("click", aoClicarAcao);
 $("listaReposicao").addEventListener("click", aoClicarAcao);
 
 async function excluir(id) {
-  if (!confirm("Deseja realmente excluir este toner?")) return;
+  if (!confirm("Deseja realmente excluir este item?")) return;
   const { error } = await db.from(TABELA).delete().eq("id", id);
   if (error) {
     console.error("Erro ao excluir:", error);
     return mostrarToast("Não foi possível excluir do banco de dados.", "erro");
   }
-  mostrarToast("Toner removido do estoque.");
+  mostrarToast("Item removido do estoque.");
   await carregarEstoque();
 }
 
@@ -614,15 +642,22 @@ $("pesquisa").addEventListener("input", renderTabela);
 ["filtroNumArmario", "filtroCor", "filtroStatus"].forEach(id => $(id).addEventListener("change", renderTabela));
 
 function textoReposicao() {
-  return listaReposicao().map(t => `${t.modelo} (${t.cor}, Arm. ${t.numArmario}): atual ${t.quantidade} / mín. ${t.minimo} → comprar ${compraSugerida(t)}`).join("\n");
+  return listaReposicao().map(t => `${t.item} - ${t.modelo} (${t.cor}, ${t.numArmario === "NENHUM" ? "Caixa de Fora" : `Arm. ${t.numArmario}`}): atual ${t.quantidade} / mín. ${t.minimo} → comprar ${compraSugerida(t)}`).join("\n");
 }
 
 function abrirReposicao() {
   const lista = listaReposicao();
-  if (!lista.length) { mostrarToast("Nenhum toner abaixo do mínimo."); return false; }
+  if (!lista.length) { mostrarToast("Nenhum item abaixo do mínimo."); return false; }
   $("corpoReposicao").innerHTML = lista.map(t => `
-    <tr><td><strong>${escapar(t.modelo)}</strong></td><td><span class="cl"><i class="dot ${classeCor(t.cor)}"></i>${escapar(t.cor)}</span></td>
-    <td>${escapar(t.numArmario)}</td><td>${t.quantidade}</td><td>${t.minimo}</td><td><b>${compraSugerida(t)}</b></td></tr>`).join("");
+    <tr>
+      <td>${escapar(t.item)}</td>
+      <td><strong>${escapar(t.modelo)}</strong></td>
+      <td><span class="cl"><i class="dot ${classeCor(t.cor)}"></i>${escapar(t.cor)}</span></td>
+      <td>${t.numArmario === "NENHUM" ? "Caixa de Fora" : `Arm. ${escapar(t.numArmario)} (Prat. ${escapar(t.prateleira)})`}</td>
+      <td>${t.quantidade}</td>
+      <td>${t.minimo}</td>
+      <td><b>${compraSugerida(t)}</b></td>
+    </tr>`).join("");
   abrirModal("modalRep");
   return true;
 }
@@ -635,450 +670,33 @@ $("btnCopiarRep").addEventListener("click", async () => {
   catch (e) { mostrarToast("Não foi possível copiar automaticamente.", "erro"); }
 });
 $("btnPdfRep").addEventListener("click", () => gerarPdf({
-  titulo: "LISTA DE REPOSIÇÃO — TONERS HP", arquivo: "reposicao_toners_NASP.pdf",
-  cabecalho: ["CÓDIGO", "COR", "ARMÁRIO", "ATUAL", "MÍNIMO", "COMPRAR"],
-  linhas: listaReposicao().map(t => [t.modelo, t.cor, t.numArmario, t.quantidade, t.minimo, compraSugerida(t)])
+  titulo: "LISTA DE REPOSIÇÃO — TONERS E TAMBORES HP", arquivo: "reposicao_toners_NASP.pdf",
+  cabecalho: ["ITEM", "CÓDIGO", "COR", "LOCAL", "ATUAL", "MÍNIMO", "COMPRAR"],
+  linhas: listaReposicao().map(t => [t.item, t.modelo, t.cor, t.numArmario === "NENHUM" ? "CAIXA DE FORA" : `Arm. ${t.numArmario} - Prat. ${t.prateleira}`, t.quantidade, t.minimo, compraSugerida(t)])
 }));
 
 // ==========================================
 // FORMULÁRIO (modal)
 // ==========================================
-$("numArmario").addEventListener("change", function () { $("armario").value = MAPA_ARMARIOS[this.value] || ""; });
-$("modelo").addEventListener("change", function () { $("cor").value = COR_POR_CODIGO[this.value] || ""; });
+$("numArmario").addEventListener("change", function () {
+  $("armario").value = MAPA_ARMARIOS[this.value] || "";
+  if (this.value === "NENHUM") $("prateleira").value = "-";
+  else if ($("prateleira").value === "-") $("prateleira").value = "1";
+});
+
+$("modelo").addEventListener("change", function () {
+  $("cor").value = COR_POR_CODIGO[this.value] || "";
+  if (this.value === "W1332AC") $("itemTipo").value = "Tambor de Imagem HP";
+  else if (this.value) $("itemTipo").value = "Cartucho de Toner HP";
+});
 
 function limparFormulario() {
   $("formulario").reset();
+  $("itemTipo").value = "Cartucho de Toner HP";
+  $("tipoImpressao").value = "LASER JET";
   $("numArmario").value = "1";
   $("armario").value = MAPA_ARMARIOS["1"];
+  $("prateleira").value = "1";
   $("modelo").value = "";
   $("cor").value = "";
-  $("modeloCompleto").value = MODELO_PADRAO;
-  $("localidade").value = "NASP";
-  $("departamento").value = "CENTRAL DE CÓPIAS";
-  $("quantidade").value = 1;
-  $("estoqueMinimo").value = MINIMO_PADRAO;
-  idEditando = null;
-  $("tituloFormulario").textContent = "Cadastrar toner";
-}
-$("btnLimpar").addEventListener("click", limparFormulario);
-
-function abrirForm(id = null) {
-  limparFormulario();
-  if (id !== null) {
-    const t = estoque.find(i => i.id === id);
-    if (!t) return;
-    idEditando = id;
-    const sel = $("modelo");
-    if (t.modelo && ![...sel.options].some(o => o.value === t.modelo)) sel.add(new Option(t.modelo, t.modelo));
-    $("numArmario").value = t.numArmario;
-    $("armario").value = MAPA_ARMARIOS[t.numArmario] || "";
-    sel.value = t.modelo || "";
-    $("cor").value = COR_POR_CODIGO[t.modelo] || t.cor || "";
-    $("serie").value = t.serie;
-    $("modeloCompleto").value = t.modeloCompleto;
-    $("localidade").value = t.localidade;
-    $("departamento").value = t.departamento;
-    $("quantidade").value = t.quantidade;
-    $("estoqueMinimo").value = t.minimo;
-    $("tituloFormulario").textContent = "Editar toner";
-  }
-  abrirModal("modalForm");
-}
-$("btnNovo").addEventListener("click", () => abrirForm());
-
-$("formulario").addEventListener("submit", async e => {
-  e.preventDefault();
-  const num = $("numArmario").value;
-  const quantidade = Number($("quantidade").value);
-  const minimo = Number($("estoqueMinimo").value);
-  if (!Number.isInteger(quantidade) || quantidade < 0) return mostrarToast("Informe uma quantidade válida.", "erro");
-  if (!Number.isInteger(minimo) || minimo < 0) return mostrarToast("Informe um estoque mínimo válido.", "erro");
-
-  const registro = {
-    num_armario: num,
-    armario: MAPA_ARMARIOS[num],
-    serie: $("serie").value.trim(),
-    modelo_completo: $("modeloCompleto").value.trim(),
-    modelo: $("modelo").value.trim(),
-    cor: $("cor").value,
-    localidade: $("localidade").value.trim(),
-    departamento: $("departamento").value.trim(),
-    quantidade,
-    estoque_minimo: minimo
-  };
-
-  const editando = idEditando !== null;
-  const idAlvo = idEditando;
-  const anterior = editando ? estoque.find(i => i.id === idAlvo) : null;
-  const btn = $("btnSalvar");
-  btn.disabled = true;
-
-  const gravar = () => (editando
-    ? db.from(TABELA).update(registro).eq("id", idAlvo).select("id")
-    : db.from(TABELA).insert([registro]).select("id"));
-
-  let semMinimo = false;
-  let { data, error } = await gravar();
-  if (error && /estoque_minimo/.test(error.message || "")) {
-    semMinimo = true;
-    delete registro.estoque_minimo;
-    ({ data, error } = await gravar());
-  }
-  btn.disabled = false;
-
-  if (error) {
-    console.error("Erro ao salvar:", error);
-    return mostrarToast("Não foi possível salvar no banco de dados.", "erro");
-  }
-
-  const idFinal = editando ? idAlvo : data?.[0]?.id;
-  const t = { id: idFinal, modelo: registro.modelo, cor: registro.cor, numArmario: num };
-  if (!editando) await registrarMov(t, "entrada", quantidade, 0, quantidade);
-  else if (anterior && anterior.quantidade !== quantidade) await registrarMov(t, "ajuste", Math.abs(quantidade - anterior.quantidade), anterior.quantidade, quantidade);
-
-  idDestacado = idFinal ?? null;
-  setTimeout(() => { idDestacado = null; }, 1500);
-  fecharModais();
-  limparFormulario();
-  if (semMinimo) mostrarToast("Salvo, mas o estoque mínimo só funciona após rodar o supabase.sql.", "erro");
-  else mostrarToast(editando ? "Toner atualizado com sucesso!" : "Toner cadastrado com sucesso!");
-  await carregarEstoque();
-});
-
-// ==========================================
-// PDF
-// ==========================================
-function gerarPdf({ titulo, cabecalho, linhas, arquivo, estilosColunas = {} }) {
-  if (!window.jspdf) return mostrarToast("Biblioteca de PDF não carregou. Recarregue a página.", "erro");
-  if (!linhas.length) return mostrarToast("Não há itens para exportar.", "erro");
-
-  const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  doc.setFillColor(18, 59, 93);
-  doc.rect(0, 0, 297, 22, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.text(titulo, 14, 10);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  doc.text(`NASP | CENTRAL DE CÓPIAS   •   Emitido em: ${new Date().toLocaleString("pt-BR")}   •   Total em estoque: ${somar(estoque)} unidades`, 14, 17);
-
-  doc.autoTable({
-    startY: 27, head: [cabecalho], body: linhas, theme: "grid",
-    styles: { fontSize: 8, cellPadding: 2.5, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.2 },
-    headStyles: { fillColor: [18, 59, 93], textColor: [255, 255, 255], fontStyle: "bold" },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
-    columnStyles: estilosColunas
-  });
-
-  const total = doc.internal.getNumberOfPages();
-  for (let p = 1; p <= total; p++) {
-    doc.setPage(p);
-    doc.setFontSize(8);
-    doc.setTextColor(100, 116, 139);
-    doc.text("Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias", 14, doc.internal.pageSize.height - 8);
-    doc.text(`Página ${p} de ${total}`, doc.internal.pageSize.width - 32, doc.internal.pageSize.height - 8);
-  }
-  doc.save(arquivo);
-  mostrarToast("Relatório PDF gerado com sucesso!");
-}
-
-function gerarPdfEstoque() {
-  gerarPdf({
-    titulo: "CONTROLE DE ESTOQUE — TONERS HP", arquivo: "estoque_toners_NASP.pdf",
-    cabecalho: ["ITEM", "Nº ARM.", "ARMÁRIO", "SÉRIE", "MODELO COMPLETO", "CÓDIGO TONER", "COR", "LOCALIDADE", "DEPARTAMENTO", "QTD", "MÍN.", "STATUS"],
-    linhas: estoque.map((t, i) => [i + 1, t.numArmario, MAPA_ARMARIOS[t.numArmario] || t.armario || "-", t.serie || "-", t.modeloCompleto || "-", t.modelo || "-", t.cor || "-", t.localidade, t.departamento, t.quantidade, t.minimo, ROTULO[status(t)]]),
-    estilosColunas: { 0: { halign: "center", cellWidth: 12 }, 1: { halign: "center", cellWidth: 16 }, 5: { fontStyle: "bold" }, 9: { halign: "center", fontStyle: "bold" }, 10: { halign: "center" } }
-  });
-}
-$("btnPdf").addEventListener("click", gerarPdfEstoque);
-
-// ==========================================
-// ATLAS
-// ==========================================
-let atlasIniciado = false;
-let seqPend = 0;
-const pendencias = new Map();
-
-function abrirAtlas(abrir, focar = false) {
-  $("sistemaPrincipal").classList.toggle("atlas-aberto", abrir);
-  try { localStorage.setItem(CHAVE_ATLAS, abrir ? "1" : "0"); } catch (e) { /* ignora */ }
-  if (abrir && !atlasIniciado) {
-    atlasIniciado = true;
-    msgAtlas("Oi! Eu sou o <strong>ATLAS</strong>, seu assistente de estoque.<br><br>Posso <b>dar baixa ou registrar entrada</b> por comando, <b>gerar a lista de reposição</b>, <b>prever o que vai acabar</b> e explicar os números.<br><br>Experimente: <em>“dá baixa em 2 do W2150XC”</em>.");
-  }
-  if (abrir && focar) setTimeout(() => $("inputAtlas").focus(), 120);
-}
-
-function iniciarAtlas() {
-  if (!$("atlasInsight")) {
-    const ins = document.createElement("div");
-    ins.id = "atlasInsight";
-    ins.className = "ins";
-    $("atlasMensagens").prepend(ins);
-  }
-  let salvo = null;
-  try { salvo = localStorage.getItem(CHAVE_ATLAS); } catch (e) { /* ignora */ }
-  abrirAtlas(salvo === null ? window.innerWidth >= 1500 : salvo === "1" && window.innerWidth >= 1500);
-}
-
-function renderAtlasScan() {
-  const criticos = estoque.filter(t => status(t) === "critico");
-  const abaixo = abaixoDoMinimo();
-  const prev = previsoes();
-
-  $("scCriticos").textContent = criticos.length;
-  $("scCriticosSub").textContent = `${abaixo.length} abaixo do mín.`;
-  $("scEsgota").textContent = prev.length ? fmtDias(prev[0].dias).replace("menos de 1 dia", "<1 dia") : "—";
-  $("scEsgotaSub").textContent = prev.length ? prev[0].t.modelo : "sem saídas recentes";
-  $("scHoje").textContent = movsHoje().length;
-  $("atlasOnline").textContent = `Online · monitorando ${somar(estoque)} unidades`;
-
-  const ins = $("atlasInsight");
-  if (!ins) return;
-  let tag = "STATUS", html;
-  if (prev.length && prev[0].dias <= 7) {
-    tag = "ALERTA DO ATLAS";
-    const p = prev[0];
-    html = `<b>${escapar(p.t.modelo)}</b> (${escapar(p.t.cor)}, Arm. ${p.t.numArmario}) deve acabar em <b>${fmtDias(p.dias)}</b> no ritmo atual (${p.saidas} saídas em 14 dias). Quer gerar a lista de reposição?`;
-  } else if (criticos.length) {
-    tag = "ALERTA DO ATLAS";
-    const t = criticos.sort((a, b) => a.quantidade - b.quantidade)[0];
-    html = `<b>${escapar(t.modelo)}</b> (${escapar(t.cor)}, Arm. ${t.numArmario}) está com <b>${t.quantidade} un.</b> (mínimo ${t.minimo}). ${plural(criticos.length, "item crítico", "itens críticos")} no total.`;
-  } else {
-    html = abaixo.length ? `${plural(abaixo.length, "item está", "itens estão")} abaixo do mínimo, mas nenhum crítico.` : "Tudo sob controle: nenhum toner abaixo do mínimo.";
-  }
-  ins.innerHTML = `<span class="tag">${tag}</span>${html}`;
-}
-
-function msgAtlas(html) {
-  const box = $("atlasMensagens");
-  const linha = document.createElement("div");
-  linha.className = "linha-atlas";
-  linha.innerHTML = `<svg class="mini-av" aria-hidden="true"><use href="#atlas-cabeca"/></svg>`;
-  const d = document.createElement("div");
-  d.className = "msg-atlas";
-  d.innerHTML = html;
-  linha.appendChild(d);
-  box.appendChild(linha);
-  box.scrollTop = box.scrollHeight;
-  return d;
-}
-
-function msgUsuario(texto) {
-  const box = $("atlasMensagens");
-  const d = document.createElement("div");
-  d.className = "msg-usuario";
-  d.textContent = texto;
-  box.appendChild(d);
-  box.scrollTop = box.scrollHeight;
-}
-
-function perguntar(texto) {
-  msgUsuario(texto);
-  setTimeout(() => msgAtlas(responderAtlas(texto)), 220);
-}
-
-const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10 };
-
-function propor(t, tipo, qtd) {
-  const antes = t.quantidade;
-  const depois = tipo === "entrada" ? antes + qtd : antes - qtd;
-  if (depois < 0) return `Não consigo: <b>${escapar(t.modelo)}</b> (Arm. ${t.numArmario}) tem só <b>${antes}</b> un.`;
-  const key = `p${++seqPend}`;
-  pendencias.set(key, { id: t.id, tipo, qtd });
-  return `<b>Entendi.</b> Vou registrar ${tipo === "entrada" ? "uma <b>entrada</b>" : "uma <b>saída</b>"} de ${plural(qtd, "unidade", "unidades")}.
-    <div class="row"><span>Código</span><b>${escapar(t.modelo)} · ${escapar(t.cor)}</b></div>
-    <div class="row"><span>Armário</span><b>${t.numArmario}</b></div>
-    <div class="row"><span>Estoque</span><b>${antes} → ${depois} un.</b></div>
-    <div class="acts"><button type="button" class="y" data-atlas-ok="${key}">Confirmar</button><button type="button" class="n" data-atlas-no="${key}">Cancelar</button></div>`;
-}
-
-$("atlasMensagens").addEventListener("click", async e => {
-  const ok = e.target.closest("[data-atlas-ok]");
-  const no = e.target.closest("[data-atlas-no]");
-  const alvo = ok || no;
-  if (!alvo) return;
-  const key = alvo.dataset.atlasOk || alvo.dataset.atlasNo;
-  const pend = pendencias.get(key);
-  alvo.closest(".acts").querySelectorAll("button").forEach(b => { b.disabled = true; });
-  if (!pend) return;
-  pendencias.delete(key);
-  if (no) return msgAtlas("Tudo bem, cancelei. Nada foi alterado.");
-  const feito = await movimentar(pend.id, pend.tipo, pend.qtd);
-  const t = estoque.find(i => i.id === pend.id);
-  msgAtlas(feito && t ? `Pronto! <b>${escapar(t.modelo)}</b> agora tem <b>${t.quantidade} un.</b>${status(t) !== "ok" ? ` (${ROTULO[status(t)].toLowerCase()}, mínimo ${t.minimo})` : ""}` : "Não consegui registrar. Veja a mensagem na tela.");
-});
-
-function listaHtml(itens, max = 8) {
-  return itens.slice(0, max).map(t => `• <b>${escapar(t.modelo || "Sem código")}</b> (${escapar(t.cor)}) — Arm. ${t.numArmario}: <b>${t.quantidade}</b>/${t.minimo} un.`).join("<br>") + (itens.length > max ? `<br>… e mais ${itens.length - max}.` : "");
-}
-
-function responderAtlas(original) {
-  const p = norm(original);
-  const tem = (...ts) => ts.some(t => p.includes(t));
-  const codigos = [...new Set(estoque.map(t => (t.modelo || "").toLowerCase()).filter(Boolean))];
-  const codigo = codigos.find(c => p.includes(c));
-  const comoFazer = /^(como|onde)\b/.test(p);
-  const saida = /\b(da baixa|dar baixa|baixa|saida|retira|retirar|retirei|tirar|tirei|usei|usamos|consumi|consumimos|pegar|peguei)\b/.test(p);
-  const entrada = /\b(entrada|entrou|chegou|chegaram|adicionar|adiciona|adicione|recebi|recebemos|acrescenta|acrescentar|repus|repor)\b/.test(p);
-  const mArm = p.match(/armario\s*(\d)/);
-
-  // 1) Comandos: baixa / entrada
-  if (codigo && (saida || entrada) && !comoFazer) {
-    let regs = estoque.filter(t => (t.modelo || "").toLowerCase() === codigo);
-    if (mArm) regs = regs.filter(t => t.numArmario === mArm[1]);
-    if (!regs.length) return `Não achei <b>${codigo.toUpperCase()}</b> no armário ${mArm ? mArm[1] : "informado"}.`;
-    if (regs.length > 1) return `Há ${regs.length} registros de <b>${codigo.toUpperCase()}</b>:<br>${regs.map(t => `• Armário ${t.numArmario}${t.serie ? ` (série ${escapar(t.serie)})` : ""}: ${t.quantidade} un.`).join("<br>")}<br>Diga o armário, ex.: <em>“dá baixa em 2 do ${codigo.toUpperCase()} no armário ${regs[0].numArmario}”</em>.`;
-    const resto = p.replace(codigo, "").replace(/armario\s*\d/, "");
-    const dig = resto.match(/\d+/);
-    const pal = Object.keys(NUMEROS).find(w => new RegExp(`\\b${w}\\b`).test(resto));
-    const qtd = dig ? Number(dig[0]) : pal ? NUMEROS[pal] : 1;
-    return propor(regs[0], saida ? "saida" : "entrada", qtd);
-  }
-
-  // 2) Lista de reposição
-  if (tem("lista de reposicao", "gerar lista", "pedido de compra", "o que comprar", "comprar")) {
-    const lista = listaReposicao();
-    if (!lista.length) return "Nenhum toner abaixo do mínimo, então não há nada para repor agora.";
-    abrirReposicao();
-    return `Abri a <b>lista de reposição</b> com <b>${plural(lista.length, "item", "itens")}</b>. Você pode copiar ou exportar em PDF.<br><br>${listaHtml(lista.map(t => ({ ...t })), 5)}`;
-  }
-
-  // 3) Gráficos
-  if (tem("grafico", "dashboard", "relatorios")) {
-    const arm = ["1", "2", "3", "4"].map(n => ({ n, v: somar(estoque.filter(t => t.numArmario === n)) })).sort((a, b) => b.v - a.v);
-    const cores = CORES.map(c => ({ c, v: somar(estoque.filter(t => norm(t.cor) === norm(c))) })).sort((a, b) => b.v - a.v);
-    $("relatorios").scrollIntoView({ behavior: "smooth" });
-    return `<b>Barras:</b> unidades por armário. O Armário ${arm[0].n} lidera (${arm[0].v} un.) e o Armário ${arm[3].n} tem menos (${arm[3].v} un.).<br><b>Rosca:</b> distribuição por cor. ${cores[0].c} é a maior fatia (${cores[0].v} un.) e ${cores[3].c} a menor (${cores[3].v} un.).`;
-  }
-
-  // 4) Previsão
-  if (tem("acabar", "esgota", "previsao", "duracao", "quando vai")) {
-    const prev = previsoes();
-    if (!prev.length) return movDisponivel ? "Ainda não há saídas nos últimos 14 dias para calcular a previsão. Conforme você registrar baixas, eu estimo quando cada toner acaba." : "Para prever o esgotamento preciso do histórico. Rode o <b>supabase.sql</b> no Supabase e registre algumas saídas.";
-    return `Pelo ritmo das saídas dos últimos 14 dias:<br>${prev.slice(0, 5).map(x => `• <b>${escapar(x.t.modelo)}</b> (${escapar(x.t.cor)}, Arm. ${x.t.numArmario}): acaba em <b>${fmtDias(x.dias)}</b> (${x.t.quantidade} un.)`).join("<br>")}`;
-  }
-
-  // 5) Críticos / abaixo do mínimo
-  if (tem("critico", "acabando", "abaixo do minimo", "estoque baixo", "precisam", "falta", "baixo")) {
-    const lista = listaReposicao();
-    return lista.length ? `Atenção! <b>${plural(lista.length, "item", "itens")}</b> abaixo do mínimo:<br><br>${listaHtml(lista)}` : "Tudo certo! Nenhum toner está abaixo do mínimo.";
-  }
-
-  // 6) Armário específico / mais vazio / mais cheio
-  if (mArm && !comoFazer) {
-    const itens = estoque.filter(t => t.numArmario === mArm[1]);
-    const crit = itens.filter(t => status(t) !== "ok");
-    return `<b>Armário ${mArm[1]}</b> (${escapar(MAPA_ARMARIOS[mArm[1]])}): <b>${somar(itens)}</b> unidades em ${plural(itens.length, "registro", "registros")}.${crit.length ? `<br><br>Pedem atenção:<br>${listaHtml(crit)}` : "<br>Todos os itens estão acima do mínimo."}`;
-  }
-  if (tem("armario") && tem("vazio", "menos", "menor", "cheio", "mais", "maior")) {
-    const arm = ["1", "2", "3", "4"].map(n => ({ n, v: somar(estoque.filter(t => t.numArmario === n)) })).sort((a, b) => a.v - b.v);
-    const total = somar(estoque) || 1;
-    const vazio = tem("vazio", "menos", "menor");
-    const a = vazio ? arm[0] : arm[3];
-    return `O armário ${vazio ? "mais vazio" : "mais cheio"} é o <b>Armário ${a.n}</b> (${escapar(MAPA_ARMARIOS[a.n])}) com <b>${plural(a.v, "unidade", "unidades")}</b>, ${((a.v / total) * 100).toFixed(1).replace(".", ",")}% do total.`;
-  }
-
-  // 7) Resumo
-  if (tem("resumo", "panorama", "status", "hoje", "movimentacoes", "movimentacao")) {
-    const hoje = movsHoje();
-    const arm = ["1", "2", "3", "4"].map(n => ({ n, v: somar(estoque.filter(t => t.numArmario === n)) })).sort((a, b) => b.v - a.v)[0];
-    return `<b>Resumo do estoque</b><br>• ${somar(estoque)} unidades em ${plural(estoque.length, "registro", "registros")}<br>• ${abaixoDoMinimo().length} abaixo do mínimo (${estoque.filter(t => status(t) === "critico").length} críticos)<br>• ${movDisponivel ? `${hoje.length} movimentações hoje (${hoje.filter(m => m.tipo === "entrada").length} entradas, ${hoje.filter(m => m.tipo === "saida").length} saídas)` : "histórico desativado"}<br>• Armário mais cheio: ${arm.n} (${arm.v} un.)`;
-  }
-
-  // 8) Cor ou código
-  const cor = CORES.find(c => p.includes(norm(c)));
-  if (cor && !comoFazer) {
-    const itens = estoque.filter(t => norm(t.cor) === norm(cor));
-    return `Temos <b>${somar(itens)} unidade(s)</b> de toner <b>${cor.toUpperCase()}</b> em ${plural(itens.length, "registro", "registros")}.`;
-  }
-  if (codigo && !comoFazer) {
-    const regs = estoque.filter(t => (t.modelo || "").toLowerCase() === codigo);
-    return `<b>${codigo.toUpperCase()}</b>:<br>${regs.map(t => `• Armário ${t.numArmario}: <b>${t.quantidade}</b> un. (mín. ${t.minimo}, ${ROTULO[status(t)].toLowerCase()})`).join("<br>")}`;
-  }
-
-  // 9) Ações e como fazer
-  if (tem("pdf", "exportar", "imprimir")) { gerarPdfEstoque(); return "Gerei o <b>PDF do estoque</b>. O download deve começar agora."; }
-  if (tem("cadastr", "novo toner", "adicionar toner")) return "Para <b>cadastrar</b>, clique em <b>Novo toner</b> no topo, escolha o armário e o código (a cor preenche sozinha), informe quantidade e estoque mínimo e salve.";
-  if (tem("quantidade", "qtd", "baixa", "entrada", "saida")) return "Você pode: usar <b>− / +</b> na linha da tabela, clicar em <b>Entrada</b>/<b>Saída</b> para informar a quantidade, ou me pedir direto: <em>“dá baixa em 2 do W2150XC”</em>.";
-  if (tem("editar", "alterar", "corrigir")) return "Clique em <b>Editar</b> na linha do toner. Você pode mudar série, armário, quantidade e estoque mínimo.";
-  if (tem("excluir", "apagar", "remover")) return "Clique em <b>Excluir</b> na coluna <em>AÇÕES</em> e confirme.";
-  if (tem("armario")) return Object.entries(MAPA_ARMARIOS).map(([n, l]) => `• <b>Armário ${n}:</b> ${escapar(l)}`).join("<br>");
-  if (tem("tema", "escuro", "claro")) return "Use o ícone de <b>Sol/Lua</b> no topo para alternar o tema.";
-  if (tem("minimo")) return "O <b>estoque mínimo</b> é definido em cada toner. Abaixo dele o item vira <b>Baixo</b>; com metade do mínimo ou menos, vira <b>Crítico</b>.";
-  if (tem("ajuda", "o que voce faz", "comandos", "help")) return "Posso:<br>• <b>Dar baixa/entrada</b>: <em>“retirei 3 do W2151XC”</em><br>• <b>Lista de reposição</b> e alertas de estoque baixo<br>• <b>Previsão</b> de esgotamento<br>• <b>Consultas</b>: por cor, código, armário<br>• <b>Resumo do dia</b>, explicar gráficos e exportar PDF";
-  if (/\b(oi|ola|bom dia|boa tarde|boa noite|atlas)\b/.test(p)) return "Olá! Posso dar baixa, registrar entrada, gerar a lista de reposição e responder sobre o estoque. Digite <em>ajuda</em> para ver tudo.";
-
-  if ((saida || entrada) && !codigo) return "Qual toner? Informe o código, ex.: <em>“dá baixa em 2 do W2150XC”</em>.";
-  return "Não entendi bem. Tente: <em>“dá baixa em 2 do W2150XC”</em>, <em>“quais estão abaixo do mínimo?”</em> ou <em>“resumo do dia”</em>. Digite <em>ajuda</em> para ver o que sei fazer.";
-}
-
-$("atlasFab").addEventListener("click", () => abrirAtlas(true, true));
-$("btnFecharAtlas").addEventListener("click", () => abrirAtlas(false));
-$("btnCmd").addEventListener("click", () => abrirAtlas(true, true));
-$("atlasSugestoes").addEventListener("click", e => {
-  const b = e.target.closest("[data-pergunta]");
-  if (b) perguntar(b.dataset.pergunta);
-});
-$("formAtlas").addEventListener("submit", e => {
-  e.preventDefault();
-  const texto = $("inputAtlas").value.trim();
-  if (!texto) return;
-  $("inputAtlas").value = "";
-  perguntar(texto);
-});
-document.addEventListener("keydown", e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !$("sistemaPrincipal").hidden) {
-    e.preventDefault();
-    abrirAtlas(true, true);
-  }
-});
-
-// ==========================================
-// MINIMIZAR PAINÉIS
-// ==========================================
-const CHAVE_MIN = "paineis_minimizados_nasp";
-function lerMinimizados() {
-  try { return JSON.parse(localStorage.getItem(CHAVE_MIN) || "[]"); } catch (e) { return []; }
-}
-function aplicarMinimizados() {
-  const lista = lerMinimizados();
-  document.querySelectorAll("[data-min]").forEach(b => {
-    const min = lista.includes(b.dataset.min);
-    $(b.dataset.min).classList.toggle("minimizado", min);
-    b.title = min ? "Expandir" : "Minimizar";
-    b.setAttribute("aria-label", min ? "Expandir painel" : "Minimizar painel");
-    b.setAttribute("aria-expanded", String(!min));
-  });
-}
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-min]");
-  if (!b) return;
-  const id = b.dataset.min;
-  const lista = lerMinimizados();
-  const novo = lista.includes(id) ? lista.filter(x => x !== id) : [...lista, id];
-  try { localStorage.setItem(CHAVE_MIN, JSON.stringify(novo)); } catch (err) { /* ignora */ }
-  aplicarMinimizados();
-  if (id === "relatorios" && !novo.includes(id)) atualizarGraficos();
-});
-aplicarMinimizados();
-
-// ==========================================
-// MENU LATERAL
-// ==========================================
-document.querySelector(".menu").addEventListener("click", e => {
-  const b = e.target.closest("[data-nav]");
-  if (!b) return;
-  const alvo = b.dataset.nav;
-  if (alvo === "atlas") return abrirAtlas(!$("sistemaPrincipal").classList.contains("atlas-aberto"), true);
-  document.querySelectorAll(".menu-item[data-nav]").forEach(i => i.classList.toggle("ativo", i === b));
-  if (alvo === "topo") window.scrollTo({ top: 0, behavior: "smooth" });
-  else $(alvo).scrollIntoView({ behavior: "smooth" });
-});
-
-// ==========================================
-// INÍCIO
-// ==========================================
-limparFormulario();
-verificarSessao();
+  $("localidade").value = "N
