@@ -10,7 +10,6 @@ const TAB_MOV = "movimentacoes";
 const CHAVE_TEMA = "tema_estoque_toners_nasp";
 const CHAVE_ATLAS = "atlas_aberto_nasp";
 
-// Se a biblioteca não carregar, o resto da página (tema etc.) continua funcionando
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 const MAPA_ARMARIOS = {
@@ -123,7 +122,7 @@ function previsoes() {
 const fmtDias = d => (d < 1 ? "menos de 1 dia" : `~${Math.round(d)} dia${Math.round(d) === 1 ? "" : "s"}`);
 
 // ==========================================
-// TEMA (não depende do Supabase)
+// TEMA
 // ==========================================
 function aplicarTema(tema) {
   const escuro = tema === "escuro";
@@ -518,7 +517,7 @@ function atualizarGraficos() {
   const corTexto = escuro ? "#cbd5e1" : "#334155";
   const corGrade = escuro ? "rgba(148,163,184,.15)" : "rgba(148,163,184,.25)";
   const corTitulo = escuro ? "#ffffff" : "#0f1b33";
-  const PALETA = ["#0a0a0a", "#00c8ff", "#f01ef0", "#ffd400", "#94a3b8"]; // Preto, Ciano, Magenta, Amarelo, N/A
+  const PALETA = ["#0a0a0a", "#00c8ff", "#f01ef0", "#ffd400", "#94a3b8"];
   const contornoPreto = escuro ? "#7d8aa3" : "#0a0a0a";
 
   const totaisArm = LOCAIS_MAPA.map(n => somar(estoque.filter(t => t.numArmario === n)));
@@ -576,20 +575,14 @@ function atualizarGraficos() {
 }
 
 // ==========================================
-// MODAIS
+// MODAIS, FORMULÁRIO E PDF
 // ==========================================
 function abrirModal(id) { $(id).hidden = false; }
 function fecharModais() { document.querySelectorAll(".modal").forEach(m => { m.hidden = true; }); }
-document.addEventListener("click", e => {
-  if (e.target.closest("[data-fechar]") || (e.target.classList.contains("modal") && e.target === e.target.closest(".modal"))) fecharModais();
-});
+document.addEventListener("click", e => { if (e.target.closest("[data-fechar]") || (e.target.classList.contains("modal") && e.target === e.target.closest(".modal"))) fecharModais(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") fecharModais(); });
 
-// ==========================================
-// TABELA, REPOSIÇÃO E AÇÕES
-// ==========================================
 let movAlvo = null;
-
 function abrirMov(id, tipo) {
   const t = estoque.find(i => i.id === id);
   if (!t) return;
@@ -632,10 +625,7 @@ $("listaReposicao").addEventListener("click", aoClicarAcao);
 async function excluir(id) {
   if (!confirm("Deseja realmente excluir este item?")) return;
   const { error } = await db.from(TABELA).delete().eq("id", id);
-  if (error) {
-    console.error("Erro ao excluir:", error);
-    return mostrarToast("Não foi possível excluir do banco de dados.", "erro");
-  }
+  if (error) return mostrarToast("Não foi possível excluir do banco de dados.", "erro");
   mostrarToast("Item removido do estoque.");
   await carregarEstoque();
 }
@@ -677,9 +667,6 @@ $("btnPdfRep").addEventListener("click", () => gerarPdf({
   linhas: listaReposicao().map(t => [t.item, t.modelo, t.cor, t.numArmario === "NENHUM" ? "CAIXA DE FORA" : `Arm. ${t.numArmario} - Prat. ${t.prateleira}`, t.quantidade, t.minimo, compraSugerida(t)])
 }));
 
-// ==========================================
-// FORMULÁRIO (modal)
-// ==========================================
 $("numArmario").addEventListener("change", function () {
   $("armario").value = MAPA_ARMARIOS[this.value] || "";
   if (this.value === "NENHUM") $("prateleira").value = "-";
@@ -768,23 +755,12 @@ $("formulario").addEventListener("submit", async e => {
   const btn = $("btnSalvar");
   btn.disabled = true;
 
-  const gravar = () => (editando
-    ? db.from(TABELA).update(registro).eq("id", idAlvo).select("id")
-    : db.from(TABELA).insert([registro]).select("id"));
+  const { data, error } = editando
+    ? await db.from(TABELA).update(registro).eq("id", idAlvo).select("id")
+    : await db.from(TABELA).insert([registro]).select("id");
 
-  let semMinimo = false;
-  let { data, error } = await gravar();
-  if (error && /estoque_minimo/.test(error.message || "")) {
-    semMinimo = true;
-    delete registro.estoque_minimo;
-    ({ data, error } = await gravar());
-  }
   btn.disabled = false;
-
-  if (error) {
-    console.error("Erro ao salvar:", error);
-    return mostrarToast("Não foi possível salvar no banco de dados.", "erro");
-  }
+  if (error) return mostrarToast("Não foi possível salvar no banco de dados.", "erro");
 
   const idFinal = editando ? idAlvo : data?.[0]?.id;
   const t = { id: idFinal, modelo: registro.modelo, cor: registro.cor, numArmario: num };
@@ -795,14 +771,10 @@ $("formulario").addEventListener("submit", async e => {
   setTimeout(() => { idDestacado = null; }, 1500);
   fecharModais();
   limparFormulario();
-  if (semMinimo) mostrarToast("Salvo, mas o estoque mínimo só funciona após rodar o supabase.sql.", "erro");
-  else mostrarToast(editando ? "Item atualizado com sucesso!" : "Item cadastrado com sucesso!");
+  mostrarToast(editando ? "Item atualizado com sucesso!" : "Item cadastrado com sucesso!");
   await carregarEstoque();
 });
 
-// ==========================================
-// PDF
-// ==========================================
 function gerarPdf({ titulo, cabecalho, linhas, arquivo, estilosColunas = {} }) {
   if (!window.jspdf) return mostrarToast("Biblioteca de PDF não carregou. Recarregue a página.", "erro");
   if (!linhas.length) return mostrarToast("Não há itens para exportar.", "erro");
@@ -849,7 +821,7 @@ function gerarPdfEstoque() {
 $("btnPdf").addEventListener("click", gerarPdfEstoque);
 
 // ==========================================
-// ATLAS
+// ATLAS, MINIMIZAÇÃO E MENU
 // ==========================================
 let atlasIniciado = false;
 let seqPend = 0;
@@ -860,7 +832,7 @@ function abrirAtlas(abrir, focar = false) {
   try { localStorage.setItem(CHAVE_ATLAS, abrir ? "1" : "0"); } catch (e) { /* ignora */ }
   if (abrir && !atlasIniciado) {
     atlasIniciado = true;
-    msgAtlas("Oi! Eu sou o <strong>ATLAS</strong>, seu assistente de estoque.<br><br>Posso <b>dar baixa ou registrar entrada</b> por comando, <b>gerar a lista de reposição</b>, <b>prever o que vai acabar</b> e explicar os números.<br><br>Experimente: <em>“dá baixa em 2 do W9152MC”</em>.");
+    msgAtlas("Oi! Eu sou o <strong>ATLAS</strong>, seu assistente de estoque.<br><br>Posso <b>dar baixa ou registrar entrada</b> por comando, <b>gerar a lista de reposição</b>, <b>prever o que vai acabar</b> e consultar a <b>Caixa de Fora</b>.<br><br>Experimente: <em>“dá baixa em 2 do W9152MC”</em>.");
   }
   if (abrir && focar) setTimeout(() => $("inputAtlas").focus(), 120);
 }
@@ -895,13 +867,11 @@ function renderAtlasScan() {
   if (prev.length && prev[0].dias <= 7) {
     tag = "ALERTA DO ATLAS";
     const p = prev[0];
-    const loc = p.t.numArmario === "NENHUM" ? "Caixa de Fora" : `Arm. ${p.t.numArmario}`;
-    html = `<b>${escapar(p.t.modelo)}</b> (${escapar(p.t.cor)}, ${loc}) deve acabar em <b>${fmtDias(p.dias)}</b> no ritmo atual (${p.saidas} saídas em 14 dias). Quer gerar a lista de reposição?`;
+    html = `<b>${escapar(p.t.modelo)}</b> (${escapar(p.t.cor)}) deve acabar em <b>${fmtDias(p.dias)}</b> no ritmo atual.`;
   } else if (criticos.length) {
     tag = "ALERTA DO ATLAS";
     const t = criticos.sort((a, b) => a.quantidade - b.quantidade)[0];
-    const loc = t.numArmario === "NENHUM" ? "Caixa de Fora" : `Arm. ${t.numArmario}`;
-    html = `<b>${escapar(t.modelo)}</b> (${escapar(t.cor)}, ${loc}) está com <b>${t.quantidade} un.</b> (mínimo ${t.minimo}). ${plural(criticos.length, "item crítico", "itens críticos")} no total.`;
+    html = `<b>${escapar(t.modelo)}</b> (${escapar(t.cor)}) está com <b>${t.quantidade} un.</b> (mínimo ${t.minimo}). ${plural(criticos.length, "item crítico", "itens críticos")} no total.`;
   } else {
     html = abaixo.length ? `${plural(abaixo.length, "item está", "itens estão")} abaixo do mínimo, mas nenhum crítico.` : "Tudo sob controle: nenhum item abaixo do mínimo.";
   }
@@ -965,7 +935,7 @@ $("atlasMensagens").addEventListener("click", async e => {
   if (no) return msgAtlas("Tudo bem, cancelei. Nada foi alterado.");
   const feito = await movimentar(pend.id, pend.tipo, pend.qtd);
   const t = estoque.find(i => i.id === pend.id);
-  msgAtlas(feito && t ? `Pronto! <b>${escapar(t.modelo)}</b> agora tem <b>${t.quantidade} un.</b>${status(t) !== "ok" ? ` (${ROTULO[status(t)].toLowerCase()}, mínimo ${t.minimo})` : ""}` : "Não consegui registrar. Veja a mensagem na tela.");
+  msgAtlas(feito && t ? `Pronto! <b>${escapar(t.modelo)}</b> agora tem <b>${t.quantidade} un.</b>` : "Não consegui registrar. Veja a mensagem na tela.");
 });
 
 function listaHtml(itens, max = 8) {
@@ -980,14 +950,12 @@ function responderAtlas(original) {
   const tem = (...ts) => ts.some(t => p.includes(t));
   const codigos = [...new Set(estoque.map(t => (t.modelo || "").toLowerCase()).filter(Boolean))];
   const codigo = codigos.find(c => p.includes(c));
-  const comoFazer = /^(como|onde)\b/.test(p);
   const saida = /\b(da baixa|dar baixa|baixa|saida|retira|retirar|retirei|tirar|tirei|usei|usamos|consumi|consumimos|pegar|peguei)\b/.test(p);
   const entrada = /\b(entrada|entrou|chegou|chegaram|adicionar|adiciona|adicione|recebi|recebemos|acrescenta|acrescentar|repus|repor)\b/.test(p);
   const mArm = p.match(/armario\s*(\d)/);
   const caixaFora = p.includes("caixa de fora") || p.includes("caixa");
 
-  // 1) Comandos: baixa / entrada
-  if (codigo && (saida || entrada) && !comoFazer) {
+  if (codigo && (saida || entrada)) {
     let regs = estoque.filter(t => (t.modelo || "").toLowerCase() === codigo);
     if (caixaFora) regs = regs.filter(t => t.numArmario === "NENHUM");
     else if (mArm) regs = regs.filter(t => t.numArmario === mArm[1]);
@@ -999,43 +967,95 @@ function responderAtlas(original) {
     const qtd = dig ? Number(dig[0]) : pal ? NUMEROS[pal] : 1;
     return propor(regs[0], saida ? "saida" : "entrada", qtd);
   }
-
-  // 2) Caixa de Fora
   if (caixaFora) {
     const itens = estoque.filter(t => t.numArmario === "NENHUM");
     return `<b>Caixa de Fora</b>: <b>${somar(itens)}</b> unidades em ${plural(itens.length, "registro", "registros")}:<br><br>${listaHtml(itens)}`;
   }
-
-  // 3) Lista de reposição
   if (tem("lista de reposicao", "gerar lista", "pedido de compra", "o que comprar", "comprar")) {
     const lista = listaReposicao();
-    if (!lista.length) return "Nenhum item abaixo do mínimo, então não há nada para repor agora.";
+    if (!lista.length) return "Nenhum item abaixo do mínimo.";
     abrirReposicao();
-    return `Abri a <b>lista de reposição</b> com <b>${plural(lista.length, "item", "itens")}</b>. Você pode copiar ou exportar em PDF.<br><br>${listaHtml(lista.map(t => ({ ...t })), 5)}`;
+    return `Abri a <b>lista de reposição</b> com <b>${plural(lista.length, "item", "itens")}</b>:<br><br>${listaHtml(lista, 5)}`;
   }
-
-  // 4) Gráficos
   if (tem("grafico", "dashboard", "relatorios")) {
     const arm = LOCAIS_MAPA.map(n => ({ n: n === "NENHUM" ? "Caixa de Fora" : `Armário ${n}`, v: somar(estoque.filter(t => t.numArmario === n)) })).sort((a, b) => b.v - a.v);
-    const cores = CORES_GRAFICO.map(c => ({ c, v: somar(estoque.filter(t => norm(t.cor) === norm(c))) })).sort((a, b) => b.v - a.v);
     $("relatorios").scrollIntoView({ behavior: "smooth" });
-    return `<b>Barras:</b> unidades por local. <b>${arm[0].n}</b> lidera (${arm[0].v} un.) e <b>${arm[arm.length - 1].n}</b> tem menos (${arm[arm.length - 1].v} un.).<br><b>Rosca:</b> distribuição por cor. ${cores[0].c} é a maior fatia (${cores[0].v} un.).`;
+    return `<b>Barras:</b> <b>${arm[0].n}</b> lidera (${arm[0].v} un.) e <b>${arm[arm.length - 1].n}</b> tem menos (${arm[arm.length - 1].v} un.).`;
   }
-
-  // 5) Previsão
-  if (tem("acabar", "esgota", "previsao", "duracao", "quando vai")) {
+  if (tem("acabar", "esgota", "previsao", "duracao")) {
     const prev = previsoes();
-    if (!prev.length) return movDisponivel ? "Ainda não há saídas nos últimos 14 dias para calcular a previsão. Conforme você registrar baixas, eu estimo quando cada toner acaba." : "Para prever o esgotamento preciso do histórico. Rode o <b>supabase.sql</b> no Supabase e registre algumas saídas.";
-    return `Pelo ritmo das saídas dos últimos 14 dias:<br>${prev.slice(0, 5).map(x => `• <b>${escapar(x.t.modelo)}</b> (${escapar(x.t.cor)}, ${x.t.numArmario === "NENHUM" ? "Caixa de Fora" : `Arm. ${x.t.numArmario}`}): acaba em <b>${fmtDias(x.dias)}</b> (${x.t.quantidade} un.)`).join("<br>")}`;
+    if (!prev.length) return "Ainda não há saídas nos últimos 14 dias para calcular a previsão.";
+    return prev.slice(0, 5).map(x => `• <b>${escapar(x.t.modelo)}</b>: acaba em <b>${fmtDias(x.dias)}</b> (${x.t.quantidade} un.)`).join("<br>");
   }
-
-  // 6) Críticos / abaixo do mínimo
-  if (tem("critico", "acabando", "abaixo do minimo", "estoque baixo", "precisam", "falta", "baixo")) {
+  if (tem("critico", "acabando", "abaixo do minimo", "estoque baixo", "falta", "baixo")) {
     const lista = listaReposicao();
-    return lista.length ? `Atenção! <b>${plural(lista.length, "item", "itens")}</b> abaixo do mínimo:<br><br>${listaHtml(lista)}` : "Tudo certo! Nenhum item está abaixo do mínimo.";
+    return lista.length ? `<b>${plural(lista.length, "item", "itens")}</b> abaixo do mínimo:<br><br>${listaHtml(lista)}` : "Nenhum item abaixo do mínimo.";
   }
-
-  // 7) Armário específico / mais vazio / mais cheio
-  if (mArm && !comoFazer) {
+  if (mArm) {
     const itens = estoque.filter(t => t.numArmario === mArm[1]);
-    const crit = itens.filter(t => status(
+    return `<b>Armário ${mArm[1]}</b> (${escapar(MAPA_ARMARIOS[mArm[1]])}): <b>${somar(itens)}</b> unidades em ${plural(itens.length, "registro", "registros")}.`;
+  }
+  if (tem("armario") && tem("vazio", "menos", "menor", "cheio", "mais", "maior")) {
+    const arm = LOCAIS_MAPA.map(n => ({ n, v: somar(estoque.filter(t => t.numArmario === n)) })).sort((a, b) => a.v - b.v);
+    const vazio = tem("vazio", "menos", "menor");
+    const a = vazio ? arm[0] : arm[arm.length - 1];
+    return `O local ${vazio ? "mais vazio" : "mais cheio"} é <b>${a.n === "NENHUM" ? "Caixa de Fora" : `Armário ${a.n}`}</b> com <b>${plural(a.v, "unidade", "unidades")}</b>.`;
+  }
+  if (tem("resumo", "panorama", "status", "hoje")) {
+    return `<b>Resumo:</b> ${somar(estoque)} unidades em ${plural(estoque.length, "registro", "registros")} · ${abaixoDoMinimo().length} abaixo do mínimo · ${movsHoje().length} movimentações hoje.`;
+  }
+  const cor = CORES_GRAFICO.find(c => p.includes(norm(c)));
+  if (cor) {
+    const itens = estoque.filter(t => norm(t.cor) === norm(cor));
+    return `Temos <b>${somar(itens)} unidade(s)</b> na cor <b>${cor.toUpperCase()}</b>.`;
+  }
+  if (codigo) {
+    const regs = estoque.filter(t => (t.modelo || "").toLowerCase() === codigo);
+    return `<b>${codigo.toUpperCase()}</b>:<br>${regs.map(t => `• ${t.numArmario === "NENHUM" ? "Caixa de Fora" : `Armário ${t.numArmario} (Prat. ${t.prateleira})`}: <b>${t.quantidade}</b> un.`).join("<br>")}`;
+  }
+  if (tem("pdf", "exportar")) { gerarPdfEstoque(); return "Gerei o <b>PDF do estoque</b>."; }
+  if (tem("ajuda", "help")) return "Comandos: <em>“dá baixa em 2 do W9152MC”</em>, <em>“caixa de fora”</em>, <em>“lista de reposição”</em>, <em>“resumo do dia”</em> ou <em>“exportar pdf”</em>.";
+  return "Não entendi bem. Tente: <em>“dá baixa em 2 do W9152MC”</em>, <em>“caixa de fora”</em> ou <em>“resumo do dia”</em>.";
+}
+
+$("atlasFab").addEventListener("click", () => abrirAtlas(true, true));
+$("btnFecharAtlas").addEventListener("click", () => abrirAtlas(false));
+$("btnCmd").addEventListener("click", () => abrirAtlas(true, true));
+$("atlasSugestoes").addEventListener("click", e => { const b = e.target.closest("[data-pergunta]"); if (b) perguntar(b.dataset.pergunta); });
+$("formAtlas").addEventListener("submit", e => { e.preventDefault(); const t = $("inputAtlas").value.trim(); if (!t) return; $("inputAtlas").value = ""; perguntar(t); });
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !$("sistemaPrincipal").hidden) { e.preventDefault(); abrirAtlas(true, true); } });
+
+const CHAVE_MIN = "paineis_minimizados_nasp";
+function lerMinimizados() { try { return JSON.parse(localStorage.getItem(CHAVE_MIN) || "[]"); } catch (e) { return []; } }
+function aplicarMinimizados() {
+  const lista = lerMinimizados();
+  document.querySelectorAll("[data-min]").forEach(b => {
+    const min = lista.includes(b.dataset.min);
+    $(b.dataset.min).classList.toggle("minimizado", min);
+    b.title = min ? "Expandir" : "Minimizar";
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-min]");
+  if (!b) return;
+  const id = b.dataset.min;
+  const lista = lerMinimizados();
+  const novo = lista.includes(id) ? lista.filter(x => x !== id) : [...lista, id];
+  try { localStorage.setItem(CHAVE_MIN, JSON.stringify(novo)); } catch (err) { /* ignora */ }
+  aplicarMinimizados();
+  if (id === "relatorios" && !novo.includes(id)) atualizarGraficos();
+});
+aplicarMinimizados();
+
+document.querySelector(".menu").addEventListener("click", e => {
+  const b = e.target.closest("[data-nav]");
+  if (!b) return;
+  const alvo = b.dataset.nav;
+  if (alvo === "atlas") return abrirAtlas(!$("sistemaPrincipal").classList.contains("atlas-aberto"), true);
+  document.querySelectorAll(".menu-item[data-nav]").forEach(i => i.classList.toggle("ativo", i === b));
+  if (alvo === "topo") window.scrollTo({ top: 0, behavior: "smooth" });
+  else $(alvo).scrollIntoView({ behavior: "smooth" });
+});
+
+limparFormulario();
+verificarSessao();
