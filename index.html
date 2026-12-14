@@ -1,623 +1,312 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR">
-
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Controle de Estoque - Toners HP</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="style.css?v=8">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Estoque - Toners HP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
-
 <body>
 
-
-
 <!-- Ícones e robô ATLAS -->
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-
-<defs>
-
-<linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".55" stop-color="#c3d1e6"/><stop offset="1" stop-color="#8ea2c0"/></linearGradient>
-
-<linearGradient id="g-tela" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset="1" stop-color="#040a18"/></linearGradient>
-
-<radialGradient id="g-nucleo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#7cf0ff"/><stop offset="1" stop-color="#14a8d8"/></radialGradient>
-
-</defs>
-
-<symbol id="atlas-robo" viewBox="0 0 100 114">
-
-<ellipse class="robo-anel" cx="50" cy="108" rx="24" ry="4" fill="none" stroke="#35e0ff" stroke-width="1.8"/>
-
-<ellipse cx="50" cy="108" rx="14" ry="2.2" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".5"/>
-
-<line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
-
-<circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
-
-<rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-
-<rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-
-<rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
-
-<rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
-
-<rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-
-<rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-
-<path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
-
-<circle cx="30" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/><circle cx="70" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/>
-
-<rect x="43" y="59" width="14" height="6" rx="2" fill="#16264a"/>
-
-<path d="M24 78q-9 6-6 20" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
-
-<path d="M24 78q-9 6-6 20" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
-
-<circle cx="18" cy="99" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/>
-
-<g class="robo-braco"><path d="M77 75q13 1 14-17" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
-
-<path d="M77 75q13 1 14-17" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
-
-<circle cx="91" cy="55" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/></g>
-
-<rect x="26" y="65" width="48" height="38" rx="14" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
-
-<rect x="35" y="73" width="30" height="22" rx="9" fill="#0b1630" stroke="#2a4a86"/>
-
-<circle cx="50" cy="84" r="9" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".55"/>
-
-<circle class="robo-nucleo" cx="50" cy="84" r="6" fill="url(#g-nucleo)"/>
-
-<rect x="31" y="98" width="38" height="3" rx="1.5" fill="#8ea2c0" opacity=".6"/>
-
-</symbol>
-
-<symbol id="atlas-cabeca" viewBox="8 0 84 66">
-
-<line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
-
-<circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
-
-<rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-
-<rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
-
-<rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
-
-<rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
-
-<rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-
-<rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
-
-<path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
-
-</symbol>
-
-<symbol id="i-min" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
-
-<symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
-
-<symbol id="i-lua" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-
-<symbol id="i-olho" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-
-<symbol id="i-olho-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
-
-<symbol id="i-lapis" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
-
-<symbol id="i-enviar" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
-
-<symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
-
-<symbol id="i-caixa" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
-
-<symbol id="i-mov" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
-
-<symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
-
-<symbol id="i-grafico" viewBox="0 0 24 24"><path d="M5 21V11M12 21V4M19 21v-7"/></symbol>
-
-<symbol id="i-sair" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
-
-<symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
-
-<symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-
-<symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-
+  <defs>
+    <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".55" stop-color="#c3d1e6"/><stop offset="1" stop-color="#8ea2c0"/></linearGradient>
+    <linearGradient id="g-tela" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a3a"/><stop offset="1" stop-color="#040a18"/></linearGradient>
+    <radialGradient id="g-nucleo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#7cf0ff"/><stop offset="1" stop-color="#14a8d8"/></radialGradient>
+  </defs>
+  <symbol id="atlas-robo" viewBox="0 0 100 114">
+    <ellipse class="robo-anel" cx="50" cy="108" rx="24" ry="4" fill="none" stroke="#35e0ff" stroke-width="1.8"/>
+    <ellipse cx="50" cy="108" rx="14" ry="2.2" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".5"/>
+    <line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
+    <circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
+    <rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
+    <rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
+    <rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
+    <circle cx="30" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/><circle cx="70" cy="45" r="2.2" fill="#ff7ab8" opacity=".75"/>
+    <rect x="43" y="59" width="14" height="6" rx="2" fill="#16264a"/>
+    <path d="M24 78q-9 6-6 20" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
+    <path d="M24 78q-9 6-6 20" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
+    <circle cx="18" cy="99" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/>
+    <g class="robo-braco"><path d="M77 75q13 1 14-17" fill="none" stroke="#5f7396" stroke-width="9" stroke-linecap="round"/>
+      <path d="M77 75q13 1 14-17" fill="none" stroke="url(#g-metal)" stroke-width="6.5" stroke-linecap="round"/>
+      <circle cx="91" cy="55" r="5.2" fill="#eaf1fb" stroke="#7d92b6"/></g>
+    <rect x="26" y="65" width="48" height="38" rx="14" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
+    <rect x="35" y="73" width="30" height="22" rx="9" fill="#0b1630" stroke="#2a4a86"/>
+    <circle cx="50" cy="84" r="9" fill="none" stroke="#35e0ff" stroke-width="1" opacity=".55"/>
+    <circle class="robo-nucleo" cx="50" cy="84" r="6" fill="url(#g-nucleo)"/>
+    <rect x="31" y="98" width="38" height="3" rx="1.5" fill="#8ea2c0" opacity=".6"/>
+  </symbol>
+  <symbol id="atlas-cabeca" viewBox="8 0 84 66">
+    <line x1="50" y1="8" x2="50" y2="17" stroke="#9fb0c8" stroke-width="2.6" stroke-linecap="round"/>
+    <circle class="robo-antena" cx="50" cy="6" r="3.8" fill="#35e0ff"/>
+    <rect x="12" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="80" y="27" width="8" height="18" rx="4" fill="#16264a" stroke="#7d92b6"/>
+    <rect x="19" y="16" width="62" height="43" rx="17" fill="url(#g-metal)" stroke="#e3edff" stroke-width="1.2"/>
+    <rect x="25" y="23" width="50" height="29" rx="12" fill="url(#g-tela)" stroke="#2a4a86" stroke-width="1.3"/>
+    <rect class="robo-olho" x="33" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <rect class="robo-olho" x="57" y="30" width="10" height="12" rx="5" fill="#35e0ff"/>
+    <path d="M42 46q8 5 16 0" fill="none" stroke="#35e0ff" stroke-width="2.3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-olho" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-olho-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+  <symbol id="i-caixa" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+  <symbol id="i-mov" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M5 21V11M12 21V4M19 21v-7"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
-
-
 
 <button type="button" id="temaLogin" class="btn-icone-tema js-tema flutuante" aria-label="Alternar tema"><svg class="ico" width="20" height="20"><use class="js-icone-tema" href="#i-sol"/></svg></button>
 
-
-
 <!-- LOGIN -->
-
 <section id="telaLogin" class="login-wrapper">
-
-<div class="login-card">
-
-<div class="marca-login"><strong>NASP</strong><span>Central de Cópias</span></div>
-
-<div class="login-cabecalho">
-
-<h2>Acesso Restrito</h2>
-
-<p>Entre com seu e-mail e senha para gerenciar o estoque.</p>
-
-</div>
-
-<form id="formLogin" class="login-form">
-
-<div class="campo"><label for="loginEmail">E-mail</label>
-
-<input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email"></div>
-
-<div class="campo"><label for="loginSenha">Senha</label>
-
-<div class="campo-senha-wrapper">
-
-<input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
-
-<button type="button" class="btn-olho" data-olho="loginSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
-
-</div></div>
-
-<p id="loginErro" class="login-erro" hidden></p>
-
-<p id="loginSucesso" class="login-sucesso" hidden></p>
-
-<button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar</button>
-
-<button type="button" id="btnEsqueciSenha" class="btn-link-senha">Esqueci minha senha</button>
-
-</form>
-
-</div>
-
+  <div class="login-card">
+    <div class="marca-login"><strong>NASP</strong><span>Central de Cópias</span></div>
+    <div class="login-cabecalho">
+      <h2>Acesso Restrito</h2>
+      <p>Entre com seu e-mail e senha para gerenciar o estoque.</p>
+    </div>
+    <form id="formLogin" class="login-form">
+      <div class="campo"><label for="loginEmail">E-mail</label>
+        <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" required autocomplete="email"></div>
+      <div class="campo"><label for="loginSenha">Senha</label>
+        <div class="campo-senha-wrapper">
+          <input id="loginSenha" type="password" placeholder="••••••••" required autocomplete="current-password">
+          <button type="button" class="btn-olho" data-olho="loginSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
+        </div></div>
+      <p id="loginErro" class="login-erro" hidden></p>
+      <p id="loginSucesso" class="login-sucesso" hidden></p>
+      <button type="submit" id="btnEntrar" class="btn btn-primario btn-login">Entrar</button>
+      <button type="button" id="btnEsqueciSenha" class="btn-link-senha">Esqueci minha senha</button>
+    </form>
+  </div>
 </section>
-
-
 
 <!-- NOVA SENHA -->
-
 <section id="telaNovaSenha" class="login-wrapper" hidden>
-
-<div class="login-card">
-
-<div class="marca-login"><strong>NASP</strong><span>Central de Cópias</span></div>
-
-<div class="login-cabecalho"><h2>Definir Nova Senha</h2><p>Digite a nova senha (mínimo 6 caracteres).</p></div>
-
-<form id="formNovaSenha" class="login-form">
-
-<div class="campo"><label for="novaSenha">Nova senha</label>
-
-<div class="campo-senha-wrapper">
-
-<input id="novaSenha" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
-
-<button type="button" class="btn-olho" data-olho="novaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
-
-</div></div>
-
-<div class="campo"><label for="confirmarNovaSenha">Confirmar nova senha</label>
-
-<div class="campo-senha-wrapper">
-
-<input id="confirmarNovaSenha" type="password" minlength="6" placeholder="Repita a nova senha" required autocomplete="new-password">
-
-<button type="button" class="btn-olho" data-olho="confirmarNovaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
-
-</div></div>
-
-<p id="novaSenhaErro" class="login-erro" hidden></p>
-
-<button type="submit" id="btnSalvarNovaSenha" class="btn btn-primario btn-login">Salvar nova senha</button>
-
-<button type="button" id="btnCancelarNovaSenha" class="btn btn-secundario btn-login">Cancelar</button>
-
-</form>
-
-</div>
-
+  <div class="login-card">
+    <div class="marca-login"><strong>NASP</strong><span>Central de Cópias</span></div>
+    <div class="login-cabecalho"><h2>Definir Nova Senha</h2><p>Digite a nova senha (mínimo 6 caracteres).</p></div>
+    <form id="formNovaSenha" class="login-form">
+      <div class="campo"><label for="novaSenha">Nova senha</label>
+        <div class="campo-senha-wrapper">
+          <input id="novaSenha" type="password" minlength="6" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
+          <button type="button" class="btn-olho" data-olho="novaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
+        </div></div>
+      <div class="campo"><label for="confirmarNovaSenha">Confirmar nova senha</label>
+        <div class="campo-senha-wrapper">
+          <input id="confirmarNovaSenha" type="password" minlength="6" placeholder="Repita a nova senha" required autocomplete="new-password">
+          <button type="button" class="btn-olho" data-olho="confirmarNovaSenha" aria-label="Mostrar ou ocultar senha"><svg class="ico" width="18" height="18"><use href="#i-olho"/></svg></button>
+        </div></div>
+      <p id="novaSenhaErro" class="login-erro" hidden></p>
+      <button type="submit" id="btnSalvarNovaSenha" class="btn btn-primario btn-login">Salvar nova senha</button>
+      <button type="button" id="btnCancelarNovaSenha" class="btn btn-secundario btn-login">Cancelar</button>
+    </form>
+  </div>
 </section>
-
-
 
 <!-- SISTEMA -->
-
 <div id="sistemaPrincipal" class="shell" hidden>
 
+  <aside class="sidebar">
+    <div class="logo"><strong>NASP</strong><span>Central de Cópias</span></div>
+    <nav class="menu">
+      <button type="button" class="menu-item ativo" data-nav="topo"><svg class="ico" width="20" height="20"><use href="#i-casa"/></svg>Painel</button>
+      <button type="button" class="menu-item" data-nav="estoque"><svg class="ico" width="20" height="20"><use href="#i-caixa"/></svg>Estoque</button>
+      <button type="button" class="menu-item" data-nav="movs"><svg class="ico" width="20" height="20"><use href="#i-mov"/></svg>Movimentações</button>
+      <button type="button" class="menu-item" data-nav="reposicao"><svg class="ico" width="20" height="20"><use href="#i-alerta"/></svg>Reposição<i id="badgeRep" class="badge-menu" hidden>0</i></button>
+      <button type="button" class="menu-item" data-nav="relatorios"><svg class="ico" width="20" height="20"><use href="#i-grafico"/></svg>Relatórios</button>
+      <button type="button" class="menu-item item-atlas" data-nav="atlas"><svg class="robo-mini" width="24" height="19"><use href="#atlas-cabeca"/></svg>ATLAS</button>
+    </nav>
+    <div class="sidebar-rodape">
+      <p>Controle inteligente.<br>Resultados reais.</p>
+      <button type="button" id="btnSair" class="menu-item"><svg class="ico" width="20" height="20"><use href="#i-sair"/></svg>Sair</button>
+    </div>
+  </aside>
 
+  <main class="conteudo" id="topo">
+    <div class="topbar">
+      <div class="topbar-titulo">
+        <h1>Controle de <span>Estoque</span></h1>
+        <p>NASP | CENTRAL DE CÓPIAS</p>
+      </div>
+      <button type="button" id="btnCmd" class="cmd"><svg class="robo-mini" width="34" height="27"><use href="#atlas-cabeca"/></svg><span>Pergunte ou mande o ATLAS fazer algo…</span><kbd>Ctrl K</kbd></button>
+      <button type="button" id="btnNovo" class="btn btn-primario"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg>Novo toner</button>
+      <div class="chip-data"><svg class="ico" width="18" height="18"><use href="#i-calendario"/></svg><span id="dataHoje"></span></div>
+      <button type="button" class="btn-icone-tema js-tema" aria-label="Alternar tema"><svg class="ico" width="20" height="20"><use class="js-icone-tema" href="#i-sol"/></svg></button>
+      <div class="avatar" id="avatarUsuario" title="Usuário logado"><svg class="ico" width="22" height="22"><use href="#i-usuario"/></svg></div>
+    </div>
 
-<aside class="sidebar">
+    <div id="alertaBanner" class="alerta" hidden>
+      <div class="alerta-ic"><svg class="ico" width="22" height="22"><use href="#i-alerta"/></svg></div>
+      <div><b id="alertaTitulo"></b><p id="alertaTexto"></p></div>
+      <button type="button" class="alerta-btn" id="btnListaRep">Gerar lista de reposição</button>
+      <button type="button" class="alerta-btn sec" id="btnVerItens">Ver itens</button>
+    </div>
 
-<div class="logo"><strong>NASP</strong><span>Central de Cópias</span></div>
+    <section class="k4">
+      <div class="card kp"><span class="l">Total de unidades</span><strong id="totalUnidades">0</strong><span class="d" id="subUnidades">&nbsp;</span></div>
+      <div class="card kp"><span class="l">Códigos cadastrados</span><strong id="totalModelos">0</strong><span class="d" id="subModelos">&nbsp;</span></div>
+      <div class="card kp"><span class="l">Abaixo do mínimo</span><strong id="kpiAbaixo" class="texto-alerta">0</strong><span class="d" id="subAbaixo">&nbsp;</span></div>
+      <div class="card kp"><span class="l">Movimentações hoje</span><strong id="kpiMovHoje">0</strong><span class="d" id="subMovHoje">&nbsp;</span></div>
+    </section>
 
-<nav class="menu">
+    <div class="grid2">
+      <section class="painel" id="mapa">
+        <div class="h"><h2 class="titulo-barra">Mapa dos armários</h2><small>Unidades por armário e por cor</small><button type="button" class="btn-min" data-min="mapa" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+        <div id="mapaArmarios" class="arm4"></div>
+      </section>
+      <section class="painel" id="reposicao">
+        <div class="h"><h2 class="titulo-barra">Reposição recomendada</h2><button type="button" class="link-acao" id="btnVerTodosRep">Ver lista</button><button type="button" class="btn-min" data-min="reposicao" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+        <div id="listaReposicao" class="rep"></div>
+      </section>
+    </div>
 
-<button type="button" class="menu-item ativo" data-nav="topo"><svg class="ico" width="20" height="20"><use href="#i-casa"/></svg>Painel</button>
+    <section class="painel" id="estoque">
+        <div class="h"><h2 class="titulo-barra">Estoque de toners</h2><small>Ajuste a quantidade direto na linha</small>
+          <button type="button" class="link-acao" id="btnPdf">Exportar PDF</button><button type="button" class="btn-min" data-min="estoque" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+        <div class="filtros">
+          <input id="pesquisa" placeholder="Pesquisar código, série ou modelo...">
+          <select id="filtroNumArmario"><option value="">Todos os armários</option>
+            <option value="1">Armário 1 — TONERS E786 &amp; 4303</option><option value="2">Armário 2 — TONERS 432</option>
+            <option value="3">Armário 3 — TONER X579</option><option value="4">Armário 4 — TONERS E645</option></select>
+          <select id="filtroCor"><option value="">Todas as cores</option><option>Preto</option><option>Ciano</option><option>Magenta</option><option>Amarelo</option></select>
+          <select id="filtroStatus"><option value="">Todos os status</option><option value="critico">Crítico</option><option value="baixo">Baixo</option><option value="ok">Normal</option></select>
+        </div>
+        <div class="tabela">
+          <table>
+            <thead><tr><th>CÓDIGO / MODELO</th><th>COR</th><th>ARMÁRIO</th><th>SÉRIE</th><th>QUANTIDADE</th><th>MÍN.</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
+            <tbody id="listaEstoque"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="painel" id="movs">
+        <div class="h"><h2 class="titulo-barra">Últimas movimentações</h2><small id="subMovs">Entradas, saídas e ajustes</small><button type="button" class="btn-min" data-min="movs" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+        <div id="timelineMovs" class="movs-grid"></div>
+      </section>
 
-<button type="button" class="menu-item" data-nav="estoque"><svg class="ico" width="20" height="20"><use href="#i-caixa"/></svg>Estoque</button>
+    <section class="painel sem-borda" id="relatorios">
+      <div class="h"><h2 class="titulo-barra">Relatórios</h2><button type="button" id="btnToggleDashboard" class="btn btn-secundario">Ocultar gráficos</button><button type="button" class="btn-min" data-min="relatorios" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
+      <div id="conteudoDashboard" class="dashboard-grid">
+        <div class="dash-box"><h3 class="titulo-barra">Unidades por Armário</h3><div class="canvas-wrapper"><canvas id="graficoArmarios"></canvas></div></div>
+        <div class="dash-box"><h3 class="titulo-barra">Distribuição por Cor</h3>
+          <div class="donut-linha"><div class="canvas-wrapper donut"><canvas id="graficoCores"></canvas></div><ul id="legendaCores" class="legenda"></ul></div></div>
+      </div>
+    </section>
 
-<button type="button" class="menu-item" data-nav="movs"><svg class="ico" width="20" height="20"><use href="#i-mov"/></svg>Movimentações</button>
+    <footer>
+      <p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
+      <p class="footer-copy">&copy; Developed by Kauê Serrão</p>
+    </footer>
+  </main>
 
-<button type="button" class="menu-item" data-nav="reposicao"><svg class="ico" width="20" height="20"><use href="#i-alerta"/></svg>Reposição<i id="badgeRep" class="badge-menu" hidden>0</i></button>
+  <!-- ATLAS (painel lateral) -->
+  <button type="button" id="atlasFab" class="atlas-fab" aria-label="Abrir ATLAS" title="Abrir ATLAS"><svg width="52" height="41"><use href="#atlas-cabeca"/></svg></button>
 
-<button type="button" class="menu-item" data-nav="relatorios"><svg class="ico" width="20" height="20"><use href="#i-grafico"/></svg>Relatórios</button>
+  <section id="atlas" class="atlas" aria-label="Assistente ATLAS">
+    <div class="ah">
+      <svg class="av" width="92" height="105"><use href="#atlas-robo"/></svg>
+      <div><h3>ATLAS</h3><p>Assistente de estoque · NASP</p><span class="online" id="atlasOnline">Online</span></div>
+      <button type="button" id="btnFecharAtlas" class="atlas-x" aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="scan">
+      <div class="sc"><span>CRÍTICOS</span><b id="scCriticos" class="r">0</b><small id="scCriticosSub">&nbsp;</small></div>
+      <div class="sc"><span>ESGOTA EM</span><b id="scEsgota">—</b><small id="scEsgotaSub">&nbsp;</small></div>
+      <div class="sc"><span>HOJE</span><b id="scHoje">0</b><small>movimentações</small></div>
+    </div>
+    <div class="chat" id="atlasMensagens"></div>
+    <div class="sug" id="atlasSugestoes">
+      <button type="button" data-pergunta="Gerar lista de reposição">Gerar lista de reposição</button>
+      <button type="button" data-pergunta="Resumo do dia">Resumo do dia</button>
+      <button type="button" data-pergunta="O que vai acabar primeiro?">Previsão</button>
+      <button type="button" data-pergunta="Qual armário está mais vazio?">Armário mais vazio</button>
+      <button type="button" data-pergunta="Explicar gráficos">Explicar gráficos</button>
+      <button type="button" data-pergunta="Exportar PDF">Exportar PDF</button>
+      <button type="button" data-pergunta="Ajuda">Ajuda</button>
+    </div>
+    <form id="formAtlas" class="inp">
+      <input id="inputAtlas" type="text" placeholder="Ex.: dá baixa em 2 do W2150XC" autocomplete="off">
+      <button type="submit" class="go" aria-label="Enviar"><svg class="ico" width="16" height="16"><use href="#i-enviar"/></svg></button>
+    </form>
+  </section>
 
-<button type="button" class="menu-item item-atlas" data-nav="atlas"><svg class="robo-mini" width="24" height="19"><use href="#atlas-cabeca"/></svg>ATLAS</button>
+  <!-- MODAL: cadastro/edição -->
+  <div id="modalForm" class="modal" hidden>
+    <div class="modal-card larga" role="dialog" aria-modal="true" aria-labelledby="tituloFormulario">
+      <div class="modal-topo"><div><h2 class="titulo-barra" id="tituloFormulario">Cadastrar toner</h2><p class="painel-sub">Preencha os dados do toner</p></div>
+        <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
+      <form id="formulario">
+        <div class="formulario">
+          <div class="campo"><label for="numArmario">Nº Armário</label>
+            <select id="numArmario"><option value="1">Armário 1</option><option value="2">Armário 2</option><option value="3">Armário 3</option><option value="4">Armário 4</option></select></div>
+          <div class="campo"><label for="armario">Linha de Toners</label><input id="armario" readonly class="campo-auto"></div>
+          <div class="campo"><label for="modelo">Código de Identificação Toner</label>
+            <select id="modelo"><option value="">Selecione o código</option>
+              <optgroup label="HP Color LaserJet Pro">
+                <option value="W2150XC">W2150XC — Preto</option><option value="W2151XC">W2151XC — Ciano</option>
+                <option value="W2152XC">W2152XC — Amarelo</option><option value="W2153XC">W2153XC — Magenta</option>
+              </optgroup></select></div>
+          <div class="campo"><label for="cor">Cor</label><input id="cor" placeholder="Automático" readonly class="campo-auto"></div>
+          <div class="campo"><label for="serie">Série</label><input id="serie" placeholder="Número de série"></div>
+          <div class="campo"><label for="modeloCompleto">Modelo completo</label><input id="modeloCompleto"></div>
+          <div class="campo"><label for="localidade">Localidade</label><input id="localidade"></div>
+          <div class="campo"><label for="departamento">Departamento</label><input id="departamento"></div>
+          <div class="campo"><label for="quantidade">Quantidade</label><input id="quantidade" type="number" min="0" value="1" required></div>
+          <div class="campo"><label for="estoqueMinimo">Estoque mínimo</label><input id="estoqueMinimo" type="number" min="0" value="4" required></div>
+        </div>
+        <div class="botoes">
+          <button class="btn btn-secundario" type="button" id="btnLimpar">Limpar</button>
+          <button class="btn btn-primario btn-grande" type="submit" id="btnSalvar"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg><span>Salvar toner</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-</nav>
+  <!-- MODAL: entrada/saída -->
+  <div id="modalMov" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-topo"><div><h2 class="titulo-barra" id="movTitulo">Registrar entrada</h2><p class="painel-sub" id="movSub"></p></div>
+        <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
+      <form id="formMov" class="login-form">
+        <div class="campo"><label for="movQtd">Quantidade</label><input id="movQtd" type="number" min="1" value="1" required></div>
+        <div class="botoes"><button type="button" class="btn btn-secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn-primario" id="btnConfirmarMov">Confirmar</button></div>
+      </form>
+    </div>
+  </div>
 
-<div class="sidebar-rodape">
-
-<p>Controle inteligente.<br>Resultados reais.</p>
-
-<button type="button" id="btnSair" class="menu-item"><svg class="ico" width="20" height="20"><use href="#i-sair"/></svg>Sair</button>
-
+  <!-- MODAL: lista de reposição -->
+  <div id="modalRep" class="modal" hidden>
+    <div class="modal-card larga" role="dialog" aria-modal="true">
+      <div class="modal-topo"><div><h2 class="titulo-barra">Lista de reposição</h2><p class="painel-sub">Sugestão: repor até o dobro do estoque mínimo</p></div>
+        <button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
+      <div class="tabela"><table><thead><tr><th>CÓDIGO</th><th>COR</th><th>ARMÁRIO</th><th>ATUAL</th><th>MÍNIMO</th><th>COMPRAR</th></tr></thead><tbody id="corpoReposicao"></tbody></table></div>
+      <div class="botoes"><button type="button" class="btn btn-secundario" id="btnCopiarRep">Copiar lista</button><button type="button" class="btn btn-exportar" id="btnPdfRep">Exportar PDF</button></div>
+    </div>
+  </div>
 </div>
-
-</aside>
-
-
-
-<main class="conteudo" id="topo">
-
-<div class="topbar">
-
-<div class="topbar-titulo">
-
-<h1>Controle de <span>Estoque</span></h1>
-
-<p>NASP | CENTRAL DE CÓPIAS</p>
-
-</div>
-
-<button type="button" id="btnCmd" class="cmd"><svg class="robo-mini" width="34" height="27"><use href="#atlas-cabeca"/></svg><span>Pergunte ou mande o ATLAS fazer algo…</span><kbd>Ctrl K</kbd></button>
-
-<button type="button" id="btnNovo" class="btn btn-primario"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg>Novo toner</button>
-
-<div class="chip-data"><svg class="ico" width="18" height="18"><use href="#i-calendario"/></svg><span id="dataHoje"></span></div>
-
-<button type="button" class="btn-icone-tema js-tema" aria-label="Alternar tema"><svg class="ico" width="20" height="20"><use class="js-icone-tema" href="#i-sol"/></svg></button>
-
-<div class="avatar" id="avatarUsuario" title="Usuário logado"><svg class="ico" width="22" height="22"><use href="#i-usuario"/></svg></div>
-
-</div>
-
-
-
-<div id="alertaBanner" class="alerta" hidden>
-
-<div class="alerta-ic"><svg class="ico" width="22" height="22"><use href="#i-alerta"/></svg></div>
-
-<div><b id="alertaTitulo"></b><p id="alertaTexto"></p></div>
-
-<button type="button" class="alerta-btn" id="btnListaRep">Gerar lista de reposição</button>
-
-<button type="button" class="alerta-btn sec" id="btnVerItens">Ver itens</button>
-
-</div>
-
-
-
-<section class="k4">
-
-<div class="card kp"><span class="l">Total de unidades</span><strong id="totalUnidades">0</strong><span class="d" id="subUnidades">&nbsp;</span></div>
-
-<div class="card kp"><span class="l">Códigos cadastrados</span><strong id="totalModelos">0</strong><span class="d" id="subModelos">&nbsp;</span></div>
-
-<div class="card kp"><span class="l">Abaixo do mínimo</span><strong id="kpiAbaixo" class="texto-alerta">0</strong><span class="d" id="subAbaixo">&nbsp;</span></div>
-
-<div class="card kp"><span class="l">Movimentações hoje</span><strong id="kpiMovHoje">0</strong><span class="d" id="subMovHoje">&nbsp;</span></div>
-
-</section>
-
-
-
-<div class="grid2">
-
-<section class="painel" id="mapa">
-
-<div class="h"><h2 class="titulo-barra">Mapa dos armários</h2><small>Unidades por armário e por cor</small><button type="button" class="btn-min" data-min="mapa" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-
-<div id="mapaArmarios" class="arm4"></div>
-
-</section>
-
-<section class="painel" id="reposicao">
-
-<div class="h"><h2 class="titulo-barra">Reposição recomendada</h2><button type="button" class="link-acao" id="btnVerTodosRep">Ver lista</button><button type="button" class="btn-min" data-min="reposicao" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-
-<div id="listaReposicao" class="rep"></div>
-
-</section>
-
-</div>
-
-
-
-<section class="painel" id="estoque">
-
-<div class="h"><h2 class="titulo-barra">Estoque de toners</h2><small>Ajuste a quantidade direto na linha</small>
-
-<button type="button" class="link-acao" id="btnPdf">Exportar PDF</button><button type="button" class="btn-min" data-min="estoque" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-
-<div class="filtros">
-
-<input id="pesquisa" placeholder="Pesquisar código, série ou modelo...">
-
-<select id="filtroNumArmario"><option value="">Todos os armários</option>
-
-<option value="1">Armário 1 — TONERS E786 &amp; 4303</option><option value="2">Armário 2 — TONERS 432</option>
-
-<option value="3">Armário 3 — TONER X579</option><option value="4">Armário 4 — TONERS E645</option></select>
-
-<select id="filtroCor"><option value="">Todas as cores</option><option>Preto</option><option>Ciano</option><option>Magenta</option><option>Amarelo</option></select>
-
-<select id="filtroStatus"><option value="">Todos os status</option><option value="critico">Crítico</option><option value="baixo">Baixo</option><option value="ok">Normal</option></select>
-
-</div>
-
-<div class="tabela">
-
-<table>
-
-<thead><tr><th>CÓDIGO / MODELO</th><th>COR</th><th>ARMÁRIO</th><th>SÉRIE</th><th>QUANTIDADE</th><th>MÍN.</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
-
-<tbody id="listaEstoque"></tbody>
-
-</table>
-
-</div>
-
-</section>
-
-<section class="painel" id="movs">
-
-<div class="h"><h2 class="titulo-barra">Últimas movimentações</h2><small id="subMovs">Entradas, saídas e ajustes</small><button type="button" class="btn-min" data-min="movs" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-
-<div id="timelineMovs" class="movs-grid"></div>
-
-</section>
-
-
-
-<section class="painel sem-borda" id="relatorios">
-
-<div class="h"><h2 class="titulo-barra">Relatórios</h2><button type="button" id="btnToggleDashboard" class="btn btn-secundario">Ocultar gráficos</button><button type="button" class="btn-min" data-min="relatorios" aria-label="Minimizar painel" title="Minimizar"><svg class="ico" width="18" height="18"><use href="#i-min"/></svg></button></div>
-
-<div id="conteudoDashboard" class="dashboard-grid">
-
-<div class="dash-box"><h3 class="titulo-barra">Unidades por Armário</h3><div class="canvas-wrapper"><canvas id="graficoArmarios"></canvas></div></div>
-
-<div class="dash-box"><h3 class="titulo-barra">Distribuição por Cor</h3>
-
-<div class="donut-linha"><div class="canvas-wrapper donut"><canvas id="graficoCores"></canvas></div><ul id="legendaCores" class="legenda"></ul></div></div>
-
-</div>
-
-</section>
-
-
-
-<footer>
-
-<p>Sistema de Controle de Estoque de Toners HP — NASP / Central de Cópias</p>
-
-<p class="footer-copy">&copy; Developed by Kauê Serrão</p>
-
-</footer>
-
-</main>
-
-
-
-<!-- ATLAS (painel lateral) -->
-
-<button type="button" id="atlasFab" class="atlas-fab" aria-label="Abrir ATLAS" title="Abrir ATLAS"><svg width="52" height="41"><use href="#atlas-cabeca"/></svg></button>
-
-
-
-<section id="atlas" class="atlas" aria-label="Assistente ATLAS">
-
-<div class="ah">
-
-<svg class="av" width="92" height="105"><use href="#atlas-robo"/></svg>
-
-<div><h3>ATLAS</h3><p>Assistente de estoque · NASP</p><span class="online" id="atlasOnline">Online</span></div>
-
-<button type="button" id="btnFecharAtlas" class="atlas-x" aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button>
-
-</div>
-
-<div class="scan">
-
-<div class="sc"><span>CRÍTICOS</span><b id="scCriticos" class="r">0</b><small id="scCriticosSub">&nbsp;</small></div>
-
-<div class="sc"><span>ESGOTA EM</span><b id="scEsgota">—</b><small id="scEsgotaSub">&nbsp;</small></div>
-
-<div class="sc"><span>HOJE</span><b id="scHoje">0</b><small>movimentações</small></div>
-
-</div>
-
-<div class="chat" id="atlasMensagens"></div>
-
-<div class="sug" id="atlasSugestoes">
-
-<button type="button" data-pergunta="Gerar lista de reposição">Gerar lista de reposição</button>
-
-<button type="button" data-pergunta="Resumo do dia">Resumo do dia</button>
-
-<button type="button" data-pergunta="O que vai acabar primeiro?">Previsão</button>
-
-<button type="button" data-pergunta="Qual armário está mais vazio?">Armário mais vazio</button>
-
-<button type="button" data-pergunta="Explicar gráficos">Explicar gráficos</button>
-
-<button type="button" data-pergunta="Exportar PDF">Exportar PDF</button>
-
-<button type="button" data-pergunta="Ajuda">Ajuda</button>
-
-</div>
-
-<form id="formAtlas" class="inp">
-
-<input id="inputAtlas" type="text" placeholder="Ex.: dá baixa em 2 do W2150XC" autocomplete="off">
-
-<button type="submit" class="go" aria-label="Enviar"><svg class="ico" width="16" height="16"><use href="#i-enviar"/></svg></button>
-
-</form>
-
-</section>
-
-
-
-<!-- MODAL: cadastro/edição -->
-
-<div id="modalForm" class="modal" hidden>
-
-<div class="modal-card larga" role="dialog" aria-modal="true" aria-labelledby="tituloFormulario">
-
-<div class="modal-topo"><div><h2 class="titulo-barra" id="tituloFormulario">Cadastrar toner</h2><p class="painel-sub">Preencha os dados do toner</p></div>
-
-<button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
-
-<form id="formulario">
-
-<div class="formulario">
-
-<div class="campo"><label for="numArmario">Nº Armário</label>
-
-<select id="numArmario"><option value="1">Armário 1</option><option value="2">Armário 2</option><option value="3">Armário 3</option><option value="4">Armário 4</option></select></div>
-
-<div class="campo"><label for="armario">Linha de Toners</label><input id="armario" readonly class="campo-auto"></div>
-
-<div class="campo"><label for="modelo">Código de Identificação Toner</label>
-
-<select id="modelo"><option value="">Selecione o código</option>
-
-<optgroup label="HP Color LaserJet Pro">
-
-<option value="W2150XC">W2150XC — Preto</option><option value="W2151XC">W2151XC — Ciano</option>
-
-<option value="W2152XC">W2152XC — Amarelo</option><option value="W2153XC">W2153XC — Magenta</option>
-
-</optgroup></select></div>
-
-<div class="campo"><label for="cor">Cor</label><input id="cor" placeholder="Automático" readonly class="campo-auto"></div>
-
-<div class="campo"><label for="serie">Série</label><input id="serie" placeholder="Número de série"></div>
-
-<div class="campo"><label for="modeloCompleto">Modelo completo</label><input id="modeloCompleto"></div>
-
-<div class="campo"><label for="localidade">Localidade</label><input id="localidade"></div>
-
-<div class="campo"><label for="departamento">Departamento</label><input id="departamento"></div>
-
-<div class="campo"><label for="quantidade">Quantidade</label><input id="quantidade" type="number" min="0" value="1" required></div>
-
-<div class="campo"><label for="estoqueMinimo">Estoque mínimo</label><input id="estoqueMinimo" type="number" min="0" value="4" required></div>
-
-</div>
-
-<div class="botoes">
-
-<button class="btn btn-secundario" type="button" id="btnLimpar">Limpar</button>
-
-<button class="btn btn-primario btn-grande" type="submit" id="btnSalvar"><svg class="ico" width="18" height="18"><use href="#i-mais"/></svg><span>Salvar toner</span></button>
-
-</div>
-
-</form>
-
-</div>
-
-</div>
-
-
-
-<!-- MODAL: entrada/saída -->
-
-<div id="modalMov" class="modal" hidden>
-
-<div class="modal-card" role="dialog" aria-modal="true">
-
-<div class="modal-topo"><div><h2 class="titulo-barra" id="movTitulo">Registrar entrada</h2><p class="painel-sub" id="movSub"></p></div>
-
-<button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
-
-<form id="formMov" class="login-form">
-
-<div class="campo"><label for="movQtd">Quantidade</label><input id="movQtd" type="number" min="1" value="1" required></div>
-
-<div class="botoes"><button type="button" class="btn btn-secundario" data-fechar>Cancelar</button><button type="submit" class="btn btn-primario" id="btnConfirmarMov">Confirmar</button></div>
-
-</form>
-
-</div>
-
-</div>
-
-
-
-<!-- MODAL: lista de reposição -->
-
-<div id="modalRep" class="modal" hidden>
-
-<div class="modal-card larga" role="dialog" aria-modal="true">
-
-<div class="modal-topo"><div><h2 class="titulo-barra">Lista de reposição</h2><p class="painel-sub">Sugestão: repor até o dobro do estoque mínimo</p></div>
-
-<button type="button" class="atlas-x" data-fechar aria-label="Fechar"><svg class="ico" width="18" height="18"><use href="#i-x"/></svg></button></div>
-
-<div class="tabela"><table><thead><tr><th>CÓDIGO</th><th>COR</th><th>ARMÁRIO</th><th>ATUAL</th><th>MÍNIMO</th><th>COMPRAR</th></tr></thead><tbody id="corpoReposicao"></tbody></table></div>
-
-<div class="botoes"><button type="button" class="btn btn-secundario" id="btnCopiarRep">Copiar lista</button><button type="button" class="btn btn-exportar" id="btnPdfRep">Exportar PDF</button></div>
-
-</div>
-
-</div>
-
-</div>
-
-
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-
 <script src="script.js?v=8"></script>
-
 </body>
-
 </html>
